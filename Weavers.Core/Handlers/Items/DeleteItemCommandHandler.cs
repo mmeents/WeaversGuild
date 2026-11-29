@@ -26,6 +26,7 @@ namespace Weavers.Core.Handlers.Items {
       var item = await _context.Items
         .Include(i => i.Relations)
         .Include(i => i.IncomingRelations)
+        .Include(i => i.Properties)
         .FirstOrDefaultAsync(i => i.Id == request.Id, cancellationToken)
         ?? throw new KeyNotFoundException("Item not found");
 
@@ -37,12 +38,12 @@ namespace Weavers.Core.Handlers.Items {
         if (libraryItem != null) {
           await _mediator.Send(new AddRemoveEntityToDbContextCommand(item.Id, false), cancellationToken);
         }
-      } else if (propItemDto.ItemTypeId == (int)WeItemType.EntityPropertyModel) { 
+      } else if (propItemDto.ItemTypeId == (int)WeItemType.EntityPropertyModel) {
         var propParentClassId = propItemDto.IncomingRelations.FirstOrDefault(r => r.ItemId != propItemDto.Id)?.ItemId;
         if (propParentClassId != null) {
           var entityItem = await _context.GetItemDtoById(propParentClassId.Value, cancellationToken);
 
-          if (entityItem != null) {          
+          if (entityItem != null) {
             var entityConfigRelation = entityItem.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.EntityConfigurationModel).FirstOrDefault();
             if (entityConfigRelation == null) { return false; }
             var entityConfigRelationId = entityConfigRelation.RelatedItemId;
@@ -51,8 +52,8 @@ namespace Weavers.Core.Handlers.Items {
             if (entityConfigItem == null) { return false; }
 
             var navItem = propItemDto.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.EntityNavigationModel).FirstOrDefault();
-            if (navItem != null && navItem.RelatedItemId.HasValue) { 
-               await _mediator.Send(new DeleteItemCommand(navItem.RelatedItemId.Value), cancellationToken);
+            if (navItem != null && navItem.RelatedItemId.HasValue) {
+              await _mediator.Send(new DeleteItemCommand(navItem.RelatedItemId.Value), cancellationToken);
             }
           }
         }
@@ -65,17 +66,29 @@ namespace Weavers.Core.Handlers.Items {
         var remoteEntityPropId = propItemDto.Properties.FirstOrDefault(p => p.Name == Cx.ItPropertyClassType)?.Value.AsInt32();
         if (remoteEntityPropId.HasValue && remoteEntityPropId.Value > 0 && entityClass != null) {
           var remoteEntityPropItem = await _context.GetItemDtoById(remoteEntityPropId.Value, cancellationToken);
-          if (remoteEntityPropItem != null) { 
+          if (remoteEntityPropItem != null) {
             var remoteClassId = remoteEntityPropItem.IncomingRelations.FirstOrDefault(r => r.ItemId != remoteEntityPropId.Value)?.ItemId;
-            if (remoteClassId != null && remoteClassId.Value > 0) { 
-             var cmd3 = new AddRemoveEntityInboundNavCommand(remoteClassId.Value, propItemDto.Id, entityClass.Id, false);
-            await _mediator.Send(cmd3, cancellationToken);
+            if (remoteClassId != null && remoteClassId.Value > 0) {
+              var cmd3 = new AddRemoveEntityInboundNavCommand(remoteClassId.Value, propItemDto.Id, entityClass.Id, false);
+              await _mediator.Send(cmd3, cancellationToken);
             }
-            
+
           }
         }
 
+      } else if (propItemDto.ItemTypeId == (int)WeItemType.AssetArchiveModel) {
+        // drop from archiveAsset
+        _context.ArchiveAssets.RemoveRange(_context.ArchiveAssets.Where(a => a.ArchiveId == request.Id));
 
+      } else if (propItemDto.ItemTypeId == (int)WeItemType.ReplicaPolicyModel 
+        || propItemDto.ItemTypeId == (int)WeItemType.OffloadPolicyModel) {
+        // drop plans and commands for this policy
+        var planIds = await _context.AssetPlans
+          .Where(p => p.PolicyItemId == propItemDto.Id)
+          .Select(p => p.Id)
+          .ToListAsync(cancellationToken);
+        _context.AssetCommands.RemoveRange(_context.AssetCommands.Where(c => planIds.Contains(c.AssetPlanId)));
+        _context.AssetPlans.RemoveRange(_context.AssetPlans.Where(p => planIds.Contains(p.Id)));
       }
 
       // Remove inbound relations (link to parent)
@@ -87,7 +100,7 @@ namespace Weavers.Core.Handlers.Items {
         if (relation.RelatedItemId.HasValue)
           await CascadeIfOrphan(relation.RelatedItemId.Value, cancellationToken);
       }
-
+      _context.ItemProperties.RemoveRange(item.Properties);
       _context.Items.Remove(item);
       await _context.SaveChangesAsync(cancellationToken);
       return true;

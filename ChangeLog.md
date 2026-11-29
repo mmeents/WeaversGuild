@@ -1,5 +1,19 @@
 
 ## Update History
+- Db 160.8 11/28/2026 - Found in the tests that fipping attribute on placeholder files brings file local, also reading the bytes also brings it.
+  - Adds support for large ICloud folders in that the sync needs to run multiple times to bring the files local.
+  - Built out and ran Replication Policies, built out but have not yet tested the Offload.  Offload includes plans to delete the oldest ones first down to the budget.
+  - Adds gates and limits to the Sync Archive in that it only brings down N items per batch (I have it set to 4k), adds a timeout to 10min, max bits. (See Cx constants for in code updating)  
+  - Attempts a BuildOffloadPlanCommandHandler  
+  - Adds delete parts to the execute next 
+  - Cleans up the delete method.
+  - AssetArchives are folders with pictures in them.  I needed a way to merge hundreds of gigs of pictures and videos.  
+    - So I was able to make a Primary Collection and set the storage as byDate to receive.    
+    - then for each folder add a archive for it, sync it, and add a replica policy and build plan to copy files to new folders.
+    - run the plan to merge the files.  Delete the plan from the results page if you want to delete the archives.
+    - ICloud folders pull data from cloud on the Sync, and since most are larger than 200GB that pull can be long so we did it in batches.  it's set right now at 4k files per sync.
+      - again use the offload policy with caution since I have not used it yet. As is it's allowed me to merge all my pictures and made it easy to copy those piles off to detachable backups.    
+  
 - Db 160.7 11/20/2026 - App Bug fixes no migrations (database updates.)
   - Fixes tree view context menu location on first popup problem.
   - Adds more drag n drop freedoms. allows for workgroups to move to org or project folders, Patterns the same.

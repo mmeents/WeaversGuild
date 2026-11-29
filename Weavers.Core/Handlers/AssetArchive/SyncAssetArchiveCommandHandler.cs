@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Weavers.Core.Constants;
 using Weavers.Core.Entities;
 using Weavers.Core.Extensions;
 using Weavers.Core.Service;
@@ -19,6 +20,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
   //   unchanged (same RelPath + size + mtime)  -> touch LastSeenUtc, no read
   //   new / changed                            -> SHA-256 + metadata probe, upsert
   //   cloud placeholder (iCloud "online only") -> skipped unless HydrateCloudFiles
+  //     then takes next MaxHydrateBytes or up to MinFreeBytes, oldest first, with HydrateTimeout per file
   //   Present in DB but not seen this scan     -> Status = Missing
   //
   // Root not reachable -> archive marked Available=False, catalog left untouched.
@@ -28,14 +30,19 @@ namespace Weavers.Core.Handlers.AssetArchive {
   public enum ArchiveAssetStatus : byte { Present = 0, Missing = 1, Quarantined = 2, Offloaded = 3 }
 
   public sealed record SyncAssetArchiveCommand(int ArchiveItemId) : IRequest<SyncAssetArchiveResult> {
-    /// <summary>Open (and so download) cloud placeholder files. Off by default: a 150 GB iCloud folder would hydrate.</summary>
-    public bool HydrateCloudFiles { get; init; } = false;
+    public int HashParallelism { get; init; } = Cx.SyncHashParallelism;
     /// <summary>Concurrent hash/probe workers. Keep low for spinning disks, 4-8 for NVMe.</summary>
-    public int HashParallelism { get; init; } = 2;
+    public int HydrateParallelism { get; init; } = Cx.SyncHydrateParallelism;                  // network-bound, can be higher than HashParallelism
+    /// <summary>Open (and so download) cloud placeholder files. Off by default: a 150 GB iCloud folder would hydrate.</summary>
+    public bool HydrateCloudFiles { get; init; } = true;
+    public int MaxHydrateFiles { get; init; } = Cx.SyncHydrateRuntimeMaxItemsPerBatch;
+    public long MaxHydrateBytes { get; init; } = Cx.SyncStopHydrateLimit;            // 40 GB per run
+    public long MinFreeBytes { get; init; } = Cx.SyncStopOutOfSpaceLimit;               // stop if the disk gets this low
+    public TimeSpan HydrateTimeout { get; init; } = Cx.SyncHydrateTimeout;
     public IProgress<SyncAssetArchiveProgress>? Progress { get; init; }
   }
 
-  public sealed record SyncAssetArchiveProgress(int Scanned, int Unchanged, int Hashed, int Errors);
+  public sealed record SyncAssetArchiveProgress(int Scanned, int Unchanged, int Hashed, int Errors, int Hydrated);
 
   public sealed class SyncAssetArchiveResult {
     public bool Success { get; set; }
@@ -49,6 +56,8 @@ namespace Weavers.Core.Handlers.AssetArchive {
     public int Placeholders { get; set; }
     public int Missing { get; set; }
     public int Errors { get; set; }
+    public int Hydrated { get; set; }
+    public int HydrateTimeouts { get; set; }
     public List<string> ErrorSamples { get; } = new();
     public TimeSpan Elapsed { get; set; }
   }
@@ -57,9 +66,10 @@ namespace Weavers.Core.Handlers.AssetArchive {
     IAssetArchiveSettingsStore settings,      
     IAppSessionService appSessionService ) : IRequestHandler<SyncAssetArchiveCommand, SyncAssetArchiveResult> {
     private readonly IAppSessionService _appSessionService = appSessionService;
-    const int ChunkSize = 200;          // files hashed + saved per SaveChanges
-    const int TouchFlushSize = 2000;    // unchanged ids per LastSeen update
+    const int ChunkSize = Cx.SyncHydrateChunkSize;          // files hashed + saved per SaveChanges
+    const int TouchFlushSize = Cx.SyncTouchFlushSize;    // unchanged ids per LastSeen update
     const int MaxErrorSamples = 50;
+    private int _hydrateTimeouts = 0;
 
     // No ReparsePoint skip: Windows cloud-sync files AND folders (iCloud, OneDrive) are
     // reparse points, so skipping them would hide the whole iCloud tree. Depth cap guards
@@ -76,6 +86,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
 
     sealed record KnownRow(int Id, string RelPath, DateTime FileMtimeUtc, long FileSize);
     sealed record WorkItem(string FullPath, string RelPath, DateTime MtimeUtc, int? ExistingId);
+    sealed record CloudItem(string FullPath, string RelPath, long Size, DateTime CreatedUtc, int? ExistingId);
 
     public async Task<SyncAssetArchiveResult> Handle(SyncAssetArchiveCommand req, CancellationToken ct) {
       var sw = Stopwatch.StartNew();
@@ -116,11 +127,16 @@ namespace Weavers.Core.Handlers.AssetArchive {
           // 2. Global content index: hash -> MediaAssetId (dedup is across every archive).
           var hashIndex = new Dictionary<byte[], int>(ByteArrayComparer.Instance);
           await foreach (var m in db.MediaAssets.AsNoTracking()
-            .Select(m => new { m.Id, m.FileHash }).AsAsyncEnumerable().WithCancellation(ct))
+            .Select(m => new { m.Id, m.FileHash })
+            .AsAsyncEnumerable()
+            .WithCancellation(ct)
+          ) {
             hashIndex[m.FileHash] = m.Id;
+          }
 
           var touch = new List<int>(TouchFlushSize);
           var work = new List<WorkItem>(ChunkSize);
+          var cloud = new List<CloudItem>();
 
           // 3. Walk the disk.
           foreach (var path in Directory.EnumerateFiles(root, "*", EnumOptions)) {
@@ -151,7 +167,19 @@ namespace Weavers.Core.Handlers.AssetArchive {
               }
               continue;
             }
-
+            if (placeholder) {
+              result.Placeholders++;
+              if (req.HydrateCloudFiles) { 
+                cloud.Add(new CloudItem(path, rel, fi.Length, fi.CreationTimeUtc, row?.Id));
+                if (row is not null) { 
+                  touch.Add(row.Id); 
+                  if (touch.Count >= TouchFlushSize) { 
+                    await FlushTouchAsync(touch, ct); Report(req, result); 
+                  } 
+                }
+                continue;
+              } 
+            }
             work.Add(new WorkItem(path, rel, mtime, row?.Id));
             if (work.Count >= ChunkSize) {
               await ProcessChunkAsync(work, archive.ItemId, hashIndex, req, result, ct);
@@ -162,6 +190,29 @@ namespace Weavers.Core.Handlers.AssetArchive {
 
           if (work.Count > 0) await ProcessChunkAsync(work, archive.ItemId, hashIndex, req, result, ct);
           await FlushTouchAsync(touch, ct);
+
+          if (cloud.Count > 0) {
+            var drive = new DriveInfo(Path.GetPathRoot(root)!);
+            long bytes = 0; int files = 0;
+            var batch = new List<WorkItem>(ChunkSize);
+
+            long pendingBytes = 0;
+            foreach (var c in cloud.OrderBy(c => c.CreatedUtc)) {
+              if (files >= req.MaxHydrateFiles) break;
+              var fitsBudget = bytes + c.Size <= req.MaxHydrateBytes || files == 0;   // an oversized file may go alone
+              if (!fitsBudget) continue;                                              // try smaller ones behind it
+              if (drive.AvailableFreeSpace - pendingBytes - c.Size < req.MinFreeBytes) {
+                AddError(result, $"Stopped hydrating: free space on {drive.Name} below {req.MinFreeBytes >> 30} GB.");
+                break;
+              }
+              batch.Add(new WorkItem(c.FullPath, c.RelPath, default, c.ExistingId));
+              files++; bytes += c.Size; pendingBytes += c.Size;
+              if (batch.Count >= ChunkSize) {
+                await ProcessChunkAsync(batch, archive.ItemId, hashIndex, req, result, ct, hydrating: true);
+                batch.Clear(); pendingBytes = 0; Report(req, result);
+              }
+            }
+          }
 
           // 4. Present in the catalog but not seen on this walk -> Missing.
           //    Only reached on a full, uncancelled walk.
@@ -181,20 +232,31 @@ namespace Weavers.Core.Handlers.AssetArchive {
 
       result.Success = true;
       result.Elapsed = sw.Elapsed;
+      result.HydrateTimeouts = _hydrateTimeouts;
       result.Message = $"Scanned {result.Scanned:N0}: {result.Unchanged:N0} unchanged, {result.Added:N0} added, " +
                        $"{result.Changed:N0} changed, {result.Missing:N0} missing, {result.Placeholders:N0} cloud-only, " +
-                       $"{result.Errors:N0} errors in {sw.Elapsed:hh\\:mm\\:ss}.";
+                       $"{result.Hydrated:N0} hydrated, {result.Errors:N0} errors in {sw.Elapsed:hh\\:mm\\:ss}.";
       Report(req, result);
       return result;
     }
 
     async Task ProcessChunkAsync(List<WorkItem> items, int archiveId, Dictionary<byte[], int> hashIndex,
-                                 SyncAssetArchiveCommand req, SyncAssetArchiveResult result, CancellationToken ct) {
+                                 SyncAssetArchiveCommand req, SyncAssetArchiveResult result, CancellationToken ct, bool hydrating = false) {
       // Hash + probe in parallel (IO/CPU); apply to the DbContext single-threaded.
       var probes = new ProbeResult[items.Count];
+      var dop = hydrating ? req.HydrateParallelism : req.HashParallelism;
       await Parallel.ForAsync(0, items.Count,
-        new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, req.HashParallelism), CancellationToken = ct },
-        async (i, token) => probes[i] = await MediaProbe.ProbeAsync(items[i].FullPath, token));
+        new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, dop), CancellationToken = ct },
+        async (i, token) => {
+          using var fileCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+          fileCts.CancelAfter(req.HydrateTimeout);
+          try {
+            probes[i] = await MediaProbe.ProbeAsync(items[i].FullPath, fileCts.Token);            
+          } catch (OperationCanceledException) when (!token.IsCancellationRequested) {
+            probes[i] = new ProbeResult(null, $"cloud download timed out after {req.HydrateTimeout.TotalMinutes:N0} min");
+            Interlocked.Increment(ref _hydrateTimeouts);
+          }
+        });
 
       var changedIds = items.Where(w => w.ExistingId is not null).Select(w => w.ExistingId!.Value).ToList();
       var changedRows = changedIds.Count == 0
@@ -208,6 +270,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
         var w = items[i];
         var p = probes[i];
         if (p.Asset is null) { AddError(result, $"{w.RelPath}: {p.Error}"); continue; }
+        if (hydrating) result.Hydrated++;
 
         var hash = p.Asset.FileHash;
         var existingAssetId = 0;
@@ -232,7 +295,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
           result.Added++;
         }
 
-        row.FileMtimeUtc = w.MtimeUtc;
+        row.FileMtimeUtc = File.GetLastWriteTimeUtc(w.FullPath); 
         row.LastSeenUtc = now;
         row.LastVerifiedUtc = now;    // we just hashed it
         row.Status = (byte)ArchiveAssetStatus.Present;
@@ -283,7 +346,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
     }
 
     static void Report(SyncAssetArchiveCommand req, SyncAssetArchiveResult r) =>
-      req.Progress?.Report(new SyncAssetArchiveProgress(r.Scanned, r.Unchanged, r.Added + r.Changed, r.Errors));
+      req.Progress?.Report(new SyncAssetArchiveProgress(r.Scanned, r.Unchanged, r.Added + r.Changed, r.Errors, r.Hydrated));
 
     static void AddError(SyncAssetArchiveResult r, string msg) {
       r.Errors++;

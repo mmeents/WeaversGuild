@@ -59,6 +59,23 @@ namespace Weavers.Core.Extensions {
       return filePath;
     }
 
+    public static string ByDatePath(this string relPath, DateTime? captured) {
+      var fileName = Path.GetFileName(relPath);
+      if (captured is null) {
+        return Path.Combine("_undated", relPath);
+      }
+      var datePart = Path.Combine(captured.Value.ToString("yyyy"), captured.Value.ToString("MM"), captured.Value.ToString("dd"));
+      return Path.Combine(datePart, fileName);
+    }
+
+    public static string WithHashSuffix(this string relPath, byte[] hash, int hexChars) {
+      var dir = Path.GetDirectoryName(relPath) ?? "";
+      var name = Path.GetFileNameWithoutExtension(relPath);
+      var ext = Path.GetExtension(relPath);
+      var tag = Convert.ToHexString(hash).Substring(0, Math.Min(hexChars, hash.Length * 2)).ToLowerInvariant();
+      return Path.Combine(dir, $"{name}_{tag}{ext}");
+    }
+
   }
 
   public enum PathValidity {

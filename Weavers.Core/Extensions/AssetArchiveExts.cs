@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Weavers.Core.Models;
+using Weavers.Core.Handlers.AssetArchive;
 
 namespace Weavers.Core.Extensions {
   public static class AssetArchiveExts {
@@ -29,6 +30,24 @@ namespace Weavers.Core.Extensions {
 
   }
 
+public static class BuildPlanResultExts {
+    public static BuildPlanResult FailsWith(this BuildPlanReplicaCommand request, string message) {
+      return new BuildPlanResult {
+        Success = false,
+        NewAssetPlanId = null,
+        PlanSummary = new List<string>(),
+        Message = message
+      };
+    }
 
+    public static BuildPlanResult FailsWith(this BuildPlanOffloadCommand request, string message) {
+      return new BuildPlanResult {
+        Success = false,
+        NewAssetPlanId = null,
+        PlanSummary = new List<string>(),
+        Message = message
+      };
+    }
+  }
 
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Weavers.Core.Entities;
+using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.AssetArchive;
 
 namespace TheLoomApp.Extensions {
@@ -55,7 +56,7 @@ namespace TheLoomApp.Extensions {
 
           foreach (var c in cmds) {
             var item = new ListViewItem(new[] {
-              Glyph(c.Status), FormatBytes(c.Bytes), c.SourceRelPath, c.TargetRelPath, Info(c),
+              Glyph(c.Status), c.Bytes.FormatBytes(), c.SourceRelPath, c.TargetRelPath, Info(c),
             }, group) { Name = $"c{c.Id}", Tag = c };
             if (c.Status == (byte)AssetCommandStatus.Failed) 
               item.ForeColor = Color.Firebrick;
@@ -112,7 +113,7 @@ namespace TheLoomApp.Extensions {
         sb.AppendLine($"Status:   {(AssetCommandStatus)c.Status}   Attempts: {c.Attempts}");
         sb.AppendLine($"Source:   {c.SourceRelPath}");
         sb.AppendLine($"Target:   {c.TargetRelPath}");
-        sb.AppendLine($"Size:     {FormatBytes(c.Bytes)}");
+        sb.AppendLine($"Size:     {c.Bytes.FormatBytes()}");
         if (c.ClaimedBy is not null) sb.AppendLine($"Claimed:  {c.ClaimedBy}");
         if (c.NotBeforeUtc is not null) sb.AppendLine($"Retry at: {c.NotBeforeUtc.Value.ToLocalTime():g}");
         if (!string.IsNullOrEmpty(c.LastError)) sb.AppendLine($"Error:    {c.LastError}");
@@ -123,9 +124,9 @@ namespace TheLoomApp.Extensions {
     private static string PlanHeader(PlanRow p) {
       var pct = p.CommandCount == 0 ? 100 : (int)(100.0 * (p.DoneCnt + p.SkippedCnt) / p.CommandCount);
       var sb = new StringBuilder($"Plan {p.Id} · {p.PolicyName} · {(AssetPlanStatus)p.Status} · ");
-      sb.Append($"{p.CommandCount:N0} files, {FormatBytes(p.Bytes)}");
+      sb.Append($"{p.CommandCount:N0} files, {p.Bytes.FormatBytes()}");
       if (p.Status != (byte)AssetPlanStatus.Draft) {
-        sb.Append($" · {pct}% ({FormatBytes(p.DoneBytes)} done)");
+        sb.Append($" · {pct}% ({p.DoneBytes.FormatBytes()} done)");
         if (p.ClaimedCnt > 0) sb.Append($" · {p.ClaimedCnt} in flight");
         if (p.FailedCnt > 0) sb.Append($" · {p.FailedCnt} failed");
       }
@@ -150,9 +151,5 @@ namespace TheLoomApp.Extensions {
       return c.TargetRelPath.Contains('~') ? "renamed (collision)" : "";
     }
 
-    private static string FormatBytes(long b) =>
-      b >= 1L << 30 ? $"{b / (double)(1L << 30):N1} GB" :
-      b >= 1L << 20 ? $"{b / (double)(1L << 20):N1} MB" :
-      $"{b / 1024.0:N0} KB";
   }
 }

@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Weavers.Core.Constants;
+using Weavers.Core.Extensions;
 using Weavers.Core.Entities;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
@@ -59,10 +60,13 @@ namespace Weavers.Core.Handlers.AssetArchive {
     private sealed class Work {
       public int Id { get; set; }
       public int AssetPlanId { get; set; }
+      public byte Kind { get; set; }
       public int Attempts { get; set; }
       public int MediaAssetId { get; set; }
       public long Bytes { get; set; }
+      public int SourceArchiveAssetId { get; set; }
       public int SourceArchiveId { get; set; }
+      public int? TargetArchiveAssetId { get; set; }
       public int TargetArchiveId { get; set; }
       public string TargetRelPath { get; set; } = "";
       public string SourceRelPath { get; set; } = "";
@@ -97,10 +101,13 @@ namespace Weavers.Core.Handlers.AssetArchive {
         select new Work {
           Id = c.Id,
           AssetPlanId = c.AssetPlanId,
+          Kind = c.Kind,
           Attempts = c.Attempts,
           MediaAssetId = c.MediaAssetId,
           Bytes = c.Bytes,
+          SourceArchiveAssetId = c.SourceArchiveAssetId,
           SourceArchiveId = c.SourceArchiveId,
+          TargetArchiveAssetId = c.TargetArchiveAssetId,
           TargetArchiveId = c.TargetArchiveId,
           TargetRelPath = c.TargetRelPath,
           SourceRelPath = s.RelPath,
@@ -126,9 +133,15 @@ namespace Weavers.Core.Handlers.AssetArchive {
           break;
         }
         try {
-          request.Progress?.Report($"Copying {w.TargetRelPath} ({FormatBytes(w.Bytes)})");
-          var targetAaId = await ExecuteOneAsync(w, ct);
-          await MarkDoneAsync(w.Id, targetAaId);
+          if (w.Kind == (byte)AssetCommandKind.Delete) {
+            request.Progress?.Report($"Deleting {w.TargetRelPath} ({w.Bytes.FormatBytes()})");
+            await ExecuteDeleteAsync(w, ct);
+            await MarkDoneAsync(w.Id, w.TargetArchiveAssetId ?? 0, AssetCommandStep.SourceDeleted);
+          } else if (w.Kind == (byte)AssetCommandKind.Replicate) {
+            request.Progress?.Report($"Copying {w.TargetRelPath} ({w.Bytes.FormatBytes()})");
+            var targetAaId = await ExecuteOneAsync(w, ct);
+            await MarkDoneAsync(w.Id, targetAaId, AssetCommandStep.Verified);
+          }          
           result.Done++;
           result.Bytes += w.Bytes;
         } catch (OperationCanceledException) when (ct.IsCancellationRequested) {
@@ -144,7 +157,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
         if (await TryClosePlanAsync(planId)) result.PlansClosed.Add(planId);
       }
 
-      result.Message = $"{result.Done} copied ({FormatBytes(result.Bytes)}), {result.Retrying} retrying, {result.Failed} failed" +
+      result.Message = $"{result.Done} copied ({result.Bytes.FormatBytes()}), {result.Retrying} retrying, {result.Failed} failed" +
                        (result.PlansClosed.Count > 0 ? $"; closed plan(s) {string.Join(", ", result.PlansClosed)}" : "");
       return result;
     }
@@ -197,6 +210,27 @@ namespace Weavers.Core.Handlers.AssetArchive {
     }
 
     // ── One command ──────────────────────────────────────────────────────────
+    // one delete command copy is next.
+    private async Task ExecuteDeleteAsync(Work w, CancellationToken ct) {
+      var target = await db.ArchiveAssets.AsNoTracking()
+        .Where(a => a.Id == w.TargetArchiveAssetId && a.Status == (byte)ArchiveAssetStatus.Present)
+        .Select(a => new { a.ArchiveId, a.RelPath }).FirstOrDefaultAsync(ct)
+        ?? throw new InvalidOperationException("Target copy is no longer Present; refusing to delete source.");
+
+      var targetPath = Path.Combine(_roots[target.ArchiveId], target.RelPath);
+      if (!File.Exists(targetPath) || !await HashMatchesAsync(targetPath, w.FileHash, ct))
+        throw new InvalidOperationException($"Target copy failed verification ({targetPath}); refusing to delete source.");
+
+      var sourcePath = Path.Combine(_roots[w.SourceArchiveId], w.SourceRelPath);
+      if (File.Exists(sourcePath)) File.Delete(sourcePath);   // placeholder or local: no hydration needed
+
+      var now = DateTime.UtcNow;
+      await db.ArchiveAssets.Where(a => a.Id == w.SourceArchiveAssetId)
+        .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, (byte)ArchiveAssetStatus.Offloaded), ct);
+      await db.ArchiveAssets.Where(a => a.Id == w.TargetArchiveAssetId)
+        .ExecuteUpdateAsync(s => s.SetProperty(a => a.LastVerifiedUtc, now), ct);
+    }
+
     /// <returns>The target ArchiveAsset Id the content now lives at.</returns>
     private async Task<int> ExecuteOneAsync(Work w, CancellationToken ct) {
       const byte present = (byte)ArchiveAssetStatus.Present;
@@ -295,12 +329,12 @@ namespace Weavers.Core.Handlers.AssetArchive {
     }
 
     // ── Command outcomes (no CancellationToken: these must land even while stopping) ──
-    private Task MarkDoneAsync(int commandId, int targetArchiveAssetId) {
+    private Task MarkDoneAsync(int commandId, int targetArchiveAssetId, AssetCommandStep step) {
       var now = DateTime.UtcNow;
       return db.AssetCommands.Where(c => c.Id == commandId && c.ClaimedBy == _instance)
         .ExecuteUpdateAsync(s => s
           .SetProperty(c => c.Status, (byte)AssetCommandStatus.Done)
-          .SetProperty(c => c.Step, (byte)AssetCommandStep.Verified)
+          .SetProperty(c => c.Step, (byte)step)
           .SetProperty(c => c.TargetArchiveAssetId, targetArchiveAssetId)
           .SetProperty(c => c.DoneUtc, now)
           .SetProperty(c => c.LeaseUntilUtc, (DateTime?)null)
@@ -358,7 +392,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
       int Cnt(AssetCommandStatus s) => stats.FirstOrDefault(x => x.Status == (byte)s)?.Cnt ?? 0;
       long Bytes(AssetCommandStatus s) => stats.FirstOrDefault(x => x.Status == (byte)s)?.Bytes ?? 0;
       var elapsed = plan.StartedUtc is null || plan.DoneUtc is null ? TimeSpan.Zero : plan.DoneUtc.Value - plan.StartedUtc.Value;
-      var rate = elapsed.TotalSeconds > 1 ? $", {FormatBytes((long)(Bytes(AssetCommandStatus.Done) / elapsed.TotalSeconds))}/s" : "";
+      var rate = elapsed.TotalSeconds > 1 ? $", {((long)(Bytes(AssetCommandStatus.Done) / elapsed.TotalSeconds)).FormatBytes()}/s" : "";
 
       var failedSamples = await db.AssetCommands.AsNoTracking()
         .Where(c => c.AssetPlanId == planId && c.Status == (byte)AssetCommandStatus.Failed)
@@ -368,7 +402,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
 
       var lines = new List<string> {
         $"Plan {planId} done in {elapsed:hh\\:mm\\:ss}{rate}",
-        $"{Cnt(AssetCommandStatus.Done):N0} copied ({FormatBytes(Bytes(AssetCommandStatus.Done))})",
+        $"{Cnt(AssetCommandStatus.Done):N0} copied ({Bytes(AssetCommandStatus.Done).FormatBytes()})",
         $"{Cnt(AssetCommandStatus.Failed):N0} failed, {Cnt(AssetCommandStatus.Skipped):N0} skipped",
       };
       if (failedSamples.Count > 0) {
@@ -401,10 +435,6 @@ namespace Weavers.Core.Handlers.AssetArchive {
       return Path.Combine(dir, $"{Path.GetFileNameWithoutExtension(relPath)}~{tag}{Path.GetExtension(relPath)}");
     }
 
-    private static string FormatBytes(long b) =>
-      b >= 1L << 30 ? $"{b / (double)(1L << 30):N1} GB" :
-      b >= 1L << 20 ? $"{b / (double)(1L << 20):N1} MB" :
-      $"{b / 1024.0:N0} KB";
   }
 }
 

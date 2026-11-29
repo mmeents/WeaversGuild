@@ -37,17 +37,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
     public BuildPlanReplicaCommandHandler(FabricDbContext context, IMediator mediator) {
       _context = context;
       _mediator = mediator;
-    }
-
-    private sealed class Candidate {
-      public int ArchiveAssetId;
-      public int MediaAssetId;
-      public string RelPath = "";
-      public long FileSize;
-      public DateTime? CapturedLocal;
-      public byte[] FileHash = Array.Empty<byte>();
-      public string TargetRelPath = "";
-    }
+    }   
 
     public async Task<BuildPlanResult> Handle(BuildPlanReplicaCommand request, CancellationToken cancellationToken) {
       // ── 1. Policy ────────────────────────────────────────────────────────────
@@ -139,7 +129,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
 
       var rows = await _context.ArchiveAssets.AsNoTracking()
         .Where(s => s.ArchiveId == sourceArchiveId && s.Status == present && !targetMediaIds.Contains(s.MediaAssetId))
-        .Select(s => new Candidate {
+        .Select(s => new CandidateAsset {
           ArchiveAssetId = s.Id,
           MediaAssetId = s.MediaAssetId,
           RelPath = s.RelPath,
@@ -160,7 +150,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
       // ── 6. Target paths + collision resolution ─────────────────────────────
       foreach (var c in candidates) {
         c.TargetRelPath = targetArchivePlan == (int)WeItemType.AsmByDate
-          ? ByDatePath(c.RelPath, c.CapturedLocal)
+          ? c.RelPath.ByDatePath(c.CapturedLocal)
           : c.RelPath;
       }
 
@@ -178,9 +168,9 @@ namespace Weavers.Core.Handlers.AssetArchive {
       int renamed = 0;
       foreach (var c in candidates) {
         if (claimed.Add(c.TargetRelPath)) continue;
-        var suffixed = WithHashSuffix(c.TargetRelPath, c.FileHash, 8);
+        var suffixed = c.TargetRelPath.WithHashSuffix(c.FileHash, 8);
         if (!claimed.Add(suffixed)) {
-          suffixed = WithHashSuffix(c.TargetRelPath, c.FileHash, 16);
+          suffixed = c.TargetRelPath.WithHashSuffix(c.FileHash, 16);
           claimed.Add(suffixed);
         }
         c.TargetRelPath = suffixed;
@@ -245,7 +235,7 @@ namespace Weavers.Core.Handlers.AssetArchive {
       // ── 8. Summary for review / approval ───────────────────────────────────
       var summary = new List<string> {
         $"Plan {planId} (Draft): {sourceArchiveItem.Name} -> {targetArchiveItem.Name}, layout {(targetArchivePlan == (int)WeItemType.AsmByDate ? "ByDate" : "Mirror")}",
-        $"{candidates.Count:N0} files, {FormatBytes(totalBytes)} to copy",
+        $"{candidates.Count:N0} files, {totalBytes.FormatBytes()} to copy",
         $"{sourceDupsCollapsed:N0} duplicate copies inside the source collapsed",
         $"{renamed:N0} target names suffixed to avoid collisions",
         $"Source last synced {sourceLastSeen:yyyy-MM-dd HH:mm} UTC; target " +
@@ -263,42 +253,12 @@ namespace Weavers.Core.Handlers.AssetArchive {
         PlanSummary = summary,
         Message = candidates.Count == 0
           ? $"Plan {planId} created with nothing to copy: {targetArchiveItem.Name} already holds everything in {sourceArchiveItem.Name}."
-          : $"Plan {planId} created as Draft: {candidates.Count:N0} files, {FormatBytes(totalBytes)}. Review and approve to run.",
+          : $"Plan {planId} created as Draft: {candidates.Count:N0} files, {totalBytes.FormatBytes()}. Review and approve to run.",
       };
     }
 
-    // yyyy/MM/dd/name.ext. Undated -> _undated/<original rel path>.
-    private static string ByDatePath(string relPath, DateTime? captured) {
-      var fileName = Path.GetFileName(relPath);
-      if (captured is null ) {
-        return Path.Combine("_undated", relPath);
-      }
-      var datePart = Path.Combine(captured.Value.ToString("yyyy"), captured.Value.ToString("MM"), captured.Value.ToString("dd"));
-      return Path.Combine(datePart, fileName);
-    }
 
-    private static string WithHashSuffix(string relPath, byte[] hash, int hexChars) {
-      var dir = Path.GetDirectoryName(relPath) ?? "";
-      var name = Path.GetFileNameWithoutExtension(relPath);
-      var ext = Path.GetExtension(relPath);
-      var tag = Convert.ToHexString(hash).Substring(0, Math.Min(hexChars, hash.Length * 2)).ToLowerInvariant();
-      return Path.Combine(dir, $"{name}~{tag}{ext}");
-    }
-
-    private static string FormatBytes(long b) =>
-      b >= 1L << 30 ? $"{b / (double)(1L << 30):N1} GB" :
-      b >= 1L << 20 ? $"{b / (double)(1L << 20):N1} MB" :
-      $"{b / 1024.0:N0} KB";
   }
 
-  public static class BuildPlanResultExts {
-    public static BuildPlanResult FailsWith(this BuildPlanReplicaCommand request, string message) {
-      return new BuildPlanResult {
-        Success = false,
-        NewAssetPlanId = null,
-        PlanSummary = new List<string>(),
-        Message = message
-      };
-    }
-  }
+  
 }

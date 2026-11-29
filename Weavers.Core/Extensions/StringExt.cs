@@ -8,6 +8,11 @@ namespace Weavers.Core.Extensions {
     public static char[] MyInvalidList() => " `~!@#$%^&*()_-+=[]{},.;'".ToCharArray();
     public static char[] NamesafeChars() => " `~!@#$%^&*()_-+=[]{},;'".ToCharArray();
 
+    public static string FormatBytes(this long b) =>
+      b >= 1L << 30 ? $"{b / (double)(1L << 30):N1} GB" :
+      b >= 1L << 20 ? $"{b / (double)(1L << 20):N1} MB" :
+      $"{b / 1024.0:N0} KB";
+
     public static string UrlSafe(this string str) {
       var u = str.CutQuery();
       var sb = new StringBuilder(u.Length);

@@ -40,7 +40,7 @@ namespace Weavers.Core.Entities {
 
   }
 
-  public enum AssetCommandKind : byte { Replicate = 1, Offload = 2 }
+  public enum AssetCommandKind : byte { Replicate = 1, Offload = 2, Delete = 3 }
   public enum AssetCommandStatus : byte { Pending = 0, Claimed = 1, Done = 2, Failed = 3, Skipped = 4 }
   public enum AssetCommandStep : byte { None = 0, Copied = 1, Verified = 2, SourceDeleted = 3 }
 

@@ -122,7 +122,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.PatternOptionModel => new HashSet<WeItemType> { WeItemType.PatternDimensionModel },
         WeItemType.PatternDrawModel => new HashSet<WeItemType> { WeItemType.PatternModel },
 
-        WeItemType.ProjectFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel },
+        WeItemType.ProjectFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.ProjectFolderModel },
         WeItemType.RelativeFolderModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
         WeItemType.GithubRepoModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
         WeItemType.GithubRepoBranchModel => new HashSet<WeItemType> { WeItemType.GithubRepoModel },

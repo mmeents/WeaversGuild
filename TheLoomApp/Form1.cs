@@ -4197,7 +4197,6 @@ namespace TheLoomApp {
     #endregion
     #region Archive Ops Tab Run handlers
     bool _archiveEngineRunning = false;
-    bool _isArchiveEngineRunning = false;
     bool _isArchiveStopping = false;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

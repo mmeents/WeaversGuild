@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.7";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.8";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -41,6 +41,21 @@ namespace Weavers.Core.Constants {
     // SignalR heartbeat frequency and lookback for the app server to detect disconnected clients. (other instances of the app.)
     public static readonly TimeSpan HearbeatFrequency = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan HearbeatLookback = TimeSpan.FromSeconds(15);
+
+    // Asset archive Sync details, used by the SyncAssetArchiveCommand and the ArchiveProgressDlg.
+    public static readonly TimeSpan SyncHydrateTimeout = TimeSpan.FromMinutes(10);  // timeout for the Hydrate portion on a single file.    
+    public const int SyncHashParallelism = 2;
+    public const int SyncHydrateParallelism = 4;  // how many files to hydrate in parallel.
+    public const int SyncHydrateChunkSize = 200; // how many files to work on inbetween saves during the sync and hashing.
+    public const int SyncTouchFlushSize = 2000; // how many unchanged files to touch inbetween saves during the sync and hashing.
+
+    // during sync - hydration, if the next 3 are limits that when exceeded, the sync will stop and report. 
+    public const int SyncHydrateRuntimeMaxItemsPerBatch = 4000;  // How many files to hydrate in a single batch, if the archive has more than this, additional calls to sync will need to be made.
+    public const long SyncStopHydrateLimit = 50L << 30; // 50 GB, if the total size of the files to be hydrated is greater than this, stop the sync and report.  This is to batch the sync due size of different iCloud accounts.
+       // My account for example is 200 gb and 36k files so I need to adjust accordingly or else 36 syncs later to bring it all local.  
+       // with it local I can replicate to my set to other long term storage drives to keep backups closer to current.
+    public const long SyncStopOutOfSpaceLimit = 100L << 30; // 100 GB, if the free space on the drive is less than this, stop the sync and report an error.  This is to prevent the sync from filling up the drive and causing other problems.
+    
 
 
     // Mcp App details.

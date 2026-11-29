@@ -37,10 +37,13 @@ namespace TheLoomApp {
       try {
         var progress = new Progress<SyncAssetArchiveProgress>(p => {
           if (!_running || IsDisposed) return;   // late report after completion/close
-          label1.Text = $"Scanned {p.Scanned:N0} · unchanged {p.Unchanged:N0} · hashed {p.Hashed:N0} · errors {p.Errors:N0}";
+          label1.Text = $"Scanned {p.Scanned:N0} · unchanged {p.Unchanged:N0} · hashed {p.Hashed:N0} · errors {p.Errors:N0} · hydrated {p.Hydrated:N0}";
         });
 
-        var command = new SyncAssetArchiveCommand(_archiveItem.Id) { Progress = progress };
+        var command = new SyncAssetArchiveCommand(_archiveItem.Id) { 
+          Progress = progress,
+          HydrateCloudFiles = true          
+        };
         var result = await Task.Run(() => _mediator.Send(command, _cts.Token), _cts.Token);
 
         _running = false;
