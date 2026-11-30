@@ -16,7 +16,7 @@ using Weavers.Core.Entities;
 using MdDirectory = MetadataExtractor.Directory;
 
 namespace Weavers.Core.Service {
-  public enum CapturedSource : byte { None = 0, Exif = 1, QuickTime = 2, Xmp = 3, FileName = 4, FileMtime = 5 }
+ 
 
   public sealed record ProbeResult(MediaAsset? Asset, string? Error);
 

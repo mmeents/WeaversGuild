@@ -1,5 +1,18 @@
 
 ## Update History
+- Db 160.9 11/30/2026 - Builds out SyncArchive line in the loom app.  This line is for syncing large ICloud folders down to local storage.  
+  - User may run Sync multiple times to bring the files down in batches. (set at 4k file or 40GB for cloud offload) 
+    - Tune it to your needs in the Cx constants. 
+  - The UI a human can build a plan off the policies.(Right click Archive Item in tree and shoud be able to add a policy.)    
+    - The UI will also build a plan on command to replicate the files to another archive by the policy.  
+    - The Offload policy's plan for the oldest files first down to the bit budget.  
+    - Plans need approved before they can run. 
+    - Start runs all approved items in a plan.  The plan can be stopped and resumed.  
+    - The plan can be deleted from the results page.
+  - AssetArchive items get a new visual html Timeline to view the file within an archive.
+    - Uses Magick.NET to read the image and generate a thumbnail for the timeline.  The timeline is a scrollable view of all the files in the archive. 
+  - Minor Package updates to address security issues.  
+
 - Db 160.8 11/28/2026 - Found in the tests that fipping attribute on placeholder files brings file local, also reading the bytes also brings it.
   - Adds support for large ICloud folders in that the sync needs to run multiple times to bring the files local.
   - Built out and ran Replication Policies, built out but have not yet tested the Offload.  Offload includes plans to delete the oldest ones first down to the budget.

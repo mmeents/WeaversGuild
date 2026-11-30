@@ -17,8 +17,11 @@
 
   <ItemGroup>
     <PackageReference Include="Dax-FCTB" Version="2.16.26.120" />
+    <PackageReference Include="Magick.NET-Q16-HDRI-AnyCPU" Version="15.1.1" />
+    <PackageReference Include="Magick.NET.Core" Version="15.1.1" />
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.9" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.21" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />

@@ -14,6 +14,8 @@ using System.Windows.Documents;
 using TheLoomApp.Components;
 using TheLoomApp.Extensions;
 using TheLoomApp.Models;
+using TheLoomApp.Services;
+using Weavers.Core;
 using Weavers.Core.Constants;
 using Weavers.Core.Entities;
 using Weavers.Core.Enums;
@@ -26,6 +28,7 @@ using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Tools;
+using Microsoft.EntityFrameworkCore;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
@@ -42,6 +45,7 @@ namespace TheLoomApp {
     private readonly IGraphItemUpdateService _graphItemUpdateService;
     private readonly ISummaryToolsHandler _summaryToolsHandler;
     private readonly ISwarmRegistry _registry;
+    private readonly TimelineHost _timelineHost;
 
     private ItemNode? _selectedNode = null;
     private ItemDto? _CurrentItemBackup = null;
@@ -93,6 +97,8 @@ namespace TheLoomApp {
       _graphItemUpdateService = scope.ServiceProvider.GetRequiredService<IGraphItemUpdateService>();
       _summaryToolsHandler = scope.ServiceProvider.GetRequiredService<ISummaryToolsHandler>();
       _registry = scope.ServiceProvider.GetRequiredService<ISwarmRegistry>();
+      var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FabricDbContext>>();
+      _timelineHost = new TimelineHost(wvDescription, dbFactory);
       DiBridgeService2.Initialize(scope.ServiceProvider);
 
       _graphItemUpdateService.OnItemAdded += itemId => {
@@ -275,6 +281,7 @@ namespace TheLoomApp {
         ev.Handled = true;
         Process.Start(new ProcessStartInfo(ev.Uri) { UseShellExecute = true });
       };
+      await _timelineHost.InitAsync();
       //wvDescription.CoreWebView2.Settings.IsScriptEnabled = false;
 
       //lvArchiveReview.SetupPlanListView();
@@ -580,7 +587,7 @@ namespace TheLoomApp {
         }
         _CurrentItemBackup = _selectedNode.Item.Clone();
 
-        wvDescription.SetupHtmlViewForItem(item!, _appDataService);
+        wvDescription.SetupHtmlViewForItem(item!, _appDataService, _timelineHost);
 
         lbItemId.Text = "ItemId: " + _selectedNode.Item.Id.ToString();
         edItemType.DataBindings.Clear();

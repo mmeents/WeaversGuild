@@ -1,8 +1,77 @@
 ![TheLoom](https://mmeents.github.io/files/WeaversGuild.png)
 # WeaversGuild
 
-WeaversGuild as the virtual decentralized organization. Footholds are the computers from agents perspectives. The Apps are TheLoomApp and TheLoomMcp and are the harness for the humans and agents.  The knowledge base is the FabricDbContext a SQL Server instance.   
+**A local-first .NET multi-agent orchestrator, stdio MCP server (`TheLoomMcp`), and SQL Server knowledge graph for coordinating autonomous AI workflows across LM Studio, Claude Code, Cursor, and ComfyUI.**
 
+WeaversGuild models autonomous agent work as a persistent virtual organization stored in Microsoft SQL Server. Instead of fragile, stateless chat chains, tasks move through structured **Desks**, **DeskRoles**, and **Todos**—rendered dynamically via **Scriban** templates, executed by a Windows Forms orchestrator (`TheLoomApp`), and accessed by AI harnesses over local **JSON-RPC pipe streams**.
+
+---
+
+## Key Capabilities & Stack
+
+* **Native .NET & Windows Architecture:** Built in C# with `TheLoomApp`, a Windows Forms control surface ("Factory Floor") that orchestrates inference pipelines, renders prompts, and manages human-in-the-loop line execution.
+* **Local Pipe-Stream MCP Server (`TheLoomMcp`):** Powered by **MCPSharpMM** (a custom-patched fork of [MCPSharp](https://github.com/afrise/MCPSharp)), exposing the shared SQL Server knowledge base over local `stdio` JSON-RPC pipe streams. Compatible with Claude Desktop, Claude Code, Cursor, and Visual Studio / CLI Copilot.
+* **Dynamic Scriban Prompt Engine:** Every execution pairs a **Desk** (System Prompt) with a **Todo** (User Prompt). Both are rendered at runtime using **Scriban** templates, with **DeskRoles** injecting tool commands and `getSummaryById` resolving graph entities directly into context.
+* **Deterministic Graph Routing:** Agents report task outcomes (`Success` or `Pushback`) back to the knowledge base via MCP tools. Desks route completed Todos to configured **Pass**, **Fail/Pushback**, or **Error** desks—or point to themselves to run continuously until the queue empties or a human hits Stop.
+* **Multi-Line Inference Orchestration:**
+  * **Mainline (Text & Code):** Dispatches based on who is assigned to the active Desk—calling local **LM Studio** APIs or invoking **Claude Code** via CLI, both wired into `TheLoomMcp` to read/write the shared graph.
+  * **Comfy Line (Media):** Submits generation payloads directly to **ComfyUI** and parses the JSON response to extract and store generated asset links in the knowledge base.
+* **Multi-Instance Sync via SignalR:** `TheLoomApp` hosts a self-hosted SignalR hub strictly for app-to-app coordination across local or networked instances—preventing queue collisions by disabling start buttons on peer instances when a line is active.
+* **Unified SQL Server Knowledge Graph:** Stores all Desks, DeskRoles, Todos, Prompts, and generated assets as typed items in MS SQL Server via Entity Framework Core, enabling cross-referencing by ID (`getSummaryById`) and full execution auditability.
+
+---
+
+## Architecture Overview
+
+```text
++-----------------------------------------------------------------------+
+
+|                    TheLoomApp (Windows Forms Host)                    |
+|  [ Factory Floor Lines ]  --->  [ Scriban Template Renderer ]         |
+|           |                                                           |
+|  [ Self-Hosted SignalR ] <---> [ Peer TheLoomApp Instances (Locks) ]  |
++-----------|-----------------------------------------------------------+
+            |
+            +-----------------------+-----------------------+
+
+            | (API / CLI)           | (HTTP API)            | (EF Core)
+            v                       v                       v
++-----------------------+   +---------------+   +-----------------------+
+
+|  Mainline Agents      |   |  Comfy Line   |   |    MS SQL Server      |
+| (LM Studio / Claude   |   |   (ComfyUI)   |   |   (Unified Item &     |
+|  Code / Cursor / VS)  |   |               |   |   Relation Graph KB)  |
++-----------|-----------+   +-------+-------+   +-----------^-----------+
+
+            |                       |                       |
+            | (JSON-RPC stdio)      | (JSON Asset Links)    |
+            v                       +-----------------------+
++-----------------------+                                   |
+
+|     TheLoomMcp        | ----------------------------------+
+|    (MCPSharpMM)       |         (Read / Write KB)
++-----------------------+
+```
+
+### How a Line Executes
+1. **Start Line:** A human operator starts a line on the **Factory Floor** (SignalR broadcasts the active state to lock start controls on peer `TheLoomApp` instances).
+2. **Render:** `TheLoomApp` pulls the next `Ready` **Todo**, checks who is seated at the target **Desk**, and runs **Scriban** transformations across the Desk (System Prompt + DeskRole commands) and Todo (User Prompt).
+3. **Execute & Mutate KB:** The assigned harness (LM Studio, Claude Code, etc.) runs the prompt and uses `TheLoomMcp` pipe tools (`getSummaryById`, status updates) to inspect context and mark the Todo `Success` or `Pushback`.
+4. **Route:** The scheduler reads the outcome and forwards a Todo to the Desk's configured **Pass** or **Fail** destination, looping until the queue is empty or stopped manually.
+
+---
+
+## Prerequisites
+
+* **OS:** Windows 10 / 11
+* **Runtime:** .NET SDK (C#)
+* **Database:** Microsoft SQL Server (LocalDB, Express, or Developer Edition)
+* **Inference & MCP Clients:**
+  * [LM Studio](https://lmstudio.ai) (local API endpoint)
+  * [Claude Code](https://anthropic.com), Claude Desktop, Cursor, or Visual Studio Copilot
+  * [ComfyUI](https://github.com) (optional, for Comfy media lines)
+
+---
 ## More info
 see [About The Gateways](AboutTheGateways.md) for more details on supported gateways. 
 
@@ -26,7 +95,17 @@ The database is named `FabricCoreV{version}` (currently `FabricCoreV160`). When 
 
 **Run TheLoomApp**: Set it as the startup project in Visual Studio and press F5. It is a WinForms app (`net9.0-windows`). On first run you might need to Reload the tree, because items keep arriving after startup and the tree doesn't refresh on its own.
 
-**Publish TheLoomMCP**: Publish the `WeaversMCP` project, then configure `mcp.json` for LM Studio / Claude with a `--provider` arg (e.g. `"args": ["--provider", "LmStudio"]`). Each provider has its own mcp config, so change the name to match.
+**Publish TheLoomMCP**: Publish the `WeaversMCP` project, then configure `mcp.json` for LM Studio / Claude with a `--provider` arg (e.g. `"args": ["--provider", "LmStudio"]`). Each provider has its own mcp config, so change the name to match. it becomes part of the session for logging the mediator calls.
+```json
+{
+  "mcpServers": {
+    "theLoomMcp": {
+      "command": "path/to/TheLoomMcp.exe",
+      "args": ["--provider", "LmStudio"]
+    }
+  }
+}
+```
 Note: once installed, TheLoomMCP runs inside its host (Claude Desktop, Claude Code or LM Studio). To update it, shut the host down before you publish.
 
 **First run, import the org**: Set the default root to the WeaversGuild repo as the Organization folder location. Then, on the settings tab, use **Import Org Docs** to load the existing organization from `Team/`, `DeskRoles/` and `WorkGroups/` (`TheOrgExport.md` marks the org root). Going the other way, the **Write** button with the organization selected writes it to disk in the same layout so that Import can read it back. (Databases from versions 153 and 154 have no upgrade path.)

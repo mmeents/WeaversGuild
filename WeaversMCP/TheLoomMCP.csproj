@@ -25,6 +25,7 @@
   <ItemGroup>
     <PackageReference Include="MCPSharpMM" Version="1.0.14" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.8" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.8" />
     <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
