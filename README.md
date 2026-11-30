@@ -16,6 +16,7 @@ WeaversGuild models autonomous agent work as a persistent virtual organization s
 * **Multi-Line Inference Orchestration:**
   * **Mainline (Text & Code):** Dispatches based on who is assigned to the active Desk—calling local **LM Studio** APIs or invoking **Claude Code** via CLI, both wired into `TheLoomMcp` to read/write the shared graph.
   * **Comfy Line (Media):** Submits generation payloads directly to **ComfyUI** and parses the JSON response to extract and store generated asset links in the knowledge base.
+  * **Asset Line:** Local line to move files around via AssetArchives and policies that make Plans and Commands.
 * **Multi-Instance Sync via SignalR:** `TheLoomApp` hosts a self-hosted SignalR hub strictly for app-to-app coordination across local or networked instances—preventing queue collisions by disabling start buttons on peer instances when a line is active.
 * **Unified SQL Server Knowledge Graph:** Stores all Desks, DeskRoles, Todos, Prompts, and generated assets as typed items in MS SQL Server via Entity Framework Core, enabling cross-referencing by ID (`getSummaryById`) and full execution auditability.
 
@@ -56,7 +57,7 @@ WeaversGuild models autonomous agent work as a persistent virtual organization s
 ### How a Line Executes
 1. **Start Line:** A human operator starts a line on the **Factory Floor** (SignalR broadcasts the active state to lock start controls on peer `TheLoomApp` instances).
 2. **Render:** `TheLoomApp` pulls the next `Ready` **Todo**, checks who is seated at the target **Desk**, and runs **Scriban** transformations across the Desk (System Prompt + DeskRole commands) and Todo (User Prompt).
-3. **Execute & Mutate KB:** The assigned harness (LM Studio, Claude Code, etc.) runs the prompt and uses `TheLoomMcp` pipe tools (`getSummaryById`, status updates) to inspect context and mark the Todo `Success` or `Pushback`.
+3. **Execute & Mutate KB:** The assigned harness (LM Studio, Claude Code, Comfy, Assets) runs the prompt, main line AI uses `TheLoomMcp` pipe tools (`getSummaryById`, status updates) to inspect context and mark the Todo `Success` or `Pushback` via CompleteTodo or PushbackTodo calls. Asset line moves the file, Comfy line makes ComfyMediaAssets or more files.
 4. **Route:** The scheduler reads the outcome and forwards a Todo to the Desk's configured **Pass** or **Fail** destination, looping until the queue is empty or stopped manually.
 
 ---
@@ -69,7 +70,7 @@ WeaversGuild models autonomous agent work as a persistent virtual organization s
 * **Inference & MCP Clients:**
   * [LM Studio](https://lmstudio.ai) (local API endpoint)
   * [Claude Code](https://anthropic.com), Claude Desktop, Cursor, or Visual Studio Copilot
-  * [ComfyUI](https://github.com) (optional, for Comfy media lines)
+  * [ComfyUI](https://comfy.org) (optional, for Comfy media lines)
 
 ---
 ## More info
