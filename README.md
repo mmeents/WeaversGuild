@@ -137,3 +137,7 @@ see [ChangeLog.md](ChangeLog.md)
 ![TheLoomLooksLike](https://mmeents.github.io/files/TheLoomLooksLike.png)
 ![TheLoomLooksLike](https://mmeents.github.io/files/TheLoomAppMedia.png)
 
+## Latest in 160.9: Asset Archive gets a viewer!!! 
+Within, Double click on asset to open it in os configured shell app,
+
+![TheLoomLooksLike](https://mmeents.github.io/files/AssetArchiveGetsViewer.png)
