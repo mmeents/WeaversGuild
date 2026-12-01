@@ -23,3 +23,5 @@
   - ResolveLink Bool? always false. (method to grab content)
   - ExtractLinks Bool always false. (method to parse new links)
   
+### Proposal approved 
+  - Proposed solutions were added in July 2026, see [ChangeLog.](../../ChangeLog.md).

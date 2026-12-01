@@ -69,12 +69,18 @@ WeaversGuild models autonomous agent work as a persistent virtual organization s
 * **Database:** Microsoft SQL Server (LocalDB, Express, or Developer Edition)
 * **Inference & MCP Clients:**
   * [LM Studio](https://lmstudio.ai) (local API endpoint)
-  * [Claude Code](https://anthropic.com), Claude Desktop, Cursor, or Visual Studio Copilot
   * [ComfyUI](https://comfy.org) (optional, for Comfy media lines)
+  * [Claude Code](https://anthropic.com), Claude Desktop, Cursor, or Visual Studio Copilot
+
 
 ---
 ## More info
-see [About The Gateways](AboutTheGateways.md) for more details on supported gateways. 
+* see [About The Gateways](AboutTheGateways.md) for more details on supported gateways. 
+* see [About Comfy](AboutComfy.md) for the writeup on ComfyUI integration.
+* see [Claude.md](CLAUDE.md) for their technical interpretation.
+* see [getSummaryById](Documents/CommandHelps/getSummaryById.md) in CommandHelps for the technical writeup of the tools, while there check out the any of the other tools available in the mcp interface. each command is another file.
+* see [Desk Models](Documents/Desks/DeskModel.md) for details around the desks.
+* see [Storytime Described](Documents/Storytime/StorytimeDescribed.md) for working 9 desk production chain writeup. 
 
 ## Build & Run
 
@@ -101,7 +107,7 @@ The database is named `FabricCoreV{version}` (currently `FabricCoreV160`). When 
 {
   "mcpServers": {
     "theLoomMcp": {
-      "command": "path/to/TheLoomMcp.exe",
+      "command": "path/to/published/TheLoomMcp.exe",
       "args": ["--provider", "LmStudio"]
     }
   }
@@ -122,10 +128,6 @@ TheLoomApp instances can join a **swarm**: a mesh where every instance on the LA
 
 ## Desks Todo Prompt Preview    
 ![previewtodoattempt](https://mmeents.github.io/files/PreviewTodoAttempt.png)    
-
-## Documents folder for documentation.
-see [Desk Model](Documents/Desks/DeskModel.md) for details around the desks.
-see [Storytime Described](Documents/Storytime/StorytimeDescribed.md) for working 9 desk production chain writeup. 
 
 ## Update History
 see [ChangeLog.md](ChangeLog.md) 
