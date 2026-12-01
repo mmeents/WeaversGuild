@@ -2,7 +2,7 @@
 
 A **gateway** is a way work gets into or out of TheLoomApp. There are four:
 
-| Gateway | Kind | Talks via | Schedule | Who does the work |
+| Gateway | Kind | Talks via | Line Schedules | Who does the work |
 |---|---|---|---|---|
 | **LM Studio** | LLM gateway | MCP tools + chat completion | Main Schedule | Local models (GPU PC, DGX Spark) |
 | **Claude Code** | LLM gateway | MCP tools (`claude -p` subprocess) | Main Schedule | Claude models on subscription |
@@ -45,18 +45,18 @@ Saving creates the matching child **Presence Gateway** items. A presence gateway
 LM Studio needs the url and api keys set.
 Comfy needs the url, input and output folders set. (note: include trailing seperator on UrlBase properties...  example: http://localhost:8188/ same goes for  input/output folders.)
 
-## Two schedules
+## Three Line schedules
 
-| | Main Schedule | Comfy Schedule |
-|---|---|---|
-| Serves | LM Studio, Claude Code | Comfy |
-| Todo type | Desk todo | Comfy (operation) todo |
-| Work grouping | WorkGroups under the **Org** | **Operations** folder under the **Comfy gateway** |
-| Where in the app | Three root tabs: **Ready Review**, **Schedule**, **Results** | One root tab containing three inner tabs: **Comfy Todo Ready Review**, **Todo Schedule**, **Operation Results** |
+| | Main Schedule | Comfy Schedule | Asset Archive Schedule |
+|---|---|---|---|
+| Serves | LM Studio, Claude Code | Comfy | App Automation |
+| Todo type | Desk todo | Comfy (operation) todo | Asset Archive plan |
+| Work grouping | **WorkGroup** typed folders | **Operations** typed folders | **Asset Archive** so far derive plans from policies. |
+| Where in the app | **Main Schedule** tab, Three inner tabs: **Ready Review**, **Schedule**, **Results** | One root tab containing three inner tabs: **Comfy Todo Ready Review**, **Todo Schedule**, **Operation Results** | One root tab containing three inner tabs: **Asset Archive Todo Ready Review**, **Todo Schedule**, **Operation Results** |
 
-The shape is the same on both lines — *review what's ready → run it → inspect results* — it's just that the main line is backed by three tables and gets root-level tabs, while the Comfy line is one table presented through three filtered views in a nested tab.
+The shape is the same on the lines — *review what's ready → run it → inspect results* — it's just that the main line is backed by agents with options, while the Comfy line and Asset Archive line is custom db archetecture presented through three filtered views in a nested tab.
 
-Both schedules use the same todo lifecycle: a todo is created, marked **Ready**, picked up by the schedule, and carries a **Status** through to its result. Todos on either line can be chained and run in batches.
+Schedules use the same todo lifecycle: a todo is created, marked **Ready**, picked up by the schedule, and carries a **Status** through to its result. Todos on either line can be chained and run in batches. Plans are like scrips that can run.
 
 ## Open questions / to document later
 
@@ -66,3 +66,4 @@ Both schedules use the same todo lifecycle: a todo is created, marked **Ready**,
   - A: user would need to go to the machine and play the schedule to run todo's.  We do not yet support remote schecule starts.
 - Should the Human gateway become an explicit presence item so its actions are attributed like the others?
   - A: Yes, at the momement per machine, picks up user and creates a reference for them like an account. Assigns the sync stopping desk to the human and saves to settings to use for attribution for the human.
+  - A: Additionally a Team member is created as the human in the default sync desk which I use for line completions and errors. Allows for entries where in storytime end user can override credits.

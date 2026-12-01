@@ -102,7 +102,7 @@ The database is named `FabricCoreV{version}` (currently `FabricCoreV160`). When 
 
 **Run TheLoomApp**: Set it as the startup project in Visual Studio and press F5. It is a WinForms app (`net9.0-windows`). On first run you might need to Reload the tree, because items keep arriving after startup and the tree doesn't refresh on its own.
 
-**Publish TheLoomMCP**: Publish the `WeaversMCP` project, then configure `mcp.json` for LM Studio / Claude with a `--provider` arg (e.g. `"args": ["--provider", "LmStudio"]`). Each provider has its own mcp config, so change the name to match. it becomes part of the session for logging the mediator calls.
+**Publish TheLoomMCP**: Publish the `TheLoomMcp` project, then configure `mcp.json` for LM Studio / Claude with a `--provider` arg (e.g. `"args": ["--provider", "LmStudio"]`). Each provider has its own mcp config, so change the name to match. it becomes part of the session for logging the mediator calls.
 ```json
 {
   "mcpServers": {
@@ -127,6 +127,7 @@ TheLoomApp instances can join a **swarm**: a mesh where every instance on the LA
 - **Joining is opt-in.** Tick **Join swarm**, or tick **Auto join swarm on startup** to rejoin automatically.
 
 ## Desks Todo Prompt Preview    
+![previewtodoattempt](https://mmeents.github.io/files/DeskWithClaudeOn.gif)    
 ![previewtodoattempt](https://mmeents.github.io/files/PreviewTodoAttempt.png)    
 
 ## Update History
