@@ -123,6 +123,14 @@ namespace Weavers.Core.Extensions {
         WeItemType.HandlerClassModel => 13,
         WeItemType.HandlerPropertyModel => 14,
         WeItemType.HandlerMethodModel => 7,
+
+        WeItemType.SurveyModel => 13,
+        WeItemType.QuestionModel => 17,
+        WeItemType.OptionModel => 14,
+        WeItemType.SubmissionModel => 24,
+        WeItemType.ResponseModel => 25,
+
+
         _ => -1
       };
     }
@@ -222,7 +230,10 @@ namespace Weavers.Core.Extensions {
           WeItemType.DrawStatus,
           WeItemType.ComfyTargetOverrideTypes,
           WeItemType.ArchiveKinds,
-          WeItemType.ArchiveStorageModels
+          WeItemType.ArchiveStorageModels,
+          WeItemType.SurveyStatus,
+          WeItemType.QuestionTypes,
+          WeItemType.SubmissionStatus
       };
       return lookupTypes;
     }
@@ -684,6 +695,9 @@ namespace Weavers.Core.Extensions {
         (int)WeItemType.LibraryModel => true,
         (int)WeItemType.DependencyInjectionModel => true,
         (int)WeItemType.DbContextModel => true,
+        (int)WeItemType.SurveyModel => true,
+        (int)WeItemType.QuestionModel => true,
+        (int)WeItemType.OptionModel => true,
         _ => false
       };
 

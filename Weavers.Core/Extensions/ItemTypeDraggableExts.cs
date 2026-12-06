@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -88,6 +89,12 @@ namespace Weavers.Core.Extensions {
         WeItemType.ClassMethodParameterModel => true,
         WeItemType.EntityClassModel => true,
         WeItemType.EntityPropertyModel => true,
+
+        WeItemType.SurveyModel => true,
+        WeItemType.QuestionModel => true,
+        WeItemType.OptionModel => true,
+        WeItemType.SubmissionModel => false,
+        WeItemType.ResponseModel => false,
         _ => false
       };
     }
@@ -190,6 +197,10 @@ namespace Weavers.Core.Extensions {
         WeItemType.EntityNavigationModel => new HashSet<WeItemType> { WeItemType.EntityPropertyModel },
         WeItemType.EntityInboundNavigationModel => new HashSet<WeItemType> { WeItemType.EntityClassModel },
         WeItemType.EntityConfigurationModel => new HashSet<WeItemType> { WeItemType.EntityClassModel },
+
+        WeItemType.SurveyModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.QuestionModel => new HashSet<WeItemType> { WeItemType.SurveyModel },  
+        WeItemType.OptionModel => new HashSet<WeItemType> { WeItemType.QuestionModel },
 
         _ => new HashSet<WeItemType>()
       };

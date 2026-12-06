@@ -1,5 +1,32 @@
 
 ## Update History
+- Db 160.10 12/06/2026 - Adds Survey Objects and Tools.
+  - After 4 migrations the upgrade path settled.  
+    - Note: Database Needs Updated.  After bringing local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.   
+  - Adds [Survey Object Types](Documents/AboutSurveys.md)
+  - New tree types:
+    - SurveyModel
+    - QuestionModel
+    - OptionModel
+    - SubmissionModel
+    - ResponseModel
+  - Adds Survey Tools 
+    - AddSurvey
+    - AddQuestion
+    - AddOption
+    - OpenSurvey
+    - CloseSurvey
+    - SurveyResults
+  - Adds Survey Submission tools  
+    - AddSubmission - serves question
+    - AddAnswer - this and next recored the response and advance the next question or finished, serves question or state back.
+    - SkipAnswer
+  - Tree View On select uses the SurveyResults method to build the survey Html visual.
+    - Draft state shows Q and A.
+    - Open and Closed states show QA and Scores and texts.
+  - Not advised but if you want to take a survey it's available via Api where I was stepping through it.        
+    
+    
 - Db 160.9 11/30/2026 - Builds out SyncArchive line in the loom app.  This line is for syncing large ICloud folders down to local storage.  
   - User may run Sync multiple times to bring the files down in batches. (set at 4k file or 40GB for cloud offload) 
     - Tune it to your needs in the Cx constants. 

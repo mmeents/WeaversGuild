@@ -38,6 +38,7 @@ namespace Weavers.Core.Service {
       MCPServer.Register<ChessTools>();
       MCPServer.Register<PatternTools>();
       MCPServer.Register<ComfyTools>();
+      MCPServer.Register<SurveyTools>();
 
       var mcpDriver = _configuration[Cx.McpStartupParamProviderKey] ?? "McpPilotNameNotSet";
       using var scope = _scopeFactory.CreateScope();

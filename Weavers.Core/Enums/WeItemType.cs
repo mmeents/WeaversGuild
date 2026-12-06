@@ -181,7 +181,22 @@ namespace Weavers.Core.Enums {
     ArchiveStorageModels = 340,
       AsmMirror = 341,
       AsmByDate = 342,
-    
+
+    SurveyStatus = 350,
+      SurveyDraftState = 351,
+      SurveyOpenState = 352,
+      SurveyClosedState = 353,
+
+    QuestionTypes = 360,
+      QuestionSingleChoice = 361,      
+      QuestionOpenEnded = 363,
+
+    SubmissionStatus = 370,
+      SubmissionInProgress = 371,
+      SubmissionCompleted = 372,
+      SubmissionInvalid = 373,
+      SubmissionAbandoned = 374,
+
 
     // below are the main tree view nodes for the app. 
     OrganizationModel = 1000, // A virtual decentralized organization app context. created at startup if it does not exist. 
@@ -352,50 +367,57 @@ namespace Weavers.Core.Enums {
              HandlerMethodParameterModel = 1840,
              HandlerMethodParameterDocs = 1841,
 
-  /*
+        SurveyModel = 2000,
+          QuestionModel = 2001,
+            OptionModel = 2002,
+          SubmissionModel = 2003,
+            ResponseModel = 2004,
 
 
-    ApiModel = 2000,     
-     ApiSettingsModel = 2010,
-     ApiProgramMainModel = 2020,
-      ApiMainBuilderModel = 2022,
-      ApiMainAppModel = 2024,
-      ApiMainLoggingModel = 2026,           
-    ApiNamespaceModel = 2100,
-      ApiCodeFileModel = 2110,
-       ApiEndpointModel = 2120,
-        ApiGroupMethodModel = 2130,
-       HubsModel = 2140,  
-        HubTaskModel = 2142,
-    
-    McpModel = 2200,
-     McpSettingsModel = 2210,
-     McpProgramMainModel = 2220,
-      McpMainBuilderModel = 2222,
-      McpMainAppModel = 2224,
-      McpMainLoggingModel = 2226,      
-     McpNamespaceModel = 2230,
-      McpCodeFileModel = 2231,
-       McpToolsModel = 2240,
-         McpToolMethodModel = 2242,
-       McpToolsHandlerModel = 2250,
-         McpToolsHandlerMethodModel = 2252,
 
-     AppModel = 3000,
-      AppSettingsModel = 3010,
-      AppProgramMainModel = 3020,
-       AppMainBuilderModel = 3022,
-       AppMainAppModel = 3024,
-       AppMainLoggingModel = 3026,      
-      AppNamespaceModel = 3100,
-       AppCodeFileModel = 3110,
-        AppClassModel = 3120,
-         AppClassPropertyModel = 3122,
-         AppClassMethodModel = 3124,
-         AppClassMethodParameterModel = 3126,
-        AppMainFormModel = 3130,
-         AppMainFormControlModel = 3132
-*/
+
+    /*
+      ApiModel = 2000,     
+       ApiSettingsModel = 2010,
+       ApiProgramMainModel = 2020,
+        ApiMainBuilderModel = 2022,
+        ApiMainAppModel = 2024,
+        ApiMainLoggingModel = 2026,           
+      ApiNamespaceModel = 2100,
+        ApiCodeFileModel = 2110,
+         ApiEndpointModel = 2120,
+          ApiGroupMethodModel = 2130,
+         HubsModel = 2140,  
+          HubTaskModel = 2142,
+
+      McpModel = 2200,
+       McpSettingsModel = 2210,
+       McpProgramMainModel = 2220,
+        McpMainBuilderModel = 2222,
+        McpMainAppModel = 2224,
+        McpMainLoggingModel = 2226,      
+       McpNamespaceModel = 2230,
+        McpCodeFileModel = 2231,
+         McpToolsModel = 2240,
+           McpToolMethodModel = 2242,
+         McpToolsHandlerModel = 2250,
+           McpToolsHandlerMethodModel = 2252,
+
+       AppModel = 3000,
+        AppSettingsModel = 3010,
+        AppProgramMainModel = 3020,
+         AppMainBuilderModel = 3022,
+         AppMainAppModel = 3024,
+         AppMainLoggingModel = 3026,      
+        AppNamespaceModel = 3100,
+         AppCodeFileModel = 3110,
+          AppClassModel = 3120,
+           AppClassPropertyModel = 3122,
+           AppClassMethodModel = 3124,
+           AppClassMethodParameterModel = 3126,
+          AppMainFormModel = 3130,
+           AppMainFormControlModel = 3132
+  */
   }
 
 

@@ -73,6 +73,7 @@ namespace Weavers.Core {
       services.AddSingleton<IPatternToolsHandler, PatternToolsHandler>();
       services.AddSingleton<IComfyToolsHandler, ComfyToolsHandler>();
       services.AddSingleton<ISwarmRegistry, SwarmRegistryService>();
+      services.AddSingleton<ISurveyToolsHandler, SurveyToolsHandler>();
 
       services.AddHttpClient("RssResolver", c => {
         c.Timeout = TimeSpan.FromSeconds(30);        

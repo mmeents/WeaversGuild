@@ -75,5 +75,20 @@ namespace Weavers.Core.Extensions {
       return BitConverter.ToInt64(bytes, 0);
     }
 
+    public static string Prop(this ItemDto item, string name) =>
+      item.Properties.FirstOrDefault(p => p.Name == name)?.Value ?? "";
+
+    public static int PropInt(this ItemDto item, string name) =>
+      int.TryParse(item.Prop(name), out var v) ? v : 0;
+
+    public static List<int> RelIds(this ItemDto item, WeItemType type) =>
+      item.Relations
+        .Where(r => r.RelatedItemTypeId == (int)type && r.RelatedItemId.HasValue)
+        .OrderBy(r => r.Rank)
+        .Select(r => r.RelatedItemId!.Value).ToList();
+
+    public static string Md(this string s) => System.Net.WebUtility.HtmlEncode(s ?? "")
+      .Replace("|", "\\|").Replace("\r\n", " ").Replace("\n", " ");
+
   }
 }
