@@ -239,7 +239,7 @@ namespace Weavers.Core.Handlers.Survey {
           await statusProp.SaveProp(submissionItem, _mediator);
         }
         isSurveyCompleted = true;
-      } 
+      }
 
       return new SubmissionResponse {
         submissionId = submissionItem.Id,

@@ -2321,9 +2321,10 @@ namespace TheLoomApp {
           var questionNumber = dlg.QuestionNumber;
           var questionType = dlg.QuestionTypeId;
           var questionText = dlg.QuestionText;
+          var questionRequired = dlg.QuestionRequired;
           using var scope = _serviceScopeFactory.CreateScope();
           var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-          await tvKb.AddQuestion(mediator, questionNumber, questionType, questionText);
+          await tvKb.AddQuestion(mediator, questionNumber, questionType, questionText, questionRequired);
         }
 
       } catch (Exception ex) {

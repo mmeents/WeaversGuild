@@ -33,7 +33,9 @@ namespace Weavers.Core.Handlers.Survey {
       if (questionItem.ItemTypeId != (int)WeItemType.QuestionModel) {
         throw new Exception($"Invalid parent item type {(WeItemType)questionItem.ItemTypeId} valid types are {WeItemType.QuestionModel}");
       }
-      if (questionItem.ItemTypeId == (int)WeItemType.QuestionOpenEnded) { throw new Exception($"Cannot add option to open-ended question with id {questionItem.Id}"); }
+      if (questionItem.PropInt(Cx.ItType) == (int)WeItemType.QuestionOpenEnded) { 
+        throw new Exception($"Cannot add option to open-ended question with id {questionItem.Id}"); 
+      }
 
       var parentId = questionItem.GetParentId();
       if (parentId == 0) { throw new Exception($"Failed to find parent survey"); }
@@ -52,11 +54,18 @@ namespace Weavers.Core.Handlers.Survey {
 
       var codeChk = request.OptionCode.Trim();
       if (string.IsNullOrEmpty(codeChk)) { throw new Exception($"Option code cannot be empty"); }
+      var optionIds = questionItem.RelIds(WeItemType.OptionModel);
+      var existingOptions = await _mediator.Send(new GetItemsByIdsQuery(optionIds), cancellationToken);
+      var optionCodeExists = existingOptions.Any(o => string.Compare(o.Prop(Cx.ItCode), codeChk, StringComparison.OrdinalIgnoreCase) == 0);
+      if (optionCodeExists) { throw new Exception($"Option code {codeChk} already exists for question with id {questionItem.Id}"); }
 
       var optionTextChk = request.OptionText.Trim();
       if (string.IsNullOrEmpty(optionTextChk)) { throw new Exception($"Option text cannot be empty"); }
 
       var optionName = StringExt.Blurb($"{codeChk} - {optionTextChk}");
+      if (request.NextQuestionId != 0 && !surveyItem.RelIds(WeItemType.QuestionModel).Contains(request.NextQuestionId)) {
+        throw new Exception($"Next question with id {request.NextQuestionId} is not a valid question for survey with id {surveyItem.Id}");
+      }
 
       var newItem = await _mediator.Send(
         new CreateRelatedItemCommand(questionItem.Id, (int)WeRelationTypes.Contains,

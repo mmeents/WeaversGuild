@@ -29,7 +29,7 @@ namespace TheLoomApp.Extensions {
       await _tv.AddNewItem(result);
     }
 
-    public static async Task AddQuestion(this TreeView _tv, IMediator _mediator, string questionNum, int questionTypeId, string questionText) {
+    public static async Task AddQuestion(this TreeView _tv, IMediator _mediator, string questionNum, int questionTypeId, string questionText, bool questionRequired) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null
@@ -37,7 +37,7 @@ namespace TheLoomApp.Extensions {
       ) {
         throw new InvalidOperationException("Invalid node selected for adding Question.  Needs SurveyModel typed item.");
       }
-      var result = await _mediator.Send(new AddQuestionCommand(item.Id, questionNum, questionTypeId, questionText, false));
+      var result = await _mediator.Send(new AddQuestionCommand(item.Id, questionNum, questionTypeId, questionText, questionRequired));
       if (result == null) { throw new Exception($"Failed to add question {questionNum}"); }
       await _tv.AddNewItem(result);
     }

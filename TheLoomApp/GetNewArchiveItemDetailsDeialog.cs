@@ -94,6 +94,7 @@ namespace TheLoomApp {
     public string QuestionNumber => edName.Text;
     public int QuestionTypeId => LookupItemId ?? (int)WeItemType.QuestionSingleChoice;
     public string QuestionText => edQuestion.Text;
+    public bool QuestionRequired => cbQuestionRequired.Checked;
 
     public string Score => edVersion.Text;
     public bool EndsSurvey => cbQuestionRequired.Checked;

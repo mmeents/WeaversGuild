@@ -46,7 +46,7 @@ namespace Weavers.Core.Handlers.Survey {
 
       if (string.IsNullOrEmpty(request.QuestionNum.Trim())) { throw new Exception($"Question number cannot be empty"); }
       if (string.IsNullOrEmpty(request.QuestionText.Trim())) { throw new Exception($"Question text cannot be empty"); }
-      if (request.QuestionTypeId <= (int)WeItemType.QuestionTypes || request.QuestionTypeId > (int)WeItemType.QuestionOpenEnded) { 
+      if (request.QuestionTypeId != (int)WeItemType.QuestionSingleChoice && request.QuestionTypeId != (int)WeItemType.QuestionOpenEnded) { 
         throw new Exception($"Invalid question type id {request.QuestionTypeId} valid types are {(int)WeItemType.QuestionSingleChoice}, {(int)WeItemType.QuestionOpenEnded}  "); }
 
       var questionName = StringExt.Blurb($"{request.QuestionNum} - {request.QuestionText}");
