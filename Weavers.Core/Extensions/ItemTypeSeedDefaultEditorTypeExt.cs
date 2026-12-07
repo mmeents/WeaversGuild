@@ -204,7 +204,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.HandlerMethodDocs => (int)WeEditorType.String,
         WeItemType.HandlerMethodParameterModel => (int)WeEditorType.String,
         WeItemType.HandlerMethodParameterDocs => (int)WeEditorType.String,
-
+        
         _ => (int)WeEditorType.None
       };
     }

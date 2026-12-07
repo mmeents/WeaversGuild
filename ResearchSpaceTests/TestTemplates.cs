@@ -26,7 +26,7 @@ namespace ResearchSpaceTests {
     }
 
     [TestMethod]
-    public void TestMethod2() {
+    public void TestStableIdHash() {
 
       var defaultData = ItemPropertyDefaultsExt.DefaultProps;
       var seedData = new List<ItemPropertyDefault>();

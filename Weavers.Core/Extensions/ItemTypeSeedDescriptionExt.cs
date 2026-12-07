@@ -1,4 +1,5 @@
-﻿using Weavers.Core.Constants;
+﻿using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 
 namespace Weavers.Core.Extensions {
@@ -173,6 +174,21 @@ namespace Weavers.Core.Extensions {
         WeItemType.AsmMirror => "Mirror Inputs Storage Model",
         WeItemType.AsmByDate => "By Date Storage Models YYYY\\MM\\DD\\ folders",
 
+        WeItemType.SurveyStatus => "Survey Status",
+        WeItemType.SurveyDraftState => "Draft State",
+        WeItemType.SurveyOpenState => "Open State",
+        WeItemType.SurveyClosedState => "Closed State",
+
+        WeItemType.QuestionTypes => "Question Types",
+        WeItemType.QuestionSingleChoice => "Single Choice",
+        WeItemType.QuestionOpenEnded => "Open Ended",
+
+        WeItemType.SubmissionStatus => "Submission Status",
+        WeItemType.SubmissionInProgress => "In Progress",
+        WeItemType.SubmissionCompleted => "Completed",
+        WeItemType.SubmissionInvalid => "Invalid",
+        WeItemType.SubmissionAbandoned => "Abandoned",
+
         WeItemType.OrganizationModel => "Organization", // A virtual decentralized organization app context. created at startup if it does not exist. 
         WeItemType.HarnessAppModel => "App Harness",
         WeItemType.HarnessSessionsModel => "Sessions",
@@ -316,6 +332,12 @@ namespace Weavers.Core.Extensions {
         WeItemType.HandlerMethodDocs => "Handler Method Documentation",
         WeItemType.HandlerMethodParameterModel => "Handler Method Parameter",
         WeItemType.HandlerMethodParameterDocs => "Handler Method Parameter Documentation",
+
+        WeItemType.SurveyModel => "Survey",
+        WeItemType.QuestionModel => "Survey Question",
+        WeItemType.OptionModel => "Question Option",
+        WeItemType.SubmissionModel => "Survey Submission",
+        WeItemType.ResponseModel => "Submission Response",
 
         _ => itemType.ToString()
       };

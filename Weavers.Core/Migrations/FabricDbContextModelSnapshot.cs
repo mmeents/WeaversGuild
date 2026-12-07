@@ -1155,6 +1155,87 @@ namespace Weavers.Core.Migrations
                             Group = "comfy",
                             LegacyId = 1,
                             McpCode = "addComfyTodo"
+                        },
+                        new
+                        {
+                            Id = 501,
+                            Code = "CmdAddSurvey",
+                            Description = "Adds a new survey.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "addSurvey"
+                        },
+                        new
+                        {
+                            Id = 503,
+                            Code = "CmdAddQuestion",
+                            Description = "Adds a new question to a survey.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "addQuestion"
+                        },
+                        new
+                        {
+                            Id = 505,
+                            Code = "CmdAddOption",
+                            Description = "Adds a new option to a question.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "addQuestionOption"
+                        },
+                        new
+                        {
+                            Id = 511,
+                            Code = "CmdOpenSurvey",
+                            Description = "Sets Survey state. Closes Building, opens Submissions.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "openSurvey"
+                        },
+                        new
+                        {
+                            Id = 513,
+                            Code = "CmdCloseSurvey",
+                            Description = "Sets Survey state. Closes Submissions, Opens results.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "closeSurvey"
+                        },
+                        new
+                        {
+                            Id = 515,
+                            Code = "CmdSurveyResults",
+                            Description = "Gets the results of the survey.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "surveyResults"
+                        },
+                        new
+                        {
+                            Id = 521,
+                            Code = "CmdAddSubmission",
+                            Description = "Adds or resumes a new submission by todoId, serves first question.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "addSubmission"
+                        },
+                        new
+                        {
+                            Id = 525,
+                            Code = "CmdAddAnswer",
+                            Description = "Adds a answer, advances to the next question or ends.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "addAnswer"
+                        },
+                        new
+                        {
+                            Id = 527,
+                            Code = "CmdSkipAnswer",
+                            Description = "Skips an answer, advances to the next question or ends.",
+                            Group = "survey",
+                            LegacyId = 1,
+                            McpCode = "skipAnswer"
                         });
                 });
 
@@ -6382,6 +6463,301 @@ namespace Weavers.Core.Migrations
                             Rank = 1,
                             ReferenceItemTypeId = 100,
                             ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1890802424L,
+                            DefaultValue = "1.0",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2000,
+                            Key = "Version",
+                            Rank = 6,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 956789925L,
+                            DefaultValue = "351",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2000,
+                            Key = "Status",
+                            Rank = 8,
+                            ReferenceItemTypeId = 350,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 289763456L,
+                            DefaultValue = "",
+                            EditorTypeId = 16,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2000,
+                            Key = "RefItem",
+                            Rank = 10,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1503843908L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2001,
+                            Key = "Number",
+                            Rank = 2,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1050530803L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2001,
+                            Key = "Question",
+                            Rank = 4,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1176937293L,
+                            DefaultValue = "361",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2001,
+                            Key = "Type",
+                            Rank = 8,
+                            ReferenceItemTypeId = 360,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1792862947L,
+                            DefaultValue = "1",
+                            EditorTypeId = 2,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2001,
+                            Key = "Required",
+                            Rank = 12,
+                            ValueDataTypeId = 55
+                        },
+                        new
+                        {
+                            Id = 1217015800L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2002,
+                            Key = "Code",
+                            Rank = 2,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 82089586L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2002,
+                            Key = "Option",
+                            Rank = 4,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 238417766L,
+                            DefaultValue = "",
+                            EditorTypeId = 3,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2002,
+                            Key = "Score",
+                            Rank = 6,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 775160817L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2002,
+                            Key = "NextQuestion",
+                            Rank = 8,
+                            ReferenceItemTypeId = 2001,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1035815940L,
+                            DefaultValue = "0",
+                            EditorTypeId = 2,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2002,
+                            Key = "EndsSurvey",
+                            Rank = 10,
+                            ValueDataTypeId = 55
+                        },
+                        new
+                        {
+                            Id = 1489611740L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2003,
+                            Key = "Survey",
+                            Rank = 2,
+                            ReferenceItemTypeId = 2000,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1209047100L,
+                            DefaultValue = "371",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2003,
+                            Key = "Status",
+                            Rank = 6,
+                            ReferenceItemTypeId = 370,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 457994814L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2003,
+                            Key = "WaitingOn",
+                            Rank = 8,
+                            ReferenceItemTypeId = 2001,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1634109705L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2003,
+                            Key = "TodoItem",
+                            Rank = 9,
+                            ReferenceItemTypeId = 1050,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 289378497L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2003,
+                            Key = "AddedBy",
+                            Rank = 10,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 594717849L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2004,
+                            Key = "Number",
+                            Rank = 2,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1699847103L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2004,
+                            Key = "Question",
+                            Rank = 4,
+                            ReferenceItemTypeId = 2001,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 535203454L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2004,
+                            Key = "Option",
+                            Rank = 6,
+                            ReferenceItemTypeId = 2002,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1496871219L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2004,
+                            Key = "Response",
+                            Rank = 7,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 2091639345L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 2004,
+                            Key = "AddedBy",
+                            Rank = 10,
+                            ValueDataTypeId = 54
                         });
                 });
 
@@ -8135,6 +8511,147 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 350,
+                            Description = "Survey Status",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SurveyStatus",
+                            Rank = 25
+                        },
+                        new
+                        {
+                            Id = 351,
+                            Description = "Draft State",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SurveyDraftState",
+                            ParentTypeId = 350,
+                            Rank = 1
+                        },
+                        new
+                        {
+                            Id = 352,
+                            Description = "Open State",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SurveyOpenState",
+                            ParentTypeId = 350,
+                            Rank = 2
+                        },
+                        new
+                        {
+                            Id = 353,
+                            Description = "Closed State",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SurveyClosedState",
+                            ParentTypeId = 350,
+                            Rank = 3
+                        },
+                        new
+                        {
+                            Id = 360,
+                            Description = "Question Types",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "QuestionTypes",
+                            Rank = 26
+                        },
+                        new
+                        {
+                            Id = 361,
+                            Description = "Single Choice",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "QuestionSingleChoice",
+                            ParentTypeId = 360,
+                            Rank = 1
+                        },
+                        new
+                        {
+                            Id = 363,
+                            Description = "Open Ended",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "QuestionOpenEnded",
+                            ParentTypeId = 360,
+                            Rank = 3
+                        },
+                        new
+                        {
+                            Id = 370,
+                            Description = "Submission Status",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionStatus",
+                            Rank = 27
+                        },
+                        new
+                        {
+                            Id = 371,
+                            Description = "In Progress",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionInProgress",
+                            ParentTypeId = 370,
+                            Rank = 1
+                        },
+                        new
+                        {
+                            Id = 372,
+                            Description = "Completed",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionCompleted",
+                            ParentTypeId = 370,
+                            Rank = 2
+                        },
+                        new
+                        {
+                            Id = 373,
+                            Description = "Invalid",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionInvalid",
+                            ParentTypeId = 370,
+                            Rank = 3
+                        },
+                        new
+                        {
+                            Id = 374,
+                            Description = "Abandoned",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionAbandoned",
+                            ParentTypeId = 370,
+                            Rank = 4
+                        },
+                        new
+                        {
                             Id = 1000,
                             Description = "Organization",
                             EditorTypeId = -1,
@@ -9679,6 +10196,66 @@ namespace Weavers.Core.Migrations
                             Name = "HandlerMethodParameterDocs",
                             ParentTypeId = 1840,
                             Rank = 1841
+                        },
+                        new
+                        {
+                            Id = 2000,
+                            Description = "Survey",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SurveyModel",
+                            ParentTypeId = 1110,
+                            Rank = 2000
+                        },
+                        new
+                        {
+                            Id = 2001,
+                            Description = "Survey Question",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "QuestionModel",
+                            ParentTypeId = 2000,
+                            Rank = 2001
+                        },
+                        new
+                        {
+                            Id = 2002,
+                            Description = "Question Option",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "OptionModel",
+                            ParentTypeId = 2001,
+                            Rank = 2002
+                        },
+                        new
+                        {
+                            Id = 2003,
+                            Description = "Survey Submission",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "SubmissionModel",
+                            ParentTypeId = 2000,
+                            Rank = 2003
+                        },
+                        new
+                        {
+                            Id = 2004,
+                            Description = "Submission Response",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "ResponseModel",
+                            ParentTypeId = 2003,
+                            Rank = 2004
                         });
                 });
 

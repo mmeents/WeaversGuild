@@ -269,6 +269,9 @@
       tSwarm = new System.Windows.Forms.Timer(components);
       tLog = new System.Windows.Forms.Timer(components);
       tRunArchiveLine = new System.Windows.Forms.Timer(components);
+      miAddSurvey = new ToolStripMenuItem();
+      miAddQuestion = new ToolStripMenuItem();
+      miAddOption = new ToolStripMenuItem();
       ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
       splitContainer1.Panel1.SuspendLayout();
       splitContainer1.Panel2.SuspendLayout();
@@ -389,9 +392,9 @@
       // cmsTreeMenus
       // 
       cmsTreeMenus.ImageScalingSize = new Size(20, 20);
-      cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem });
+      cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miAddSurvey, miAddQuestion, miAddOption, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem });
       cmsTreeMenus.Name = "cmsTreeMenus";
-      cmsTreeMenus.Size = new Size(212, 1518);
+      cmsTreeMenus.Size = new Size(212, 1606);
       // 
       // miReloadTree
       // 
@@ -1332,6 +1335,7 @@
       edItemDesc.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edItemDesc.Dock = DockStyle.Fill;
       edItemDesc.FindForm = null;
+      edItemDesc.Font = new Font("Courier New", 9.75F);
       edItemDesc.GoToForm = null;
       edItemDesc.Hotkeys = resources.GetString("edItemDesc.Hotkeys");
       edItemDesc.IsReplaceMode = false;
@@ -2748,6 +2752,27 @@
       // 
       tRunArchiveLine.Tick += tRunArchiveLine_Tick;
       // 
+      // miAddSurvey
+      // 
+      miAddSurvey.Name = "miAddSurvey";
+      miAddSurvey.Size = new Size(211, 22);
+      miAddSurvey.Text = "Add Survey";
+      miAddSurvey.Click += miAddSurvey_Click;
+      // 
+      // miAddQuestion
+      // 
+      miAddQuestion.Name = "miAddQuestion";
+      miAddQuestion.Size = new Size(211, 22);
+      miAddQuestion.Text = "Add Question";
+      miAddQuestion.Click += miAddQuestion_Click;
+      // 
+      // miAddOption
+      // 
+      miAddOption.Name = "miAddOption";
+      miAddOption.Size = new Size(211, 22);
+      miAddOption.Text = "Add Option";
+      miAddOption.Click += miAddOption_Click;
+      // 
       // Form1
       // 
       AutoScaleDimensions = new SizeF(7F, 15F);
@@ -3067,5 +3092,8 @@
     private Button btnUpdateArcResult;
     private CheckBox cbArcResultRestore;
     private System.Windows.Forms.Timer tRunArchiveLine;
+    private ToolStripMenuItem miAddSurvey;
+    private ToolStripMenuItem miAddQuestion;
+    private ToolStripMenuItem miAddOption;
   }
 }

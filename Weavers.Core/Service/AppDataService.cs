@@ -14,7 +14,7 @@ using Weavers.Core.Handlers.Import;
 using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Handlers.Repos;
 using Weavers.Core.Handlers.AssetArchive;
-
+using Weavers.Core.Handlers.Survey;
 
 namespace Weavers.Core.Service {
 
@@ -23,6 +23,7 @@ namespace Weavers.Core.Service {
     Task<bool> EnforceDataRetentionOrgPolicy();
     Task <List<ItemDto>> GetRootProjectsAsync();
     Task<ItemDto?> GetItemById(int itemId, bool? skipCache = false);
+    Task<List<ItemDto>> GetItemsByIds(List<int> itemIds);
     Task<ItemDto?> CreateItemAsync(ItemDto itemDto);
     Task<ItemDto?> CreateRelatedItemAsync(int parentItemId, int relationTypeId, int ItemTypeId, string itemName, string itemDescription, string itemData);
     Task<bool> DeleteItemAsync(int itemId);
@@ -69,6 +70,8 @@ namespace Weavers.Core.Service {
 
     Task<PlanBoard> GetPlanBoard(byte[] statusFilter, int pageSize);
     Task<PlanActionResult> ChangePlanStatus(int planId, PlanAction action, bool force);
+
+    Task<SurveyResultStats> GetSurveyResultStats(int surveyItemId);
   }
   public class AppDataService(IServiceScopeFactory scopeFactory, ISessionItemCacheService sessionCache) : IAppDataService {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;    
@@ -102,6 +105,14 @@ namespace Weavers.Core.Service {
       using var scope = _scopeFactory.CreateScope();
       var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
       var query = new GetItemByIdQuery(itemId, skipCache);
+      var result = await mediator.Send(query);
+      return result;
+    }
+
+    public async Task<List<ItemDto>> GetItemsByIds(List<int> itemIds) {
+      using var scope = _scopeFactory.CreateScope();
+      var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+      var query = new GetItemsByIdsQuery(itemIds);
       var result = await mediator.Send(query);
       return result;
     }
@@ -390,6 +401,14 @@ namespace Weavers.Core.Service {
       var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
       var command = new ChangePlanStatusCommand(planId, action, force);
       var result = await mediator.Send(command);
+      return result;
+    }
+
+    public async Task<SurveyResultStats> GetSurveyResultStats(int surveyItemId) {
+      using var scope = _scopeFactory.CreateScope();
+      var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+      var query = new GetSurveyResultsCommand(surveyItemId);
+      var result = await mediator.Send(query);
       return result;
     }
 

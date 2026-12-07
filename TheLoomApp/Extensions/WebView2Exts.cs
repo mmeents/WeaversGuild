@@ -1,20 +1,21 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-using System.Net;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Web;
+using TheLoomApp.Services;
 using Weavers.Core.Constants;
 using Weavers.Core.Entities;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
+using Weavers.Core.Handlers.AssetArchive;
+using Weavers.Core.Handlers.Items;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
-using Weavers.Core.Handlers.AssetArchive;
-using TheLoomApp.Services;
 
 namespace TheLoomApp.Extensions {
   public static class WebView2Exts {
@@ -53,14 +54,16 @@ namespace TheLoomApp.Extensions {
         }
       } else if (item.ItemTypeId == (int)WeItemType.ComfyMediaFileModel) {
         webView.NavigateToMediaFile(item);
-      } else if (item.ItemTypeId >= (int)WeItemType.RealmModel && item.ItemTypeId <= (int)WeItemType.StoryRollupModel ){
+      } else if (item.ItemTypeId >= (int)WeItemType.RealmModel && item.ItemTypeId <= (int)WeItemType.StoryRollupModel) {
         if (string.IsNullOrEmpty(item.Description)) {
           webView.NavigateToMdString(item.ToMdString());
         } else {
           webView.NavigateToMdString(item.Description);
         }
       } else if (item.ItemTypeId == (int)WeItemType.AssetArchiveModel) {
-        webView.NavigateToArchiveReport(item, appDataService, timelineHost);
+        webView.NavigateToArchiveReport(item, timelineHost);
+      } else if (item.ItemTypeId == (int)WeItemType.SurveyModel) {
+        webView.NavigateToSurvey(item, appDataService);
       } else {
         webView.NavigateToMdString(item.ToMdString());
       }
@@ -236,9 +239,69 @@ namespace TheLoomApp.Extensions {
       return sb.ToString();
     }
 
-    public async static void NavigateToArchiveReport(this WebView2 webView, ItemDto item, IAppDataService appDataService, TimelineHost timelineHost) {
+    public async static void NavigateToArchiveReport(this WebView2 webView, ItemDto item, TimelineHost timelineHost) {
       var rootFolder = item.Properties.FirstOrDefault(p => p.Name == Cx.ItRootFolder)?.Value ?? "";
       await timelineHost.ShowArchiveAsync(item.Id, item.Name, rootFolder);
+    }
+
+    public static async Task NavigateToSurvey(this WebView2 webView, ItemDto item, IAppDataService appDataService) {
+      try {
+        var ss = await appDataService.GetSurveyResultStats(item.Id);
+        var draft = ss.status == "Draft";
+        var sb = new StringBuilder();
+
+        sb.AppendLine($"# {ss.name.Md()} — {ss.version.Md()}");
+        sb.AppendLine($"Survey {ss.surveyId} · **{ss.status}**{(ss.partial ? " · *partial results*" : "")}");
+        if (!draft) {
+          var s = ss.submissions;
+          sb.AppendLine($"Submissions: {s.total} · completed {s.completed} (knocked out {s.knockedOut}) · in progress {s.inProgress} · abandoned {s.abandoned}");
+        }
+        sb.AppendLine();
+
+        foreach (var q in ss.questions) {
+          sb.AppendLine($"### {q.number.Md()} · {q.type}{(q.required ? " · required" : "")}");
+          sb.AppendLine(q.text.Md());
+          if (!draft) sb.AppendLine($"*reached {q.reached} · answered {q.answered} · skipped {q.skipped}*");
+          sb.AppendLine();
+
+          foreach (var o in q.options) {
+            var nextBlurb = "";
+            if (o.next > 0) { 
+              var nextq = ss.questions.FirstOrDefault(q2 => q2.id == o.next);
+              if (nextq != null) {
+                nextBlurb = $"{nextq.number.Md()} · {nextq.type}{(nextq.required ? " · required" : "")}";
+              }
+            }
+            var route = o.endsSurvey ?? false ? " → **ends survey**" : nextBlurb;
+            var score = o.score != 0 ? $" ({o.score:+#;-#})" : "";
+            var line = $"- **{o.code.Md()}**{score} {o.text.Md()}{route}";
+            if (!draft) {
+              var pct = q.reached > 0 ? $" {100.0 * o.count / q.reached:0}%" : "";
+              var byModel = o.byModel.Count > 0 ? " — " + string.Join(", ", o.byModel.Select(b => $"{b.Key.Md()} {b.Value}")) : "";
+              line += $" · **{o.count}**{pct}{byModel}";
+            }
+            sb.AppendLine(line);
+          }
+
+          if (!draft && q.texts.Count > 0) {
+            sb.AppendLine();
+            sb.AppendLine("**Responses**");
+            foreach (var t in q.texts) sb.AppendLine($"- `{t.submissionId}` *{t.addedBy.Md()}*: {t.text.Md()}");
+          }
+          sb.AppendLine();
+        }
+
+        if (!draft && ss.scores.Count > 0) {
+          sb.AppendLine("## Scores");
+          sb.AppendLine("|Submission|Model|Total|Status|");
+          sb.AppendLine("|---|---|---|---|");
+          foreach (var s in ss.scores) sb.AppendLine($"|{s.submissionId}|{s.addedBy.Md()}|{s.total}|{s.status}|");
+        }
+
+        webView.NavigateToMdString(sb.ToString());
+      } catch (Exception ex) {
+        webView.NavigateToMdString($"# Survey view failed\n\n{ex.Message.Md()}");
+      }
     }
 
   }

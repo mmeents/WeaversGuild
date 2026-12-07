@@ -2,8 +2,10 @@
 using AngleSharp.Css.Dom;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
+using Rudzoft.ChessLib.Types;
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -28,7 +30,6 @@ using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Tools;
-using Microsoft.EntityFrameworkCore;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
@@ -1065,6 +1066,10 @@ namespace TheLoomApp {
         miAddOffloadPolicy.Visible = false;
         miBuildPlan.Visible = false;
 
+        miAddSurvey.Visible = false;
+        miAddQuestion.Visible = false;
+        miAddOption.Visible = false;
+
         miSepAddBottom.Visible = false;
 
         miMoveItemUp.Visible = false;
@@ -1100,7 +1105,7 @@ namespace TheLoomApp {
         miAddGithubToken.Visible = itemType == WeItemType.CredentialStoreModel;
         miDuplicateItem.Visible = ((int)itemType).CanDuplicate();
 
-        miAddWorkGroup.Visible = itemType == WeItemType.OrganizationModel || itemType == WeItemType.OrgFolderModel || itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel || itemType == WeItemType.WorkGroupModel ;
+        miAddWorkGroup.Visible = itemType == WeItemType.OrganizationModel || itemType == WeItemType.OrgFolderModel || itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel || itemType == WeItemType.WorkGroupModel;
         miAddOrgRole.Visible = itemType == WeItemType.OrgDeskRolesModel;
         miAddOrgDesk.Visible = itemType == WeItemType.WorkGroupModel;
         miAddDeskTodo.Visible = itemType == WeItemType.DeskModel;
@@ -1171,6 +1176,10 @@ namespace TheLoomApp {
         miAddReplicaPolicy.Visible = itemType == WeItemType.AssetArchiveModel;
         miAddOffloadPolicy.Visible = itemType == WeItemType.AssetArchiveModel;
         miBuildPlan.Visible = itemType == WeItemType.ReplicaPolicyModel || itemType == WeItemType.OffloadPolicyModel;
+
+        miAddSurvey.Visible = itemType == WeItemType.OrganizationModel || itemType == WeItemType.OrgFolderModel || itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel;
+        miAddQuestion.Visible = itemType == WeItemType.SurveyModel;
+        miAddOption.Visible = itemType == WeItemType.QuestionModel;
 
         miSepAddBottom.Visible = true;
 
@@ -2280,6 +2289,67 @@ namespace TheLoomApp {
         MessageBox.Show($"Error building plan: {ex.Message}", "Build Plan Failed");
       }
 
+    }
+
+    #endregion
+    #region Survey handlers
+
+    private async void miAddSurvey_Click(object sender, EventArgs e) {
+      try {
+
+        using var dlg = new GetNewSurveyItemDetailsDialog(_serviceScopeFactory, WeItemType.SurveyModel);
+        if (dlg.ShowDialog() == DialogResult.OK) {
+          var newItemName = dlg.ItemName;
+          var version = dlg.Version;
+          var refItem = dlg.LookupItemId ?? 0;
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddSurvey(mediator, newItemName, version, refItem);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage("Failed to add survey - error: " + ex.Message);
+        MessageBox.Show($"Error adding survey: {ex.Message}", "Add Survey failed");
+      }
+    }
+
+    private async void miAddQuestion_Click(object sender, EventArgs e) {
+      try {
+
+        using var dlg = new GetNewSurveyItemDetailsDialog(_serviceScopeFactory, WeItemType.QuestionModel);
+        if (dlg.ShowDialog() == DialogResult.OK) {
+          var questionNumber = dlg.QuestionNumber;
+          var questionType = dlg.QuestionTypeId;
+          var questionText = dlg.QuestionText;
+          var questionRequired = dlg.QuestionRequired;
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddQuestion(mediator, questionNumber, questionType, questionText, questionRequired);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage("Failed to add survey - error: " + ex.Message);
+        MessageBox.Show($"Error adding survey: {ex.Message}", "Add Survey failed");
+      }
+    }
+
+    private async void miAddOption_Click(object sender, EventArgs e) {
+      try {
+        using var dlg = new GetNewSurveyItemDetailsDialog(_serviceScopeFactory, WeItemType.OptionModel);
+        if (dlg.ShowDialog() == DialogResult.OK) {
+          var optionNumber = dlg.QuestionNumber;
+          var optionText = dlg.QuestionText;
+          var score = dlg.Score.AsInt();
+          var nextQuestionId =0;
+          var endSurvey = dlg.EndsSurvey;
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddOption(mediator, optionNumber, optionText, score, nextQuestionId, endSurvey);
+        }
+      } catch (Exception ex) {
+        DoLogMessage("Failed to add survey - error: " + ex.Message);
+        MessageBox.Show($"Error adding survey: {ex.Message}", "Add Survey failed");
+      }
     }
 
     #endregion
@@ -4313,6 +4383,8 @@ namespace TheLoomApp {
       }
       tRunArchiveLine.Enabled = true;
     }
+
+
 
 
 

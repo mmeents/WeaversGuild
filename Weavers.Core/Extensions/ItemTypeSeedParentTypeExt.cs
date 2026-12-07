@@ -181,6 +181,21 @@ namespace Weavers.Core.Extensions {
         WeItemType.AsmMirror => WeItemType.ArchiveStorageModels,
         WeItemType.AsmByDate => WeItemType.ArchiveStorageModels,
 
+        WeItemType.SurveyStatus => null,
+        WeItemType.SurveyDraftState => WeItemType.SurveyStatus,
+        WeItemType.SurveyOpenState => WeItemType.SurveyStatus,
+        WeItemType.SurveyClosedState => WeItemType.SurveyStatus,
+
+        WeItemType.QuestionTypes => null,
+        WeItemType.QuestionSingleChoice => WeItemType.QuestionTypes,        
+        WeItemType.QuestionOpenEnded => WeItemType.QuestionTypes,
+
+        WeItemType.SubmissionStatus => null,
+        WeItemType.SubmissionInProgress => WeItemType.SubmissionStatus,
+        WeItemType.SubmissionCompleted => WeItemType.SubmissionStatus,
+        WeItemType.SubmissionInvalid => WeItemType.SubmissionStatus,
+        WeItemType.SubmissionAbandoned => WeItemType.SubmissionStatus,
+
         WeItemType.OrganizationModel => (WeItemType?)null, // A virtual decentralized organization app context. created at startup if it does not exist. 
 
         WeItemType.HarnessAppModel => WeItemType.OrganizationModel,   // A processor core model for the organization. A model of the pc the loom app is running on. 
@@ -335,6 +350,13 @@ namespace Weavers.Core.Extensions {
         WeItemType.HandlerMethodDocs => WeItemType.HandlerMethodModel,
         WeItemType.HandlerMethodParameterModel => WeItemType.HandlerMethodModel,
         WeItemType.HandlerMethodParameterDocs => WeItemType.HandlerMethodParameterModel,
+
+
+        WeItemType.SurveyModel => WeItemType.RelativeFolderModel,
+        WeItemType.QuestionModel => WeItemType.SurveyModel,
+        WeItemType.OptionModel => WeItemType.QuestionModel,
+        WeItemType.SubmissionModel => WeItemType.SurveyModel,
+        WeItemType.ResponseModel => WeItemType.SubmissionModel,
 
         _ => itemType
       };

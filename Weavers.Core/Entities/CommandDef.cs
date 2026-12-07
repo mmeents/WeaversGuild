@@ -158,6 +158,20 @@ namespace Weavers.Core.Entities {
 
     CmdListComfyWorkflows = 462,
     CmdAddComfyTodo = 469,
+
+    // Surveys
+    CmdAddSurvey = 501,
+    CmdAddQuestion = 503,
+    CmdAddOption = 505,
+
+    CmdOpenSurvey = 511,
+    CmdCloseSurvey = 513,
+    CmdSurveyResults = 515,
+
+    CmdAddSubmission = 521,    
+    CmdAddAnswer = 525,
+    CmdSkipAnswer = 527,
+
   }
 
   // range of legacy command ids: 122-214 from WeItemType.LoomMcpCommands to WeItemType.CmdAcceptDraw
@@ -379,6 +393,21 @@ namespace Weavers.Core.Entities {
 
         WeCmdType.CmdListComfyWorkflows => Cx.CmdListComfyWorkflows,
         WeCmdType.CmdAddComfyTodo => Cx.CmdAddComfyTodo,
+
+        WeCmdType.CmdAddSurvey => Cx.CmdAddSurvey,
+        WeCmdType.CmdAddQuestion => Cx.CmdAddQuestion,
+        WeCmdType.CmdAddOption => Cx.CmdAddQuestionOption,
+
+        WeCmdType.CmdOpenSurvey => Cx.CmdOpenSurvey,
+        WeCmdType.CmdCloseSurvey => Cx.CmdCloseSurvey,
+        WeCmdType.CmdSurveyResults => Cx.CmdSurveyResults,
+
+        WeCmdType.CmdAddSubmission => Cx.CmdAddSubmission,
+        WeCmdType.CmdAddAnswer => Cx.CmdAddAnswer,
+        WeCmdType.CmdSkipAnswer => Cx.CmdSkipAnswer,
+
+
+
         _ => $"No description available for {cmdType}"
       };
     }
@@ -481,6 +510,19 @@ namespace Weavers.Core.Entities {
 
         WeCmdType.CmdListComfyWorkflows => Cx.CmdGroupComfyTools,        
         WeCmdType.CmdAddComfyTodo => Cx.CmdGroupComfyTools,
+
+        WeCmdType.CmdAddSurvey => Cx.CmdGroupSurveyTools,
+        WeCmdType.CmdAddQuestion => Cx.CmdGroupSurveyTools,
+        WeCmdType.CmdAddOption => Cx.CmdGroupSurveyTools,
+
+        WeCmdType.CmdOpenSurvey => Cx.CmdGroupSurveyTools,
+        WeCmdType.CmdCloseSurvey => Cx.CmdGroupSurveyTools,
+        WeCmdType.CmdSurveyResults => Cx.CmdGroupSurveyTools,
+
+        WeCmdType.CmdAddSubmission => Cx.CmdGroupSurveyTools,        
+        WeCmdType.CmdAddAnswer => Cx.CmdGroupSurveyTools,
+        WeCmdType.CmdSkipAnswer => Cx.CmdGroupSurveyTools,
+
         _ => "DefaultGroup"
       };
     }
@@ -583,6 +625,19 @@ namespace Weavers.Core.Entities {
 
         WeCmdType.CmdListComfyWorkflows => Cx.CmdListComfyWorkflowsDesc,
         WeCmdType.CmdAddComfyTodo => Cx.CmdAddComfyTodoDesc,
+
+        WeCmdType.CmdAddSurvey => Cx.CmdAddSurveyDesc,
+        WeCmdType.CmdAddQuestion => Cx.CmdAddQuestionDesc,
+        WeCmdType.CmdAddOption => Cx.CmdAddQuestionOptionDesc,
+
+        WeCmdType.CmdOpenSurvey => Cx.CmdOpenSurveyDesc,
+        WeCmdType.CmdCloseSurvey => Cx.CmdCloseSurveyDesc,
+        WeCmdType.CmdSurveyResults => Cx.CmdSurveyResultsDesc,
+
+        WeCmdType.CmdAddSubmission => Cx.CmdAddSubmissionDesc,        
+        WeCmdType.CmdAddAnswer => Cx.CmdAddAnswerDesc,
+        WeCmdType.CmdSkipAnswer => Cx.CmdSkipAnswerDesc,
+
         _ => $"No description available for {cmdType}"
       };
     }

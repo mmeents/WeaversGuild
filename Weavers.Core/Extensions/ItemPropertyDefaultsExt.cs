@@ -839,10 +839,43 @@ namespace Weavers.Core.Extensions {
           new() {Rank = 1, Key = Cx.ItResultingState, DefaultValue = WeItemType.Tie.AsIntString(), ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.RatingStatus, EditorTypeId=(int)WeEditorType.LookupTypeEditor }
         }
       },
+      #endregion
+      #region Survey 
+      { WeItemType.SurveyModel, new List<ItemPropertyDefault>()  {
+          new() {Rank = 6, Key = Cx.ItVersion, DefaultValue = "1.0", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() {Rank = 8, Key = Cx.ItStatus, DefaultValue = WeItemType.SurveyDraftState.AsIntString(),  ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.SurveyStatus, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() {Rank = 10, Key = Cx.ItReferenceItem, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Reference },
+      } },
+      { WeItemType.QuestionModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItNumber, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() { Rank = 4, Key = Cx.ItQuestion, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.Memo },
+          new() { Rank = 8, Key = Cx.ItType, DefaultValue = WeItemType.QuestionSingleChoice.AsIntString(),  ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.QuestionTypes, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 12, Key = Cx.ItRequired, DefaultValue = "1", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
+      } },
+      { WeItemType.OptionModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItCode, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() { Rank = 4, Key = Cx.ItOption, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.Memo },
+          new() { Rank = 6, Key = Cx.ItScore, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Integer },
+          new() { Rank = 8, Key = Cx.ItNextQuestion, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.QuestionModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 10, Key = Cx.ItEndsSurvey, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
+      } },
+      { WeItemType.SubmissionModel, new List<ItemPropertyDefault>()  {          
+          new() { Rank = 2, Key = Cx.ItSurvey, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.SurveyModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 6, Key = Cx.ItStatus, DefaultValue = WeItemType.SubmissionInProgress.AsIntString(),  ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.SubmissionStatus, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 8, Key = Cx.ItWaitingOn, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.QuestionModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 9, Key = Cx.ItTodoItem, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.TodoModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 10, Key = Cx.ItAddedBy, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+      } },
+      { WeItemType.ResponseModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItNumber, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() { Rank = 4, Key = Cx.ItQuestion, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.QuestionModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 6, Key = Cx.ItOption, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.OptionModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() { Rank = 7, Key = Cx.ItResponse, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.Memo },
+          new() { Rank = 10, Key = Cx.ItAddedBy, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+      } },
+      #endregion
 
 
-      #endregion      
-    
     };
   }
 }

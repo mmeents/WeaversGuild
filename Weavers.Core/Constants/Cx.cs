@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.9";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.10";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -126,6 +126,7 @@ namespace Weavers.Core.Constants {
     public const string CmdGroupGameTools = "game";
     public const string CmdGroupPatternTools = "pattern";
     public const string CmdGroupComfyTools = "comfy";
+    public const string CmdGroupSurveyTools = "survey";
 
 
     // System Summary tool commands
@@ -343,6 +344,32 @@ namespace Weavers.Core.Constants {
     public const string CmdAddComfyTodoDesc = "Adds a new Comfy Todo. Clones the workflow template.";
 
 
+    // Survey Building commands
+    public const string CmdAddSurvey = "addSurvey";
+    public const string CmdAddSurveyDesc = "Adds a new survey.";
+    
+    public const string CmdAddQuestion = "addQuestion";
+    public const string CmdAddQuestionDesc = "Adds a new question to a survey.";
+    
+    public const string CmdAddQuestionOption = "addQuestionOption";
+    public const string CmdAddQuestionOptionDesc = "Adds a new option to a question.";
+
+    // Survey Manage
+    public const string CmdOpenSurvey = "openSurvey";
+    public const string CmdOpenSurveyDesc = "Sets Survey state. Closes Building, opens Submissions.";
+    public const string CmdCloseSurvey = "closeSurvey";
+    public const string CmdCloseSurveyDesc = "Sets Survey state. Closes Submissions, Opens results.";
+    public const string CmdSurveyResults = "surveyResults";
+    public const string CmdSurveyResultsDesc = "Gets the results of the survey.";
+
+    // Survey Submission commands
+    public const string CmdAddSubmission = "addSubmission";
+    public const string CmdAddSubmissionDesc = "Adds or resumes a new submission by todoId, serves first question.";    
+    public const string CmdAddAnswer = "addAnswer";
+    public const string CmdAddAnswerDesc = "Adds a answer, advances to the next question or ends.";
+    public const string CmdSkipAnswer = "skipAnswer";
+    public const string CmdSkipAnswerDesc = "Skips an answer, advances to the next question or ends.";
+    
 
     // Tool property descriptions
     public const string ValidRelationTypes = "Relation type ";
@@ -379,7 +406,7 @@ namespace Weavers.Core.Constants {
     public const string ItClassType = "ClassType";
     public const string ItClaudeLaunchPath = "ClaudeLaunchPath";    
     public const string ItCharacter = "Character";
-
+    public const string ItCode = "Code";
     public const string ItServiceInput = "ServiceInput";
     public const string ItServiceOutput = "ServiceOutput";
 
@@ -401,6 +428,7 @@ namespace Weavers.Core.Constants {
     public const string ItDbTableName = "DbTableName";    
     public const string ItDrawStatus = "DrawStatus";
     public const string ItEnabled = "Enabled";
+    public const string ItEndsSurvey = "EndsSurvey";
     public const string ItEntrySha = "EntrySha";
     public const string ItEntryState = "EntryState";
     public const string ItExitState = "ExitState";
@@ -474,6 +502,8 @@ namespace Weavers.Core.Constants {
     public const string ItModifiedCount = "ModifiedCount";
     public const string ItNamespace = "Namespace";
     public const string ItNamespaceRoot = "NamespaceRoot";
+    public const string ItNextQuestion = "NextQuestion";
+    public const string ItNumber = "Number";
     public const string ItNotes = "Notes";
     public const string ItOnSuccessSendTo = "OnSuccessTo";
     public const string ItOnFailSendTo = "OnFailTo";
@@ -481,7 +511,8 @@ namespace Weavers.Core.Constants {
     public const string ItOperator = "Operator";
 
     public const string ItObjectKey = "ObjectKey";
-    
+    public const string ItOption = "Option";
+
 
     public const string ItParameterDataType = "ParamType";
     public const string ItParameterClassType = "ParamClass";
@@ -510,6 +541,7 @@ namespace Weavers.Core.Constants {
     public const string ItPublishedUrl = "PublishedUrl";
     public const string ItProduced = "Produced";
     public const string ItRepoItemId = "RepoItemId";
+    public const string ItQuestion = "Question";
     public const string ItReferenceItem = "RefItem";
     public const string ItReSync = "DoReSync";
     public const string ItReturnDataType = "ReturnType";
@@ -531,6 +563,7 @@ namespace Weavers.Core.Constants {
     public const string ItRemoteName = "RemoteName";
     public const string ItRepoUrl = "RepoUrl";
     public const string ItReplicaArchive = "ReplicaArchive";
+    public const string ItRequired = "Required";
     public const string ItSceneStatus = "SceneStatus";
     public const string ItSectionKey = "SectionKey";    
     public const string ItServiceHost = "ServiceHost";
@@ -540,7 +573,10 @@ namespace Weavers.Core.Constants {
     public const string ItStoryStatus = "StoryStatus";
     public const string ItSystemPrompt = "SysPrompt";
     public const string ItSystemPromptTemplate = "SysPrompt";    
+    public const string ItScore = "Score";
+    public const string ItSurvey = "Survey";
     public const string ItTargetArchive = "TargetArchive";
+    public const string ItType = "Type";
     public const string ItUserPrompt = "UserPrompt";
     public const string ItUserPromptTemplate = "UserPrompt";
     public const string ItTargetSceneCount = "TargetSceneCount";
@@ -559,12 +595,13 @@ namespace Weavers.Core.Constants {
     public const string ItUntrackedFiles = "UntrackedFiles";
     public const string ItVote = "Votes";
     public const string ItValidate = "Validate";
+    public const string ItVersion = "Version";
     public const string ItVolumeName = "VolumeName";
+    public const string ItWaitingOn = "WaitingOn";
     public const string ItWfTemplate = "WfTemplate";
 
 
-    // library specific properties
-    public const string ItVersion = "Version";
+    // library specific properties    
     public const string ItFileVersion = "FileVersion";
     public const string ItAssemblyVersion = "AssemblyVersion";
     public const string ItTargetFramework = "TargetFramework";

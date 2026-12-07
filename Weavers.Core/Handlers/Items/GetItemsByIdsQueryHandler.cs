@@ -12,18 +12,19 @@ namespace Weavers.Core.Handlers.Items {
     }
     public async Task<List<ItemDto>> Handle(GetItemsByIdsQuery request, CancellationToken cancellationToken) {
 
-      if (request.Ids == null || request.Ids.Count == 0) return new List<ItemDto>();
-      if (request.Ids.Count >= 500) { throw new ArgumentException("GetItemsByIds list cannot contain more than 500 items.", nameof(request.Ids)); }
-      HashSet<int> ids = new HashSet<int>(request.Ids);
+      if (request.Ids == null || request.Ids.Count == 0) return new List<ItemDto>();      
 
-      var dbResults = await _context.Items
-        .AsNoTracking()
-        .Where(i => ids.Contains(i.Id) && i.IsActive)        
-        .Select(ItemProjections.ToItemDto)
-        .AsSplitQuery()
-        .ToListAsync(cancellationToken); // Execute database query here
+      var results = new List<ItemDto>();
+      foreach (var batch in request.Ids.Chunk(499)) {
+        results.AddRange(await _context.Items
+          .AsNoTracking()
+          .Where(i => batch.Contains(i.Id) && i.IsActive)
+          .Select(ItemProjections.ToItemDto)
+          .AsSplitQuery()
+          .ToListAsync(cancellationToken));
+      }
 
-      return dbResults;
+      return results;
     }
 
   }

@@ -50,7 +50,8 @@ namespace Weavers.Api {
       app.MapSummaryEndpoints()
          .MapGraphFileEndpoints()
          .MapMarkTodoEndpoint()
-         .MapChessGameEndpoints();
+         .MapChessGameEndpoints()
+         .MapSurveyEndpoints();
 
       await app.RunAsync();
     }
