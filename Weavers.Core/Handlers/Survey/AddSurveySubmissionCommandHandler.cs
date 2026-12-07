@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,22 +64,25 @@ namespace Weavers.Core.Handlers.Survey {
       var existingSubmissionIds = surveyItem.Relations
         .Where(r => r.RelatedItemTypeId == (int)WeItemType.SubmissionModel && r.RelatedItemId.HasValue)
         .Select(r => r.RelatedItemId!.Value).ToList();
-      if (existingSubmissionIds.Count > 0) {       
-        var existingSubmissions = await _mediator.Send(new GetItemsByIdsQuery(existingSubmissionIds), cancellationToken);        
-        existingSub = existingSubmissions.FirstOrDefault(s =>
-          s.Properties.FirstOrDefault(p => p.Name == Cx.ItTodoItem)?.Value == todoIdrs);
-        if (existingSub != null) {
+      if (existingSubmissionIds.Count > 0) {
+        var existingId = await EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
+           _context.Items
+             .Where(s => s.IsActive && existingSubmissionIds.Contains(s.Id)
+               && s.Properties.Any(p => p.Name == Cx.ItTodoItem && p.Value == todoIdrs))
+             .Select(s => (int?)s.Id), cancellationToken);
+        if (existingId.HasValue) {
           isNewSubmission = false;
-          var id = existingSub.Properties.FirstOrDefault(p => p.Name == Cx.ItWaitingOn)?.Value.AsInt();
+          existingSub = await _context.GetItemDtoById(existingId.Value, cancellationToken);
+          var id = existingSub!.Properties.FirstOrDefault(p => p.Name == Cx.ItWaitingOn)?.Value.AsInt();
           if (id == 0) {  // is finished...
             var statusPropSubmission = existingSub.Properties.FirstOrDefault(p => p.Name == Cx.ItStatus);
             if (statusPropSubmission != null) {
               statusPropSubmission.Value = ((int)WeItemType.SubmissionCompleted).ToString();
-              await statusPropSubmission.SaveProp(existingSub, _mediator);        
+              await statusPropSubmission.SaveProp(existingSub, _mediator);
               throw new Exception($"Existing submission for todo id {request.todoId} is already completed.");
-            }            
+            }
           }
-        }        
+        }
       }
 
       var questionIds = surveyItem.Relations
@@ -161,7 +165,7 @@ namespace Weavers.Core.Handlers.Survey {
         code = o.Properties.FirstOrDefault(p => p.Name == Cx.ItCode)?.Value ?? "",
         text = o.Properties.FirstOrDefault(p => p.Name == Cx.ItOption)?.Value ?? ""
       }).ToList();
-      var isRequired = questionDto.Properties.FirstOrDefault(p => p.Name == Cx.ItRequired)?.Value == "1";
+      var isRequired = questionDto.Properties.FirstOrDefault(p => p.Name == Cx.ItRequired)?.Value.AsBoolean() ?? false;
 
       return new SubmissionResponse {
         submissionId = submissionItem.Id,

@@ -35,9 +35,6 @@ namespace Weavers.Core.Handlers.Survey {
         throw new Exception($"Invalid survey item type {(WeItemType)surveyItem.ItemTypeId} valid types are {WeItemType.SurveyModel}");
       }
       var surveyStatus = surveyItem.PropInt(Cx.ItStatus);
- //     if (surveyStatus == (int)WeItemType.SurveyDraftState) {
- //       throw new Exception($"Survey {surveyItem.Id} is still in draft; open it before requesting results.");
- //     }
 
       // ---- 2. batch load: 4 queries total, regardless of submission count ----
       var submissionIds = surveyItem.RelIds(WeItemType.SubmissionModel);
@@ -77,7 +74,7 @@ namespace Weavers.Core.Handlers.Survey {
         if (!questionById.TryGetValue(qid, out var q)) { continue; }
         var qr = new SurveyQuestionResults {
           id = q.Id,
-          required = q.Prop(Cx.ItRequired) == "1",
+          required = q.Prop(Cx.ItRequired).AsBoolean(),
           number = q.Prop(Cx.ItNumber),
           text = q.Prop(Cx.ItQuestion),
           type = q.PropInt(Cx.ItType) == (int)WeItemType.QuestionOpenEnded ? "OpenEnded" : "Choice"
@@ -94,7 +91,7 @@ namespace Weavers.Core.Handlers.Survey {
             text = o.Prop(Cx.ItOption),
             score = o.PropInt(Cx.ItScore),
             next = nextq == 0 ? null : nextq,
-            endsSurvey = o.Prop(Cx.ItEndsSurvey) == "1" ? true : null,
+            endsSurvey = o.Prop(Cx.ItEndsSurvey).AsBoolean() ? true : null,
           };
           qr.options.Add(or);
           optionResults[o.Id] = or;
@@ -106,7 +103,6 @@ namespace Weavers.Core.Handlers.Survey {
 
       // ---- 5. single pass over submissions -> responses, filling buckets ----
       if (surveyStatus != (int)WeItemType.SurveyDraftState) {
-
 
         var anyScored = options.Any(o => o.PropInt(Cx.ItScore) != 0);
 
@@ -137,7 +133,7 @@ namespace Weavers.Core.Handlers.Survey {
 
               var opt = optionById[oid];
               scoreTotal += opt.PropInt(Cx.ItScore);
-              if (opt.Prop(Cx.ItEndsSurvey) == "1") { knockedOut = true; }
+              if (opt.Prop(Cx.ItEndsSurvey).AsBoolean()) { knockedOut = true; }
             }
 
             // open-ended answers AND choice rationales

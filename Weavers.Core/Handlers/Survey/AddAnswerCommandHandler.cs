@@ -131,7 +131,7 @@ namespace Weavers.Core.Handlers.Survey {
           throw new Exception($"Code '{request.answerCode}' is not valid for question {questionNumber}. Valid codes: {valid}");
         }
         resText = selectedOption?.Properties.FirstOrDefault(p => p.Name == Cx.ItCode)?.Value ?? "";
-        var endsSurvey = selectedOption?.Properties.FirstOrDefault(p => p.Name == Cx.ItEndsSurvey)?.Value == "1";
+        var endsSurvey = selectedOption?.Properties.FirstOrDefault(p => p.Name == Cx.ItEndsSurvey)?.Value.AsBoolean() ?? false;
         if (endsSurvey) {
           nextQuestionId = 0;
         } else {
@@ -171,7 +171,7 @@ namespace Weavers.Core.Handlers.Survey {
           text = o.Properties.FirstOrDefault(p => p.Name == Cx.ItOption)?.Value ?? ""
         }).ToList();
 
-        var isRequired = nextQuestionItem.Properties.FirstOrDefault(p => p.Name == Cx.ItRequired)?.Value == "1";
+        var isRequired = nextQuestionItem.Properties.FirstOrDefault(p => p.Name == Cx.ItRequired)?.Value.AsBoolean() ?? false;
 
         questionNext = new SubmissionQuestion() {
           id = nextQuestionItem.Id,
