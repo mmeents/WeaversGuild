@@ -32,7 +32,8 @@ namespace Weavers.Core.Extensions {
       { WeItemType.HarnessGatewaysModel, new List<ItemPropertyDefault>(){
           new() {Rank = 3, Key = Cx.ItHasLmStudioPresence, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
           new() {Rank = 2, Key = Cx.ItHasClaudePresence, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
-          new() {Rank = 1, Key = Cx.ItHasComfyPresence, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean }
+          new() {Rank = 1, Key = Cx.ItHasComfyPresence, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
+          new() {Rank = 4, Key = Cx.ItHasGrokPresence, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean }
         }
       },      
       {
@@ -57,6 +58,16 @@ namespace Weavers.Core.Extensions {
         WeItemType.PresModelClaudeModel, new List<ItemPropertyDefault>(){
           new() {Rank = 1, Key = Cx.ItModelKey, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
           new() {Rank = 2, Key = Cx.ItSkipPermissions, DefaultValue = "1", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
+        }
+      },
+      {  // no properties yet.
+        WeItemType.PresenceGrokGatewayModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 4, Key = Cx.ItReSync, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Boolean, EditorTypeId=(int)WeEditorType.Boolean },
+        }
+      },
+      {
+        WeItemType.PresModelGrokModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItModelKey, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },          
         }
       },
 
@@ -861,6 +872,7 @@ namespace Weavers.Core.Extensions {
       } },
       { WeItemType.SubmissionModel, new List<ItemPropertyDefault>()  {          
           new() { Rank = 2, Key = Cx.ItSurvey, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.SurveyModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+//          new() { Rank = 4, Key = Cx.ItReferenceItem, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Reference },
           new() { Rank = 6, Key = Cx.ItStatus, DefaultValue = WeItemType.SubmissionInProgress.AsIntString(),  ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.SubmissionStatus, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
           new() { Rank = 8, Key = Cx.ItWaitingOn, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.QuestionModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
           new() { Rank = 9, Key = Cx.ItTodoItem, DefaultValue = "", ValueDataTypeId=(int)WeDataType.Int, ReferenceItemTypeId=(int)WeItemType.TodoModel, EditorTypeId=(int)WeEditorType.LookupTypeEditor },

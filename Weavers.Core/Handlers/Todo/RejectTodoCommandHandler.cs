@@ -122,7 +122,7 @@ namespace Weavers.Core.Handlers.Todo {
         newTodoPromptProp.Value = 
           "TodoId: {{model.todo.id}} {{model.todo.name}}" + Environment.NewLine+
           (producedItem?.Id != null ? $"Rejected on {producedItem.ItemTypeName} item Id:{producedItem.Id} {producedItem.Name} from previous todo id {todoItem.Id}." : "") +
-          "Reason: " + request.Reason;
+          Environment.NewLine+"Reason: " + request.Reason;
         await newTodoPromptProp.SaveProp(newTodoItem, _mediator);
         newTodoPromptSet = true;
       }     

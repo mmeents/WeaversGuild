@@ -58,6 +58,7 @@ namespace Weavers.Core {
       services.AddScoped<IItemTypeLookupComboProvider, ItemTypeLookupComboProvider>();
       services.AddScoped<ILmStudioService, LmStudioService>();  
       services.AddScoped<IClaudeCodeService, ClaudeCodeService>();      
+      services.AddScoped<IXAiGrokService, XAiGrokService>();
       services.AddScoped<IAssetArchiveSettingsStore, AssetArchiveSettingsStore>();
 
       services.AddSingleton<IBaseToolsHandler, BaseToolsHandler>();

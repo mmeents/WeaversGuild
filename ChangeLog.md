@@ -1,8 +1,10 @@
 
 ## Update History
+- Db 160.11 12/10/2026 - Adds Grok Gateway to run via Grok CLI   
+  - Note: Database Needs Updated.  After bringing local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.   
+  - If migrating from 160.x you will need to run the sync to see the Grok option, Remove and re-add the Claude Gateway to cause the sync to run which should add it.  New installs should populate fine.
 - Db 160.10 12/06/2026 - Adds Survey Objects and Tools.
-  - After 4 migrations the upgrade path settled.  
-    - Note: Database Needs Updated.  After bringing local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.   
+  - After 4 migrations the upgrade path settled.      
   - Adds [Survey Object Types](Documents/AboutSurveys.md)
   - New tree types:
     - SurveyModel

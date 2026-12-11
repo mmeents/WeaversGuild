@@ -98,18 +98,24 @@ namespace Weavers.Core.Handlers.ItemTypes {
               .Select(i => new ItemLookup(i.Id, i.Name, i.Description))
               .ToListAsync(cancellationToken);
             return items;
-          } else if (rt == WeItemType.PresenceLmStudioGatewayModel || rt == WeItemType.PresenceClaudeGatewayModel || rt == WeItemType.PresenceTheLoomAppGatewayModel) {
+          } else if (rt == WeItemType.PresenceLmStudioGatewayModel || rt == WeItemType.PresenceClaudeGatewayModel || rt == WeItemType.PresenceTheLoomAppGatewayModel || rt == WeItemType.PresenceGrokGatewayModel) {
             var items = await _context.Items
-              .Where(i => i.ItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel || i.ItemTypeId == (int)WeItemType.PresenceClaudeGatewayModel || i.ItemTypeId == (int)WeItemType.PresenceTheLoomAppGatewayModel)
+              .Where(i => i.ItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel 
+                || i.ItemTypeId == (int)WeItemType.PresenceClaudeGatewayModel
+                || i.ItemTypeId == (int)WeItemType.PresenceGrokGatewayModel
+                || i.ItemTypeId == (int)WeItemType.PresenceTheLoomAppGatewayModel)
               .OrderBy(i => i.Name)
               .Select(i => new ItemLookup(i.Id, i.Name, i.Description))
               .ToListAsync(cancellationToken);
             return items;
 
-          } else if (rt == WeItemType.PresModelLmStudioModel || rt == WeItemType.PresModelClaudeModel) {
+          } else if (rt == WeItemType.PresModelLmStudioModel || rt == WeItemType.PresModelClaudeModel || rt == WeItemType.PresModelGrokModel) {
 
             var items = await _context.Items
-              .Where(i => i.ItemTypeId == (int)WeItemType.PresModelLmStudioModel || i.ItemTypeId == (int)WeItemType.PresModelClaudeModel || i.ItemTypeId == (int)WeItemType.PresModelHumanModel)
+              .Where(i => i.ItemTypeId == (int)WeItemType.PresModelLmStudioModel 
+                || i.ItemTypeId == (int)WeItemType.PresModelClaudeModel
+                || i.ItemTypeId == (int)WeItemType.PresModelGrokModel
+                || i.ItemTypeId == (int)WeItemType.PresModelHumanModel)
               .OrderBy(i => i.Name)
               .Select(i => new ItemLookup(i.Id, i.Name, i.Description))
               .ToListAsync(cancellationToken);

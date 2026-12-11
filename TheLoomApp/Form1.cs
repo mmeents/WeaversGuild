@@ -1,18 +1,14 @@
-// May of 2026, WeaversGuild formed and the Loom App become the following:
+// In May of 2026, WeaversGuild formed and the Loom App became the following:
 using AngleSharp.Css.Dom;
 using MediatR;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Win32;
 using Rudzoft.ChessLib.Types;
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net;
-using System.Numerics;
 using System.Text;
-using System.Windows.Documents;
 using TheLoomApp.Components;
 using TheLoomApp.Extensions;
 using TheLoomApp.Models;
@@ -30,12 +26,10 @@ using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Tools;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace TheLoomApp {
   public partial class Form1 : Form {
-    #region Initialization and Size Setup
+    #region Initialization and Site Setup
     delegate void LogMessageDelegate(string message);
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IAppDataService _appDataService;
@@ -785,7 +779,8 @@ namespace TheLoomApp {
             var hasLmStudio = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasLmStudioPresence)?.Value.AsBoolean();
             var hasClaude = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasClaudePresence)?.Value.AsBoolean();
             var hasComfy = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasComfyPresence)?.Value.AsBoolean();
-            await _appDataService.SyncHarnessPresence(localItem.Id, hasLmStudio, hasClaude, hasComfy);
+            var hasGrok = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasGrokPresence)?.Value.AsBoolean();
+            await _appDataService.SyncHarnessPresence(localItem.Id, hasLmStudio, hasClaude, hasComfy, hasGrok);
             var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
             TvKb_BeforeExpand(ee, ee);
           } else if (selectedItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel) {
@@ -795,6 +790,20 @@ namespace TheLoomApp {
               bool shouldResync = resyncProp.Value.AsBoolean();
               if (shouldResync) {
                 var updatedGateway = await _appDataService.SyncLmStudioModels(localItem.Id);
+                if (updatedGateway != null) {
+                  _selectedNode.Item = updatedGateway;
+                }
+                var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
+                TvKb_BeforeExpand(ee, ee);
+              }
+            }
+          } else if (selectedItemTypeId == (int)WeItemType.PresenceGrokGatewayModel) {
+
+            var resyncProp = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReSync);
+            if (resyncProp != null) {
+              bool shouldResync = resyncProp.Value.AsBoolean();
+              if (shouldResync) {
+                var updatedGateway = await _appDataService.SyncGrokModels(localItem.Id);
                 if (updatedGateway != null) {
                   _selectedNode.Item = updatedGateway;
                 }
@@ -892,6 +901,20 @@ namespace TheLoomApp {
               if (parent != null && parent.Item != null) {
                 await _appDataService.ProcessPropertyUpdate(parent.Item!, prevParent.Item!);
               }
+            }
+          } else if (selectedItemTypeId == (int)WeItemType.QuestionModel) {
+            var numberPropValue = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItNumber)?.Value;
+            var questionPropValue = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItQuestion)?.Value;
+            if (!string.IsNullOrEmpty(numberPropValue) && !string.IsNullOrEmpty(questionPropValue)) {
+              localItem.Name = ($"{numberPropValue}: {questionPropValue}").Clip(1000);
+              await _appDataService.UpdateItemAsync(localItem);
+            }
+          } else if (selectedItemTypeId == (int)WeItemType.OptionModel) {
+            var numberPropValue = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItCode)?.Value;
+            var optionPropValue = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItOption)?.Value;
+            if (!string.IsNullOrEmpty(numberPropValue) && !string.IsNullOrEmpty(optionPropValue)) {
+              localItem.Name = ($"{numberPropValue}: {optionPropValue}").Clip(1000);
+              await _appDataService.UpdateItemAsync(localItem);
             }
           }
 

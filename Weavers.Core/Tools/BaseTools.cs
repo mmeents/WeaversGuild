@@ -9,6 +9,8 @@ using Weavers.Core.Service;
 using Weavers.Core.Constants;
 
 namespace Weavers.Core.Tools {
+
+  // carry over from storytime, are basic graph tools that are too generic and so here only as a reference.
   public class BaseTools {
     private static IBaseToolsHandler GetTools() => DiBridgeService.GetService<IBaseToolsHandler>();
 

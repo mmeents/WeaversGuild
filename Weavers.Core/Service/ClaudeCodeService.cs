@@ -18,9 +18,8 @@ namespace Weavers.Core.Service {
     // Hardcoded model list. Add Fable here as a one-liner when it's back.
     // NOTE: confirm whether installed CLI wants short alias ("opus"/"sonnet") or full API string.
     private static readonly List<LmModel> _models = new() {
-      new LmModel { Key = "claude-opus-5", DisplayName = "Opus 5" },
-      new LmModel { Key = "claude-opus-4-8", DisplayName = "Opus 4.8" },
-      new LmModel { Key = "claude-sonnet-5", DisplayName = "Sonnet 5" },
+      new LmModel { Key = "claude-opus-5-5", DisplayName = "Opus 5.5" },
+      new LmModel { Key = "claude-sonnet-5-5", DisplayName = "Sonnet 5.5" },
     };
 
     public ClaudeCodeService(FabricDbContext fabricDbContext, ILogger<ClaudeCodeService> logger) {

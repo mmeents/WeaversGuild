@@ -68,6 +68,8 @@ namespace Weavers.Core.Extensions {
       : content.Split(delims.ToCharArray(), StringSplitOptions.RemoveEmptyEntries 
         | StringSplitOptions.TrimEntries).LastOrDefault() ?? string.Empty;
 
+    public static string Clip(this string text, int maxLength) =>
+      text.Length <= maxLength ? text : text.Substring(0, maxLength) + "…";
 
     public static int AsInt32(this string? value) {
       if (value == null) return 0;

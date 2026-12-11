@@ -18,9 +18,9 @@ namespace Weavers.Core.Tools {
       [Description("The Item Id of the parent folder or project root to add the subfolder to.")] int folderItemId,
       [Description("The name of the new subfolder.")] string subFolderName)
       => GetTools().AddSubFolder(folderItemId, subFolderName);
+    
+    
 
-
-        
     [McpTool(Cx.CmdAddGithubRepo, Cx.CmdAddGithubRepoDesc)]
     public static Task<string> AddGithubRepo(
       [Description("The Item Id of the folder to add the GitHub repository item to.")] int folderItemId,

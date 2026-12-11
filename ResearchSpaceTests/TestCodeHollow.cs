@@ -9,10 +9,10 @@ using CodeHollow.FeedReader;
 
 namespace ResearchSpaceTests {
 
-  [TestClass]
+  //[TestClass]
   public class TestCodeHollow {
 
-    [TestMethod]
+    //[TestMethod]
     public async Task TestMethod1() {
 
       Feed feed = await FeedReader.ReadAsync("https://remotive.com/remote-jobs/feed/software-development");

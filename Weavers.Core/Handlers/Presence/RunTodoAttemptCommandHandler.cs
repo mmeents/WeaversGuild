@@ -45,13 +45,17 @@ namespace Weavers.Core.Handlers.Presence {
     ILogger<RunTodoAttemptCommandHandler> logger,
     ILmStudioService lmService,
     IClaudeCodeService claudeService,
+    IXAiGrokService grokService,
     IGatewayRunRegistry runRegistry) : IRequestHandler<RunTodoAttemptCommand, RunTodoAttemptResult> {
     private readonly FabricDbContext _context = context;
     private readonly IMediator _mediator = mediator;
     private readonly ILogger<RunTodoAttemptCommandHandler> _logger = logger;    
     private readonly ILmStudioService _lmService = lmService;
     private readonly IClaudeCodeService _claudeService = claudeService;  
+    private readonly IXAiGrokService _grokService = grokService;
     private readonly IGatewayRunRegistry _runRegistry = runRegistry;
+
+    //  [13:52:20] Scheduled TodoId 20413 Attempt Failed, Status: NotConfigured, Error: Presence with ID 20408 not found.
 
     public async Task<RunTodoAttemptResult> Handle(RunTodoAttemptCommand request, CancellationToken cancellationToken) {
       var result = new RunTodoAttemptResult() { 
@@ -127,7 +131,10 @@ namespace Weavers.Core.Handlers.Presence {
         }
         // get presence name is model.
         var presenceItem = await _context.GetItemDtoById(presId.Value, cancellationToken);
-        if (presenceItem == null || (presenceItem.ItemTypeId != (int)WeItemType.PresModelLmStudioModel && presenceItem.ItemTypeId != (int)WeItemType.PresModelClaudeModel)) {
+        if (presenceItem == null || 
+          (presenceItem.ItemTypeId != (int)WeItemType.PresModelLmStudioModel 
+           && presenceItem.ItemTypeId != (int)WeItemType.PresModelClaudeModel
+           && presenceItem.ItemTypeId != (int)WeItemType.PresModelGrokModel)) {
           return result.CreateFailure($"Presence with ID {presId.Value} not found.");
         }
         
@@ -139,7 +146,8 @@ namespace Weavers.Core.Handlers.Presence {
 
         var presenceContextLen = presenceItem.Properties.FirstOrDefault(p => p.Name == Cx.ItContextLength)?.Value.AsInt() ?? Cx.DefaultLmStudioContextLength;
 
-        var presenceGatewayId = presenceItem.IncomingRelations.FirstOrDefault(r => r.ItemTypeId == (int)WeItemType.PresenceClaudeGatewayModel || r.ItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel)?.ItemId;
+        var presenceGatewayId = presenceItem.IncomingRelations.FirstOrDefault(r => r.ItemTypeId == (int)WeItemType.PresenceClaudeGatewayModel || 
+          r.ItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel || r.ItemTypeId == (int)WeItemType.PresenceGrokGatewayModel)?.ItemId;
         if (presenceGatewayId == null || presenceGatewayId == 0) {
           return result.CreateFailure($"Presence gateway not found for Presence with ID {presId.Value}.");
         }
@@ -231,6 +239,9 @@ namespace Weavers.Core.Handlers.Presence {
           result.ResponseText = chatResponse.GetText();
         } else if (presenceItem.ItemTypeId == (int)WeItemType.PresModelClaudeModel) {
           chatResponse = await _claudeService.ChatAsync(presenceGatewayId.Value, chatRequest, skipPermissions, cancellationToken);
+          result.ResponseText = chatResponse.GetText();
+        } else if (presenceItem.ItemTypeId == (int)WeItemType.PresModelGrokModel) {
+          chatResponse = await _grokService.ChatAsync(chatRequest, cancellationToken);
           result.ResponseText = chatResponse.GetText();
         } else {
           return result.CreateFailure($"Unsupported gateway type {presenceItem.ItemTypeId} for gateway with ID {result.HarnessId}.", RunTodoAttemptOutcome.InvocationFailed);

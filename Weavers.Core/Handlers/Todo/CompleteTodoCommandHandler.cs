@@ -142,7 +142,7 @@ namespace Weavers.Core.Handlers.Todo {
         newTodoPromptProp.Value =
           "TodoId: {{model.todo.id}} {{model.todo.name}}" + Environment.NewLine +
           (producedItem?.Id != null ? $"Working on {producedItem.ItemTypeName} item Id:{producedItem.Id} {producedItem.Name} from previous todo id {todoItem.Id}." : "")+
-          "Previous todo Notes given: " + request.TodoNote;          
+          Environment.NewLine+"Previous todo Notes given: " + request.TodoNote;          
         await newTodoPromptProp.SaveProp(newTodoItem, _mediator);
         newTodoPromptSet = true;
       }           

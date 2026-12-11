@@ -48,9 +48,10 @@ namespace Weavers.Core.Service {
     Task<BuildContext> WriteOrganization(int organizationItemId, bool forceWrite);
     Task<WriteDocumentCmdResult> WriteDocument(int itemId);
 
-    Task<bool> SyncHarnessPresence(int harnessAppId, bool? hasLmStudio, bool? hasClaude, bool? hasComfy);
+    Task<bool> SyncHarnessPresence(int harnessAppId, bool? hasLmStudio, bool? hasClaude, bool? hasComfy, bool? hasGrok);
 
     Task<ItemDto?> SyncLmStudioModels(int gatewayModelId);
+    Task<ItemDto?> SyncGrokModels(int gatewayModelId);
     Task<ImportOrgResponse> ImportOrgDoc(string OrgDocFullPath, string OrgDocRelPath, bool OverwriteExisting);
 
     bool ClearCache();
@@ -73,6 +74,8 @@ namespace Weavers.Core.Service {
 
     Task<SurveyResultStats> GetSurveyResultStats(int surveyItemId);
   }
+
+
   public class AppDataService(IServiceScopeFactory scopeFactory, ISessionItemCacheService sessionCache) : IAppDataService {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;    
     private readonly ISessionItemCacheService _sessionCache = sessionCache;
@@ -300,10 +303,10 @@ namespace Weavers.Core.Service {
       return result;
     }
 
-    public async Task<bool> SyncHarnessPresence(int harnessAppId, bool? hasLmStudio, bool? hasClaude, bool? hasComfy) {
+    public async Task<bool> SyncHarnessPresence(int harnessAppId, bool? hasLmStudio, bool? hasClaude, bool? hasComfy, bool? hasGrok) {
       using var scope = _scopeFactory.CreateScope();
       var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-      var command = new SyncHarnessPresenceCommand(harnessAppId, hasLmStudio, hasClaude, hasComfy);
+      var command = new SyncHarnessPresenceCommand(harnessAppId, hasLmStudio, hasClaude, hasComfy, hasGrok);
       var result = await mediator.Send(command);
       return result;
     }
@@ -312,6 +315,14 @@ namespace Weavers.Core.Service {
       using var scope = _scopeFactory.CreateScope();
       var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
       var command = new SyncLmStudioModelsCommand(gatewayModelId);
+      var result = await mediator.Send(command);
+      return result;
+    }
+
+    public async Task<ItemDto?> SyncGrokModels(int gatewayModelId) {
+      using var scope = _scopeFactory.CreateScope();
+      var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+      var command = new SyncGrokModelsCommand(gatewayModelId);
       var result = await mediator.Send(command);
       return result;
 

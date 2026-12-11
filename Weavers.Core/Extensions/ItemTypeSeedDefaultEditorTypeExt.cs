@@ -108,6 +108,8 @@ namespace Weavers.Core.Extensions {
         WeItemType.PresModelLmStudioModel => (int)WeEditorType.None,
         WeItemType.PresenceClaudeGatewayModel => (int)WeEditorType.None,
         WeItemType.PresModelClaudeModel => (int)WeEditorType.None,
+        WeItemType.PresenceGrokGatewayModel => (int)WeEditorType.None,
+        WeItemType.PresModelGrokModel => (int)WeEditorType.None,
 
         WeItemType.OrgDeskRolesModel => (int)WeEditorType.None,
         WeItemType.DeskRoleModel => (int)WeEditorType.None,

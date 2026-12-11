@@ -70,17 +70,19 @@ WeaversGuild models autonomous agent work as a persistent virtual organization s
 * **Inference & MCP Clients:**
   * [LM Studio](https://lmstudio.ai) (local API endpoint)
   * [ComfyUI](https://comfy.org) (optional, for Comfy media lines)
-  * [Claude Code](https://anthropic.com), Claude Desktop, Cursor, or Visual Studio Copilot
-
-
+  * [Claude Code](https://anthropic.com), Claude Desktop, 
+  * [Grok Build](https://grok.com/product/build), Cursor, 
+  * or other MCP clients (theLoomMCP works with any STDIO compliant harness tech.  They operate without a desk.)
+  
 ---
 ## More info
 * see [About The Gateways](AboutTheGateways.md) for more details on supported gateways. 
+* see [About Tools](Documents/AboutTheTools.md) index of the tool helps.
 * see [About Comfy](AboutComfy.md) for the writeup on ComfyUI integration.
-* see [Claude.md](CLAUDE.md) for their technical interpretation.
-* see [getSummaryById](Documents/CommandHelps/getSummaryById.md) in CommandHelps for the technical writeup of the tools, while there check out the any of the other tools available in the mcp interface. each command is another file.
+* see [About Surveys](Documents/AboutSurveys.md) the writeup on Survey integration.
 * see [Desk Models](Documents/Desks/DeskModel.md) for details around the desks.
 * see [Storytime Described](Documents/Storytime/StorytimeDescribed.md) for working 9 desk production chain writeup. 
+* see [Claude.md](CLAUDE.md) for their technical interpretation.
 
 ## Build & Run
 

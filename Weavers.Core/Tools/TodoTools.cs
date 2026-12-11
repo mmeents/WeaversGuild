@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using MCPSharp;
 using Weavers.Core.Constants;
 using Weavers.Core.Service;
+using System.ComponentModel;
 
 
 namespace Weavers.Core.Tools {
@@ -13,25 +14,36 @@ namespace Weavers.Core.Tools {
     private static ITodoToolsHandler GetTools() => DiBridgeService.GetService<ITodoToolsHandler>();
 
     [McpTool(Cx.CmdSetTodoReady, Cx.CmdSetTodoReadyDesc)]
-    public static Task<string> SetTodoReady(int todoId)
+    public static Task<string> SetTodoReady(
+      [Description("Id of the todo to set as ready")] int todoId)
       => GetTools().SetTodoReady(todoId);
 
     [McpTool(Cx.CmdCompleteTodo, Cx.CmdCompleteTodoDesc)]
-    public static Task<string> CompleteTodo(int todoId, string todoNote, int producedItemId)
+    public static Task<string> CompleteTodo(
+      [Description("Id of the todo to complete")] int todoId, 
+      [Description("Note associated with the completion")] string todoNote, 
+      [Description("Id of the produced item")] int producedItemId)
       => GetTools().CompletedTodo(todoId, todoNote, producedItemId);
 
     [McpTool(Cx.CmdRejectTodo, Cx.CmdRejectTodoDesc)]
-    public static Task<string> RejectTodo(int todoId, string reason)
+    public static Task<string> RejectTodo(
+      [Description("Id of the todo to reject")] int todoId, 
+      [Description("Reason for rejecting the todo")] string reason)
       => GetTools().RejectTodo(todoId, reason);
 
 
     [McpTool(Cx.CmdReviewPass, Cx.CmdReviewPassDesc)]
-    public static Task<string> ReviewPass(int todoId, string reviewNotes)
+    public static Task<string> ReviewPass(
+      [Description("Id of the todo to review")] int todoId, 
+      [Description("Notes associated with the review")] string reviewNotes)
       => GetTools().ReviewPass(todoId, reviewNotes);
 
 
     [McpTool(Cx.CmdReviewFail, Cx.CmdReviewFailDesc)]
-    public static Task<string> ReviewFail(int todoId, string reviewNotes, string changeRequest)
+    public static Task<string> ReviewFail(
+      [Description("Id of the todo to review")] int todoId, 
+      [Description("Notes associated with the review")] string reviewNotes, 
+      [Description("Change request associated with the review failure")] string changeRequest)
       => GetTools().ReviewFail(todoId, reviewNotes, changeRequest);
 
 

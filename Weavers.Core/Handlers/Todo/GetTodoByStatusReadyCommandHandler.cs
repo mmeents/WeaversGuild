@@ -16,12 +16,14 @@ namespace Weavers.Core.Handlers.Todo {
       const int HarnessType = (int)WeItemType.HarnessAppModel;   // 1010
       const int PresenceLmStudioGatewayModel = (int)WeItemType.PresenceLmStudioGatewayModel;   // LM Studio instance details. enough to query the models.
       const int PresenceClaudeGatewayModel = (int)WeItemType.PresenceClaudeGatewayModel;   // Claude instance details. enough to query the models.
+      const int PresenceGrokGatewayModel = (int)WeItemType.PresenceGrokGatewayModel;
       const int PresModelLmStudioModel = (int)WeItemType.PresModelLmStudioModel;     // LmStudio model for each model found.
       const int PresModelClaudeModel = (int)WeItemType.PresModelClaudeModel;     // Claude model for each model found.
-
+      const int PresModelGrokModel = (int)WeItemType.PresModelGrokModel;     // Grok model for each model found.      
       const int TodoType = (int)WeItemType.TodoModel;       // 1050
       const int DeskType = (int)WeItemType.DeskModel;       // 1045
-      int statusFilter = (int)WeItemType.TodoNotStarted; // 221
+
+      int statusFilter = (int)WeItemType.TodoNotStarted;    // 221
       if (request.TodoStatusFilter >= WeItemType.TodoNotStarted && request.TodoStatusFilter <= WeItemType.TodoFailedForward) {
         statusFilter = (int)request.TodoStatusFilter;
       }      
@@ -33,14 +35,15 @@ namespace Weavers.Core.Handlers.Todo {
 
       var sql = $@"
         with gwl (Id) as (
-          select 
-            rel2.RelatedItemId GateWayId
+          select rel2.RelatedItemId GateWayId
           from dbo.Items itHarness  
             inner join dbo.Relations rel on rel.ItemId = itHarness.Id
             inner join dbo.Items itGateways on itGateways.Id = rel.RelatedItemId
             inner join dbo.Relations rel2 on rel2.ItemId = itGateways.Id
             inner join dbo.Items itGateWay on itGateWay.Id = rel2.RelatedItemId 
-              and (itGateWay.ItemTypeId = {PresenceLmStudioGatewayModel} or itGateWay.ItemTypeId = {PresenceClaudeGatewayModel})
+              and (itGateWay.ItemTypeId = {PresenceLmStudioGatewayModel} 
+                or itGateWay.ItemTypeId = {PresenceClaudeGatewayModel} 
+                or itGateWay.ItemTypeId = {PresenceGrokGatewayModel})
           {gwlWhereClause}
         )
         SELECT distinct it.Id, 
@@ -61,10 +64,10 @@ namespace Weavers.Core.Handlers.Todo {
         join dbo.Items itOm on itOm.Id = cast( itO.Value as int)
         join dbo.ItemProperties itOmp on itOmp.ItemId = itOm.Id and ItOmp.Name ='Presence'
         join dbo.Items itPr on itPr.Id = cast( itOmp.Value as int) 
-          and (itPr.ItemTypeId = {PresModelLmStudioModel} or itPr.ItemTypeId = {PresModelClaudeModel})
+          and (itPr.ItemTypeId={PresModelLmStudioModel} or itPr.ItemTypeId={PresModelClaudeModel} or itPr.ItemTypeId={PresModelGrokModel})
         join dbo.Relations hr on hr.RelatedItemId = itPr.Id 
         join dbo.Items itGw on itGw.Id = hr.ItemId 
-          and (itGw.ItemTypeId={PresenceLmStudioGatewayModel} or itGw.ItemTypeId={PresenceClaudeGatewayModel})
+          and (itGw.ItemTypeId={PresenceLmStudioGatewayModel} or itGw.ItemTypeId={PresenceClaudeGatewayModel} or itGw.ItemTypeId={PresenceGrokGatewayModel})
 
         WHERE it.ItemTypeId = {TodoType}
           AND CAST(itPS.Value AS int) = {statusFilter}

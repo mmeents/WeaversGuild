@@ -49,13 +49,15 @@ namespace Weavers.Core.Handlers.Todo {
       if (presenceItem == null || (
         presenceItem.ItemTypeId != (int)WeItemType.PresModelLmStudioModel 
         && presenceItem.ItemTypeId != (int)WeItemType.PresModelClaudeModel 
+        && presenceItem.ItemTypeId != (int)WeItemType.PresModelGrokModel
         && presenceItem.ItemTypeId != (int)WeItemType.PresModelHumanModel)) {
         throw new Exception($"Presence with ID {presId.Value} not found.");
       }
 
       var presenceModel = "";
       if (presenceItem.ItemTypeId == (int)WeItemType.PresModelLmStudioModel
-        || presenceItem.ItemTypeId == (int)WeItemType.PresModelClaudeModel) {
+        || presenceItem.ItemTypeId == (int)WeItemType.PresModelClaudeModel
+        || presenceItem.ItemTypeId == (int)WeItemType.PresModelGrokModel) {
         presenceModel = presenceItem.Properties.FirstOrDefault(p => p.Name == Cx.ItModelKey)?.Value ?? string.Empty;
       } else {
         presenceModel = presenceItem.Name ?? string.Empty;

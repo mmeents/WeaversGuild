@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ApplicationModels;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -200,6 +199,8 @@ namespace Weavers.Core.Extensions {
         WeItemType.PresModelLmStudioModel => (int)WeItemType.PresModelLmStudioModel,
         WeItemType.PresenceClaudeGatewayModel => (int)WeItemType.PresenceClaudeGatewayModel,
         WeItemType.PresModelClaudeModel => (int)WeItemType.PresModelClaudeModel,
+        WeItemType.PresenceGrokGatewayModel => (int)WeItemType.PresenceGrokGatewayModel,
+        WeItemType.PresModelGrokModel => (int)WeItemType.PresModelGrokModel,
 
         WeItemType.CredentialStoreModel => (int)WeItemType.CredentialStoreModel,
         WeItemType.GitHubCredentialModel => (int)WeItemType.GitHubCredentialModel,

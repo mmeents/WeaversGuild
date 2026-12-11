@@ -57,6 +57,14 @@ namespace Weavers.Core.Extensions {
         return claudePath;
       }
     }
+        
+    public static string GrokWorkingPath {
+      get {
+        string grokPath = Path.Combine(CommonAppPath, "grok").ResolvePath();        
+        if (!Directory.Exists(grokPath)) Directory.CreateDirectory(grokPath);        
+        return grokPath;
+      }
+    }
 
     public static string ExportPath {
       get {

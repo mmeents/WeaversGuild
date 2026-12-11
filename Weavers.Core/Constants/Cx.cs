@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.10";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.11";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -453,6 +453,7 @@ namespace Weavers.Core.Constants {
     public const string ItHasLmStudioPresence = "HasLmStudio";
     public const string ItHasClaudePresence = "HasClaudeCode";
     public const string ItHasComfyPresence = "HasComfy";
+    public const string ItHasGrokPresence = "HasGrok";
     public const string ItHasMediator = "HasMediator";
     public const string ItHasNavigation = "HasNav";
     public const string ItHasUrl = "HasUrl";

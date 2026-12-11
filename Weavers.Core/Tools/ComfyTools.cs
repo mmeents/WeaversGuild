@@ -24,8 +24,5 @@ namespace Weavers.Core.Tools {
       [Description("The ID of the workflow item to model this todo. It is an item with a type ComfyWorkflowTemplate Id: 1152;")] int workflowId
     ) => GetTools().AddComfyTodo(parentId, name, workflowId);
 
-
-
-
   }
 }

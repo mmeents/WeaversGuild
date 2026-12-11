@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ApplicationModels;
-using Weavers.Core.Constants;
+﻿using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 
 namespace Weavers.Core.Extensions {
@@ -200,6 +199,8 @@ namespace Weavers.Core.Extensions {
         WeItemType.PresModelLmStudioModel => "Specific Lm Studio Model",
         WeItemType.PresenceClaudeGatewayModel => "Claude Gateway",
         WeItemType.PresModelClaudeModel => "Claude Model",
+        WeItemType.PresenceGrokGatewayModel => "Grok Gateway",
+        WeItemType.PresModelGrokModel => "Grok Model",
 
         WeItemType.CredentialStoreModel => "Org Credential Store",
         WeItemType.GitHubCredentialModel => "GitHub Credential",

@@ -214,6 +214,11 @@ namespace Weavers.Core.Enums {
           PresenceClaudeGatewayModel = 1018,   // Claude instance details. enough to query the models.
             PresModelClaudeModel = 1019,     // Claude model for each model found.
 
+          PresenceGrokGatewayModel = 1020,   // Grok instance details. enough to query the models.
+            PresModelGrokModel = 1021,     // Grok model for each model found.
+
+
+
       CredentialStoreModel = 1025, // folder for credentials of the organization.
         GitHubCredentialModel = 1026,    // credential details.
 

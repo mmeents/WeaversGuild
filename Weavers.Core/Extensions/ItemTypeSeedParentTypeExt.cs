@@ -210,6 +210,9 @@ namespace Weavers.Core.Extensions {
         WeItemType.PresenceClaudeGatewayModel => WeItemType.HarnessGatewaysModel,   // Claude instance details for 1 Harness.
         WeItemType.PresModelClaudeModel => WeItemType.PresenceClaudeGatewayModel,     // Claude instance details for 1 model. 
 
+        WeItemType.PresenceGrokGatewayModel => WeItemType.HarnessGatewaysModel,   // Grok instance details for 1 Harness.
+        WeItemType.PresModelGrokModel => WeItemType.PresenceGrokGatewayModel,     // Grok instance details for 1 model. 
+
         WeItemType.CredentialStoreModel => WeItemType.OrganizationModel,
         WeItemType.GitHubCredentialModel => WeItemType.CredentialStoreModel,
 

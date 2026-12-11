@@ -6,6 +6,7 @@ A **gateway** is a way work gets into or out of TheLoomApp. There are four:
 |---|---|---|---|---|
 | **LM Studio** | LLM gateway | MCP tools + chat completion | Main Schedule | Local models (GPU PC, DGX Spark) |
 | **Claude Code** | LLM gateway | MCP tools (`claude -p` subprocess) | Main Schedule | Claude models on subscription |
+| **Grok Build** | LLM gateway | MCP tools (`grok -p` subprocess) | Main Schedule | Grok models on subscription |
 | **Comfy** | Generation gateway | ComfyUI HTTP API (`/prompt`, `/history`, `/view`) | Comfy Schedule | ComfyUI workflows (image, audio, …) |
 | **Human / App** | Human gateway | TheLoomApp UI | — (reviews and approves, starts both schedules) | You |
 
@@ -35,7 +36,7 @@ Org
 ### Enabling a gateway
 
 1. Select the harness's **Gateways** folder.
-2. Tick **HasLmStudio**, **HasClaudeCode**, and/or **HasComfy**.
+2. Tick **HasLmStudio**, **HasClaudeCode**, **HasGrok**, and/or **HasComfy**.
 3. Click **Save**.
 
 Saving creates the matching child **Presence Gateway** items. A presence gateway is the harness saying "this machine can serve this kind of work."
@@ -49,7 +50,7 @@ Comfy needs the url, input and output folders set. (note: include trailing seper
 
 | | Main Schedule | Comfy Schedule | Asset Archive Schedule |
 |---|---|---|---|
-| Serves | LM Studio, Claude Code | Comfy | App Automation |
+| Serves | LM Studio, Claude Code, Grok | Comfy | App Automation |
 | Todo type | Desk todo | Comfy (operation) todo | Asset Archive plan |
 | Work grouping | **WorkGroup** typed folders | **Operations** typed folders | **Asset Archive** so far derive plans from policies. |
 | Where in the app | **Main Schedule** tab, Three inner tabs: **Ready Review**, **Schedule**, **Results** | One root tab containing three inner tabs: **Comfy Todo Ready Review**, **Todo Schedule**, **Operation Results** | One root tab containing three inner tabs: **Asset Archive Todo Ready Review**, **Todo Schedule**, **Operation Results** |

@@ -1946,6 +1946,19 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 679354386L,
+                            DefaultValue = "0",
+                            EditorTypeId = 2,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1013,
+                            Key = "HasGrok",
+                            Rank = 4,
+                            ValueDataTypeId = 55
+                        },
+                        new
+                        {
                             Id = 756291580L,
                             DefaultValue = "0",
                             EditorTypeId = 2,
@@ -2060,6 +2073,32 @@ namespace Weavers.Core.Migrations
                             Key = "SkipPerms",
                             Rank = 2,
                             ValueDataTypeId = 55
+                        },
+                        new
+                        {
+                            Id = 1702415688L,
+                            DefaultValue = "0",
+                            EditorTypeId = 2,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1020,
+                            Key = "DoReSync",
+                            Rank = 4,
+                            ValueDataTypeId = 55
+                        },
+                        new
+                        {
+                            Id = 118162698L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1021,
+                            Key = "ModelKey",
+                            Rank = 1,
+                            ValueDataTypeId = 54
                         },
                         new
                         {
@@ -8780,6 +8819,30 @@ namespace Weavers.Core.Migrations
                             Name = "PresModelClaudeModel",
                             ParentTypeId = 1018,
                             Rank = 1019
+                        },
+                        new
+                        {
+                            Id = 1020,
+                            Description = "Grok Gateway",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "PresenceGrokGatewayModel",
+                            ParentTypeId = 1013,
+                            Rank = 1020
+                        },
+                        new
+                        {
+                            Id = 1021,
+                            Description = "Grok Model",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "PresModelGrokModel",
+                            ParentTypeId = 1020,
+                            Rank = 1021
                         },
                         new
                         {

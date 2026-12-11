@@ -9,26 +9,32 @@ using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
+using Weavers.Core.Models;
 using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Sessions {
-  public record SyncHarnessPresenceCommand(int HarnessGatewayId, bool? HasLmStudio, bool? HasClaude, bool? HasComfy) : IRequest<bool>;
+  public record SyncHarnessPresenceCommand(int HarnessGatewayId, bool? HasLmStudio, bool? HasClaude, bool? HasComfy, bool? HasGrok) : IRequest<bool>;
   public class SyncHarnessPresenceCommandHandler : IRequestHandler<SyncHarnessPresenceCommand, bool> {
     private readonly FabricDbContext _dbContext;
     private readonly IMediator _mediator;
     private readonly IClaudeCodeService _claudeCodeService;
-    public SyncHarnessPresenceCommandHandler(FabricDbContext dbContext, IMediator mediator, IClaudeCodeService claudeCodeService) {
+    private readonly IXAiGrokService _grokService;
+    public SyncHarnessPresenceCommandHandler(FabricDbContext dbContext, IMediator mediator, IClaudeCodeService claudeCodeService, IXAiGrokService grokService) {
       _dbContext = dbContext;
       _mediator = mediator;
       _claudeCodeService = claudeCodeService;
+      _grokService = grokService;
     }
 
     public async Task<bool> Handle(SyncHarnessPresenceCommand request, CancellationToken cancellationToken) {
-      if (request == null || request.HasLmStudio == null) return false;
 
+      // ---- validate the request and harness item ----
+      if (request == null || request.HasLmStudio == null) return false;
       var harness = await _dbContext.GetItemDtoById(request.HarnessGatewayId);
       if (harness == null) { return false; }
 
+
+      // ---- set up the LmStudio presence if needed ----
       var hasLmStudioProp = harness.Properties.FirstOrDefault(p => p.Name == Cx.ItHasLmStudioPresence);
       if (hasLmStudioProp != null) {
         var hasLmStudioValue = hasLmStudioProp.Value.AsBoolean();
@@ -51,6 +57,7 @@ namespace Weavers.Core.Handlers.Sessions {
         }        
       }
 
+      // setukp the Claude presence if needed
 
       var hasClaudeProp = harness.Properties.FirstOrDefault(p => p.Name == Cx.ItHasClaudePresence);
       var hasClaudeValue = hasClaudeProp?.Value.AsBoolean() ?? false;
@@ -83,10 +90,59 @@ namespace Weavers.Core.Handlers.Sessions {
           if (gatewayItemId != 0) {
             await _mediator.Send(new DeleteItemCommand(gatewayItemId), cancellationToken);
           }
-        }        
+        }      
+      }
+
+
+      // setup the Grok presence if needed
+      var requestGrokBoolValue = request.HasGrok ?? false;
+      var hasGrokProp = harness.Properties.FirstOrDefault(p => p.Name == Cx.ItHasGrokPresence);
+      if (hasGrokProp == null) { // first time the property may not be there yet add it as it was upgraded in.
+        hasGrokProp = await _mediator.Send(new AddUpdateItemPropertyCommand(0, harness.Id, Cx.ItHasGrokPresence, requestGrokBoolValue ? "1" : "0",
+          (int)WeDataType.Boolean, (int)WeEditorType.Boolean, null, 4), cancellationToken);
+      } else { // else get saved values.
+        var propHasGrokBoolValue = hasGrokProp.Value.AsBoolean();
+        if (propHasGrokBoolValue != requestGrokBoolValue) {  // different
+          hasGrokProp.Value = requestGrokBoolValue ? "1" : "0";
+          await hasGrokProp.SaveProp(harness, _mediator);
+        }
+      }
+
+      if (requestGrokBoolValue) {
+        var gatewayItemId = harness.Relations.FirstOrDefault(r => r.RelatedItemTypeId == (int)WeItemType.PresenceGrokGatewayModel)?.RelatedItemId ?? 0;
+        ItemDto? presenceItem = null;
+        if (gatewayItemId == 0) {
+          presenceItem = await _mediator.Send(
+            new CreateRelatedItemCommand(harness.Id, (int)WeRelationTypes.Contains,
+              (int)WeItemType.PresenceGrokGatewayModel, "Grok Gateway", "", "{}"), cancellationToken);
+          gatewayItemId = presenceItem?.Id ?? 0;
+        } else {
+          presenceItem = await _dbContext.GetItemDtoById(gatewayItemId, cancellationToken);
+        }
+
+        if (presenceItem != null) {
+          var models = await _grokService.GetLlmModelsAsync(cancellationToken);
+          foreach (var model in models) {
+            var existingModelItemId = presenceItem.Relations.FirstOrDefault(r => r.RelatedItemTypeId == (int)WeItemType.PresModelGrokModel && r.RelatedItemName == model.DisplayName)?.RelatedItemId ?? 0;
+            if (model != null && existingModelItemId == 0) {
+              var modelItem = await _mediator.Send(
+                new CreateRelatedItemCommand(presenceItem.Id, (int)WeRelationTypes.Contains,
+                  (int)WeItemType.PresModelGrokModel, model.DisplayName, "", "{}"), cancellationToken);
+              if (modelItem != null) {
+                await _mediator.SetProperty(modelItem, Cx.ItModelKey, model.Key); // store the model name as property.                   
+              }
+            }
+          }
+        }
+      } else {
+        var gatewayItemId = harness.Relations.FirstOrDefault(r => r.RelatedItemTypeId == (int)WeItemType.PresenceGrokGatewayModel)?.RelatedItemId ?? 0;
+        if (gatewayItemId != 0) {
+          await _mediator.Send(new DeleteItemCommand(gatewayItemId), cancellationToken);
+        }
       }
       
 
+      // setup the Comfy presence if needed
       var hasComfyProp = harness.Properties.FirstOrDefault(p => p.Name == Cx.ItHasComfyPresence);
       var hasComfyValue = hasComfyProp?.Value.AsBoolean() ?? false;
 
@@ -122,8 +178,7 @@ namespace Weavers.Core.Handlers.Sessions {
             await _mediator.Send(new DeleteItemCommand(gatewayItemId), cancellationToken);
           }
         }        
-      }
-      
+      }     
 
       return true;
     }
