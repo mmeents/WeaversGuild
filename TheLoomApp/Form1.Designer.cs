@@ -95,6 +95,9 @@
       miAddOffloadPolicy = new ToolStripMenuItem();
       miReSyncArchive = new ToolStripMenuItem();
       miBuildPlan = new ToolStripMenuItem();
+      miAddSurvey = new ToolStripMenuItem();
+      miAddQuestion = new ToolStripMenuItem();
+      miAddOption = new ToolStripMenuItem();
       miSepAddBottom = new ToolStripSeparator();
       miGenerate = new ToolStripMenuItem();
       miSepGenBottom = new ToolStripSeparator();
@@ -130,6 +133,7 @@
       label2 = new Label();
       edAppDefaultFolder = new TextBox();
       tpItem = new TabPage();
+      lbRelationId = new TextBox();
       btnAttemptTodo = new Button();
       btnWriteFile = new Button();
       btnGenerateDesc = new Button();
@@ -145,7 +149,6 @@
       tpHtml = new TabPage();
       wvDescription = new Microsoft.Web.WebView2.WinForms.WebView2();
       btnArchive = new Button();
-      lbRelationId = new Label();
       lbItemId = new Label();
       btnAbortItem = new Button();
       btnUpdateItem = new Button();
@@ -269,9 +272,6 @@
       tSwarm = new System.Windows.Forms.Timer(components);
       tLog = new System.Windows.Forms.Timer(components);
       tRunArchiveLine = new System.Windows.Forms.Timer(components);
-      miAddSurvey = new ToolStripMenuItem();
-      miAddQuestion = new ToolStripMenuItem();
-      miAddOption = new ToolStripMenuItem();
       ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
       splitContainer1.Panel1.SuspendLayout();
       splitContainer1.Panel2.SuspendLayout();
@@ -394,7 +394,7 @@
       cmsTreeMenus.ImageScalingSize = new Size(20, 20);
       cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miAddSurvey, miAddQuestion, miAddOption, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem });
       cmsTreeMenus.Name = "cmsTreeMenus";
-      cmsTreeMenus.Size = new Size(212, 1606);
+      cmsTreeMenus.Size = new Size(212, 1584);
       // 
       // miReloadTree
       // 
@@ -849,6 +849,27 @@
       miBuildPlan.Text = "Build Plan";
       miBuildPlan.Click += miBuildPlan_Click;
       // 
+      // miAddSurvey
+      // 
+      miAddSurvey.Name = "miAddSurvey";
+      miAddSurvey.Size = new Size(211, 22);
+      miAddSurvey.Text = "Add Survey";
+      miAddSurvey.Click += miAddSurvey_Click;
+      // 
+      // miAddQuestion
+      // 
+      miAddQuestion.Name = "miAddQuestion";
+      miAddQuestion.Size = new Size(211, 22);
+      miAddQuestion.Text = "Add Question";
+      miAddQuestion.Click += miAddQuestion_Click;
+      // 
+      // miAddOption
+      // 
+      miAddOption.Name = "miAddOption";
+      miAddOption.Size = new Size(211, 22);
+      miAddOption.Text = "Add Option";
+      miAddOption.Click += miAddOption_Click;
+      // 
       // miSepAddBottom
       // 
       miSepAddBottom.Name = "miSepAddBottom";
@@ -1229,12 +1250,12 @@
       // 
       // tpItem
       // 
+      tpItem.Controls.Add(lbRelationId);
       tpItem.Controls.Add(btnAttemptTodo);
       tpItem.Controls.Add(btnWriteFile);
       tpItem.Controls.Add(btnGenerateDesc);
       tpItem.Controls.Add(tabControl2);
       tpItem.Controls.Add(btnArchive);
-      tpItem.Controls.Add(lbRelationId);
       tpItem.Controls.Add(lbItemId);
       tpItem.Controls.Add(btnAbortItem);
       tpItem.Controls.Add(btnUpdateItem);
@@ -1250,6 +1271,18 @@
       tpItem.TabIndex = 1;
       tpItem.Text = "Details";
       tpItem.UseVisualStyleBackColor = true;
+      // 
+      // lbRelationId
+      // 
+      lbRelationId.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+      lbRelationId.BackColor = SystemColors.GradientActiveCaption;
+      lbRelationId.BorderStyle = BorderStyle.None;
+      lbRelationId.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      lbRelationId.Location = new Point(2, 2);
+      lbRelationId.Name = "lbRelationId";
+      lbRelationId.ReadOnly = true;
+      lbRelationId.Size = new Size(574, 22);
+      lbRelationId.TabIndex = 49;
       // 
       // btnAttemptTodo
       // 
@@ -1326,7 +1359,7 @@
     '\''
   };
       edItemDesc.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      edItemDesc.AutoScrollMinSize = new Size(274, 14);
+      edItemDesc.AutoScrollMinSize = new Size(299, 14);
       edItemDesc.BackBrush = null;
       edItemDesc.CharHeight = 14;
       edItemDesc.CharWidth = 8;
@@ -1442,16 +1475,6 @@
       btnArchive.Text = "Archive";
       btnArchive.UseVisualStyleBackColor = true;
       btnArchive.Click += btnArchive_Click;
-      // 
-      // lbRelationId
-      // 
-      lbRelationId.AutoSize = true;
-      lbRelationId.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-      lbRelationId.Location = new Point(6, 6);
-      lbRelationId.Name = "lbRelationId";
-      lbRelationId.Size = new Size(94, 21);
-      lbRelationId.TabIndex = 37;
-      lbRelationId.Text = "RelationId: x";
       // 
       // lbItemId
       // 
@@ -2752,27 +2775,6 @@
       // 
       tRunArchiveLine.Tick += tRunArchiveLine_Tick;
       // 
-      // miAddSurvey
-      // 
-      miAddSurvey.Name = "miAddSurvey";
-      miAddSurvey.Size = new Size(211, 22);
-      miAddSurvey.Text = "Add Survey";
-      miAddSurvey.Click += miAddSurvey_Click;
-      // 
-      // miAddQuestion
-      // 
-      miAddQuestion.Name = "miAddQuestion";
-      miAddQuestion.Size = new Size(211, 22);
-      miAddQuestion.Text = "Add Question";
-      miAddQuestion.Click += miAddQuestion_Click;
-      // 
-      // miAddOption
-      // 
-      miAddOption.Name = "miAddOption";
-      miAddOption.Size = new Size(211, 22);
-      miAddOption.Text = "Add Option";
-      miAddOption.Click += miAddOption_Click;
-      // 
       // Form1
       // 
       AutoScaleDimensions = new SizeF(7F, 15F);
@@ -2867,7 +2869,6 @@
     private ToolStripButton tsBtnDismiss;
     private TextBox tbErrorOut;
     private Button btnArchive;
-    private Label lbRelationId;
     private Label lbItemId;
     private Button btnAbortItem;
     private Button btnUpdateItem;
@@ -3095,5 +3096,6 @@
     private ToolStripMenuItem miAddSurvey;
     private ToolStripMenuItem miAddQuestion;
     private ToolStripMenuItem miAddOption;
+    private TextBox lbRelationId;
   }
 }

@@ -21,10 +21,13 @@ namespace Weavers.Core.Tools {
     Task<string> ListProjects(); 
     Task<string> Search(string searchTerms, int byType = 0, int maxResults = 10);
     Task<string> GetSummaryDtoById(int id, bool nodesUp = false, bool includeProps = true);
+    Task<string> GetContentLines(int itemId, int startLine, int count);
+    Task<string> ReplaceContent(int itemId, string oldText, string newText, string expectedHash);
     Task<string> GetSummaryByIdRecursive(int id);
     Task<string> GetTypeDetails(int itemTypeId = 0);
     Task<string> UpdateItemName(int id, string name);
     Task<string> UpdateItemContent(int id, string content);
+    Task<string> DeleteItemContentLines(int id, int startLine, int endLine, string expectedHash);
     Task<string> AppendItemContent(int id, string content);
     Task<string> UpdateItemProperty(int itemPropertyId, string propertyValue);
     Task<string> DuplicateItem(int id);
@@ -110,6 +113,42 @@ namespace Weavers.Core.Tools {
       } catch (Exception ex) {
         _logger.LogError(ex, "Error retrieving summary by id");
         var opResult = McpOpResult.CreateFailure("GetSummaryById", "Failed to retrieve summary by id", ex);
+        return JsonSerializer.Serialize(opResult);
+      }
+    }
+
+    public async Task<string> GetContentLines(int itemId, int startLine, int count) {
+      try {
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var query = new GetContentLinesQuery(itemId, startLine, count);
+        var result = await mediator.Send(query);
+        if (result == null) {
+          var notFoundResult = McpOpResult.CreateFailure("GetContentLines", $"No content lines found for item id {itemId}");
+          return JsonSerializer.Serialize(notFoundResult);
+        }
+        return JsonSerializer.Serialize(result);
+      } catch (Exception ex) {
+        _logger.LogError(ex, $"Error retrieving content lines for item id {itemId}", itemId);
+        var opResult = McpOpResult.CreateFailure("GetContentLines", $"Failed to retrieve content lines for item id {itemId}", ex);
+        return JsonSerializer.Serialize(opResult);
+      }
+    }
+
+    public async Task<string> ReplaceContent(int itemId, string oldText, string newText, string expectedHash) {
+      try {
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var query = new ReplaceContentCommand(itemId, oldText, newText, expectedHash);
+        var result = await mediator.Send(query);
+        if (result == null) {
+          var notFoundResult = McpOpResult.CreateFailure("ReplaceContent", $"No content found for item id {itemId}");
+          return JsonSerializer.Serialize(notFoundResult);
+        }
+        return JsonSerializer.Serialize(result);
+      } catch (Exception ex) {
+        _logger.LogError(ex, $"Error replacing content for item id {itemId}", itemId);
+        var opResult = McpOpResult.CreateFailure("ReplaceContent", $"Failed to replace content for item id {itemId}", ex);
         return JsonSerializer.Serialize(opResult);
       }
     }
@@ -213,6 +252,25 @@ namespace Weavers.Core.Tools {
       } catch (Exception ex) {
         _logger.LogError(ex, "Error updating item content");
         var opResult = McpOpResult.CreateFailure(Cx.CmdUpdateItemContent, "Failed to update item content", ex);
+        return JsonSerializer.Serialize(opResult);
+      }
+    }
+
+    public async Task<string> DeleteItemContentLines(int id, int startLine, int endLine, string expectedHash) {
+      try {
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        var command = new DeleteContentLinesCommand(id, startLine, endLine, expectedHash);
+        var result = await mediator.Send(command);
+        if (result == null) {
+          var notFoundResult = McpOpResult.CreateFailure(Cx.CmdDeleteItemContentLines, $"No item found for id {id}");
+          return JsonSerializer.Serialize(notFoundResult);
+        }
+        return JsonSerializer.Serialize(result);
+      } catch (Exception ex) {
+        _logger.LogError(ex, "Error deleting item content lines");
+        var opResult = McpOpResult.CreateFailure(Cx.CmdDeleteItemContentLines, "Failed to delete item content lines", ex);
         return JsonSerializer.Serialize(opResult);
       }
     }

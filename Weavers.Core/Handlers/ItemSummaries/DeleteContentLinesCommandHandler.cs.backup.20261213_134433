@@ -1,0 +1,40 @@
+﻿using MediatR;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.ItemSummaries;
+using Weavers.Core.Extensions;
+using Weavers.Core.Enums;
+
+namespace Weavers.Core.Handlers.ItemSummaries {
+  public record DeleteContentLinesCommand(int ItemId, int StartLine, int EndLine, string ExpectedHash) : IRequest<DeleteContentLinesResult>;
+  public class DeleteContentLinesResult {
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public int ItemId { get; set; }
+    public int TotalLines { get; set; }
+    public int StartLine { get; set; }
+    public int EndLine { get; set; }
+    public string ContentHash { get; set; } = "";
+  }
+  public class DeleteContentLinesCommandHandler : IRequestHandler<DeleteContentLinesCommand, DeleteContentLinesResult> {
+    private readonly FabricDbContext _context;
+    private readonly IMediator _mediator;
+    public DeleteContentLinesCommandHandler(FabricDbContext context, IMediator mediator) {
+      _context = context;
+      _mediator = mediator;
+    }
+
+    public async Task<DeleteContentLinesResult> Handle(DeleteContentLinesCommand request, CancellationToken cancellationToken) {
+      var item = await _context.GetItemDtoById(request.ItemId, cancellationToken);
+      if (item == null) return new DeleteContentLinesResult { Success = false, Message = $"Failed to lookup id {request.ItemId}" };
+
+
+      throw new NotImplementedException("DeleteContentLinesCommandHandler is not yet implemented.");
+    }
+  }
+
+}

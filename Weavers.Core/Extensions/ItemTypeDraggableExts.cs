@@ -92,7 +92,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.SurveyModel => true,
         WeItemType.QuestionModel => true,
         WeItemType.OptionModel => true,
-        WeItemType.SubmissionModel => false,
+        WeItemType.SubmissionModel => true,
         WeItemType.ResponseModel => false,
         _ => false
       };
@@ -200,6 +200,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.SurveyModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
         WeItemType.QuestionModel => new HashSet<WeItemType> { WeItemType.SurveyModel },  
         WeItemType.OptionModel => new HashSet<WeItemType> { WeItemType.QuestionModel },
+        WeItemType.SubmissionModel => new HashSet<WeItemType> { WeItemType.SurveyModel },
 
         _ => new HashSet<WeItemType>()
       };

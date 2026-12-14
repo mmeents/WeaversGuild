@@ -17,16 +17,15 @@ namespace Weavers.Core.Handlers.Pipeline {
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct) {
       if (request is not IMcpRequest) return await next();
+
+      var opName = typeof(TRequest).Name;
+      var inputJson = JsonSerializer.Serialize(request);
       var sw = Stopwatch.StartNew();
       try {
-        var opName = typeof(TRequest).Name;
-        var inputJson = JsonSerializer.Serialize(request);
         var response = await next();
         var outputJson = JsonSerializer.Serialize(response);
         sw.Stop();
-
-        // write to log 
-        var logEntry = new MediatorLog {
+        _context.McpLogEntries.Add(new MediatorLog {
           CalledAt = DateTime.UtcNow,
           OpName = opName,
           InputJson = inputJson,
@@ -34,11 +33,25 @@ namespace Weavers.Core.Handlers.Pipeline {
           DurationMs = (int)sw.ElapsedMilliseconds,
           SessionId = _session.SessionId,
           Success = true
-        };
-        await _context.WriteMcpLogEntry(logEntry);
+        });
+        await _context.SaveChangesAsync();
+
         return response;
-      } catch (Exception) {
-        sw.Stop();
+      } catch (Exception ex) {
+        sw.Stop();        
+
+        _context.McpLogEntries.Add(new MediatorLog {
+          CalledAt = DateTime.UtcNow,
+          OpName = opName,
+          InputJson = inputJson,
+          OutputJson = null,
+          DurationMs = (int)sw.ElapsedMilliseconds,
+          SessionId = _session.SessionId,
+          Success = false,
+          ErrorMsg = ex.Message,         
+        });
+        await _context.SaveChangesAsync();
+
         throw;
       }
     }

@@ -45,6 +45,25 @@ namespace Weavers.Api.Extensions {
         }
       }).WithName("GetSummary").WithDescription("Get a summary of an item by its ID.");
 
+      group.MapGet("/itemContentLines/{itemId}/{startLine}/{count}", async (IMediator mediator, int itemId, int startLine, int count) => {
+        try {
+          var result = await mediator.Send(new GetContentLinesQuery(itemId, startLine, count));
+          return Results.Ok(result);
+        } catch (Exception ex) {
+          Console.WriteLine($"Error mapping summary endpoints: {ex.Message}");
+          return Results.BadRequest("yea, no. excepted, check logs...");
+        }
+      }).WithName("GetContentLines").WithDescription("Get a subset of the content lines of an item by its ID.");
+
+      group.MapPost("/ReplaceContent/{itemId}", async (IMediator mediator, int itemId, string oldText, string newText, string expectedHash) => {
+        try {
+          var result = await mediator.Send(new ReplaceContentCommand(itemId, oldText, newText, expectedHash));
+          return Results.Ok(result);
+        } catch (Exception ex) {
+          Console.WriteLine($"Error mapping summary endpoints: {ex.Message}");
+          return Results.BadRequest("yea, no. excepted, check logs...");
+        }
+      }).WithName("ReplaceContent").WithDescription("Replace a specific text in the content of an item by its ID.");
 
       group.MapGet("/recursive/{itemId}", async (ISummaryToolsHandler SummaryToolsHandler, int itemId) => {
         try {

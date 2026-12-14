@@ -4,6 +4,8 @@
 
 *This document is the **map**. Each desk has its own child doc in this folder (see the index in §5) that goes deep on its prompt, tools, and gotchas. Read this first for the shape; go to a child doc when you need a specific desk.*
 
+*Finally numbers here with, are from earlier versions of the database and shift with import-export.*
+
 ---
 
 ## 0. The one-sentence model
@@ -53,12 +55,12 @@ That's the whole routing model: three outcomes, three pointers, plus `MaxAttempt
 Top to bottom, authored order — universe down to finished prose:
 
 1. **Story Idea Maker (39)** — turns a story idea (430) against its Realm into a story. Continues to Scene Writer.
-2. **Scene Writer (68)** — writes the story's Scenes (435–437). Continues to Request Beat Writers.
-3. **Request Beat Writers (15)** — *requester*: fans out a todo per Scene onto Beat Writers; those workers dead-end.
+2. **Scene Writer (68)** — writes the story's Scenes (435–437). Continues to Schedule Beat Writers.
+3. **Schedule Beat Writers (15)** — *requester*: fans out a todo per Scene onto Beat Writers; those workers dead-end.
 4. **Beat Writers (71)** — writes the Beats (445–448) for a scene, then continues to Request Directors.
-5. **Request Directors (46)** — *requester*: calls `ScheduleBeatDirectors`, fanning out todos onto Beat Director; continues to Request Performance on completion.
+5. **Schedule Beat Directors  (46)** — *requester*: calls `ScheduleBeatDirectors`, fanning out todos onto Beat Director; continues to Request Performance on completion.
 6. **Beat Director (422)** — creates a CallSheet for its Beat and directs it via MCP calls; dead-ends.
-7. **Request Performance (55)** — *requester*: adds a Performance and calls `ScheduleActorPerformances`, fanning out todos onto Actor Performance; continues to Request Observation.
+7. **Schedule Performance (55)** — *requester*: adds a Performance and calls `ScheduleActorPerformances`, fanning out todos onto Actor Performance; continues to Request Observation.
 8. **Actor Performance (47)** — actors act their parts, enriching the performance; dead-ends.
 9. **Request Observation (41)** — produces prose from the performance interpretation.
 

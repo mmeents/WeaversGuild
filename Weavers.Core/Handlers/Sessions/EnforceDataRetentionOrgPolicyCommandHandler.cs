@@ -30,9 +30,12 @@ namespace Weavers.Core.Handlers.Sessions {
         return false;
       }
 
+      // Get the organization has a retention policy defined prop and value
       var retentionProp = orgItem.Properties.FirstOrDefault(p => p.Name == Cx.ItRetentionDays)?.Value;
       if (int.TryParse(retentionProp, out int days) && days > 0) {
         var cutoff = DateTime.UtcNow.AddDays(-days);
+
+        // Delete stale sessions
         var stale = await _dbContext.Items
             .Where(i => (i.ItemTypeId == (int)WeItemType.HarnessAppSessionModel)
                       && i.Established < cutoff)
@@ -40,9 +43,21 @@ namespace Weavers.Core.Handlers.Sessions {
         foreach (var item in stale) {
           await _mediator.Send(new DeleteItemCommand(item.Id)).ConfigureAwait(false);
         }
+
+        // Delete stale mediator logs
+        await _dbContext.Database.OpenConnectionAsync(cancellationToken);
+        try {
+          await using var cmd = _dbContext.Database.GetDbConnection().CreateCommand();
+          cmd.CommandText = "delete FROM [dbo].[MediatorLogs] where calledAt < @today ;";
+          var p = cmd.CreateParameter(); p.ParameterName = "@today"; p.Value = cutoff;
+          cmd.Parameters.Add(p);
+          await cmd.ExecuteNonQueryAsync();
+        } finally {
+          await _dbContext.Database.CloseConnectionAsync();
+        }
       }
 
-      return await Task.FromResult(true);
+      return true;
     }
   }
 }

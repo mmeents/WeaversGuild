@@ -35,6 +35,9 @@ namespace Weavers.Core.Handlers.Items {
         item.WrittenAt
       );
     }
+    public static async Task<ItemDto?> UpdateItem(this IMediator mediator, ItemDto itemDto, CancellationToken cancellationToken) {
+      return await mediator.Send(itemDto.ToUpdateCmd(), cancellationToken);
+    }
   }
 
 

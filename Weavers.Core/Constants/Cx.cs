@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.11";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.12";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -138,12 +138,18 @@ namespace Weavers.Core.Constants {
     public const string CmdSearchDesc = "Searches for items based on the provided search criteria.";
     public const string CmdGetSummaryById = "getSummaryById";
     public const string CmdGetSummaryByIdDesc = "Gets the summary of an item by its ID.";
+    public const string CmdGetContentLines = "getContentLines";    
+    public const string CmdGetContentLinesDesc = "Gets a subset of the content lines of an item by its ID.";
+    public const string CmdReplaceContent = "replaceContent";
+    public const string CmdReplaceContentDesc = "Replaces content in an item. Can only be 1 matching text to replace available or it will fail.";
     public const string CmdGetTypeDetails = "getTypeDetails";
     public const string CmdGetTypeDetailsDesc = "Lookup details of an item type id.";
     public const string CmdUpdateItemName = "updateItemName";
     public const string CmdUpdateItemNameDesc = "Update the name of an item by its ID.";
     public const string CmdUpdateItemContent = "updateItemContent";
-    public const string CmdUpdateItemContentDesc = "Update the content of an item of one of the File types or Method types.";
+    public const string CmdUpdateItemContentDesc = "Update the content of an items description.";
+    public const string CmdDeleteItemContentLines = "deleteItemContentLines";
+    public const string CmdDeleteItemContentLinesDesc = "Delete a range of content lines from an items description.";
     public const string CmdAppendItemContent = "appendItemContent";
     public const string CmdAppendItemContentDesc = "Append content to end of existing item. Valid types are Md document types: OrgDocModel and FileMdModel. Infra will handle seperators on append.";
     public const string CmdUpdateItemProperty = "updateItemProperty";

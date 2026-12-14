@@ -57,12 +57,15 @@ namespace Weavers.Core.Entities {
     CmdHelp = 11,   // in Summary Tools.                
     CmdSearch = 13,
     CmdGetSummaryById = 15,
+    CmdGetContentLines = 16,
     CmdGetTypeDetails = 17,
     CmdListProjects = 19,
 
     CmdUpdateItemName = 21,
     CmdUpdateItemContent = 23,
+    CmdDeleteItemContentLines = 24,
     CmdAppendItemContent = 25,
+    CmdReplaceContent = 26,
     CmdUpdateItemProperty = 27,
     CmdDuplicateItem = 29,
 
@@ -300,12 +303,15 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdListProjects => Cx.CmdListProjects,
         WeCmdType.CmdSearch => Cx.CmdSearch,
         WeCmdType.CmdGetSummaryById => Cx.CmdGetSummaryById,
+        WeCmdType.CmdGetContentLines => Cx.CmdGetContentLines,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGetTypeDetails,
         WeCmdType.CmdDuplicateItem => Cx.CmdDuplicateItem,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdUpdateItemName,
         WeCmdType.CmdUpdateItemContent => Cx.CmdUpdateItemContent,
+        WeCmdType.CmdDeleteItemContentLines => Cx.CmdDeleteItemContentLines,
         WeCmdType.CmdAppendItemContent => Cx.CmdAppendItemContent,
+        WeCmdType.CmdReplaceContent => Cx.CmdReplaceContent,
         WeCmdType.CmdUpdateItemProperty => Cx.CmdUpdateItemProperty,
 
         WeCmdType.CmdCompleteTodo => Cx.CmdCompleteTodo,
@@ -417,12 +423,15 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdListProjects => Cx.CmdGroupQuery,
         WeCmdType.CmdSearch => Cx.CmdGroupQuery,
         WeCmdType.CmdGetSummaryById => Cx.CmdGroupQuery,
+        WeCmdType.CmdGetContentLines => Cx.CmdGroupQuery,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGroupQuery,
         WeCmdType.CmdDuplicateItem => Cx.CmdGroupModify,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdGroupModify,
         WeCmdType.CmdUpdateItemContent => Cx.CmdGroupModify,
+        WeCmdType.CmdDeleteItemContentLines => Cx.CmdGroupModify,
         WeCmdType.CmdAppendItemContent => Cx.CmdGroupModify,
+        WeCmdType.CmdReplaceContent => Cx.CmdGroupModify,
         WeCmdType.CmdUpdateItemProperty => Cx.CmdGroupModify,
 
         WeCmdType.CmdCompleteTodo => Cx.CmdGroupTodoTools,
@@ -532,12 +541,15 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdListProjects => Cx.CmdListProjectsDesc,
         WeCmdType.CmdSearch => Cx.CmdSearchDesc,
         WeCmdType.CmdGetSummaryById => Cx.CmdGetSummaryByIdDesc,
+        WeCmdType.CmdGetContentLines => Cx.CmdGetContentLinesDesc,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGetTypeDetailsDesc,
         WeCmdType.CmdDuplicateItem => Cx.CmdDuplicateItemDesc,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdUpdateItemNameDesc,
         WeCmdType.CmdUpdateItemContent => Cx.CmdUpdateItemContentDesc,
+        WeCmdType.CmdDeleteItemContentLines => Cx.CmdDeleteItemContentLinesDesc,
         WeCmdType.CmdAppendItemContent => Cx.CmdAppendItemContentDesc,
+        WeCmdType.CmdReplaceContent => Cx.CmdReplaceContentDesc,
         WeCmdType.CmdUpdateItemProperty => Cx.CmdUpdateItemPropertyDesc,
 
         WeCmdType.CmdCompleteTodo => Cx.CmdCompleteTodoDesc,

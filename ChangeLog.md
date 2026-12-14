@@ -1,8 +1,16 @@
 
 ## Update History
-- Db 160.11 12/10/2026 - Adds Grok Gateway to run via Grok CLI   
-  - Note: Database Needs Updated.  After bringing local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.   
+- Db 160.12 12/13/2026 
+  - **Requires Mirgations run and Republish Mcp Server after rebuild.**
+    - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.
+  - Adds 3 New tools to support editing large files. 
+    - [GetContentLines](Documents/CommandHelps/GetContentLines.md) gets a set of lines numbered
+    - [ReplaceContent](Documents/CommandHelps/ReplaceContent.md) is a find and replace method for content lines.
+    - [DeleteItemContentLines](Documents/CommandHelps/DeleteItemContentLines.md) allows an agent to remove a set of lines from the middle.
+  
+- Db 160.11 12/10/2026 - Adds Grok Gateway to run via Grok CLI          
   - If migrating from 160.x you will need to run the sync to see the Grok option, Remove and re-add the Claude Gateway to cause the sync to run which should add it.  New installs should populate fine.
+  
 - Db 160.10 12/06/2026 - Adds Survey Objects and Tools.
   - After 4 migrations the upgrade path settled.      
   - Adds [Survey Object Types](Documents/AboutSurveys.md)

@@ -29,6 +29,21 @@ namespace Weavers.Core.Tools {
       [Description("Include item properties")] bool includeProps = true
     ) => await GetTools().GetSummaryDtoById(id, nodesUp, includeProps);
 
+    [McpTool(Cx.CmdGetContentLines, Cx.CmdGetContentLinesDesc)]
+    public static async Task<string> GetContentLines(
+      [Description("Item Id to get content lines for")] int itemId,
+      [Description("The starting line number")] int startLine,
+      [Description("The number of lines to retrieve")] int count
+    ) => await GetTools().GetContentLines(itemId, startLine, count);
+
+    [McpTool(Cx.CmdReplaceContent, Cx.CmdReplaceContentDesc)]
+    public static async Task<string> ReplaceContent(
+      [Description("Item Id to replace content for")] int itemId,
+      [Description("The old text to be replaced")] string oldText,
+      [Description("The new text to replace with")] string newText,
+      [Description("The expected hash of the content, use empty string to disregard.")] string expectedHash
+    ) => await GetTools().ReplaceContent(itemId, oldText, newText, expectedHash);
+
     [McpTool(Cx.CmdGetTypeDetails, Cx.CmdGetTypeDetailsDesc)]
     public static async Task<string> GetTypeDetails(
       [Description("Item Type Id to lookup")] int itemTypeId = 0
@@ -45,6 +60,14 @@ namespace Weavers.Core.Tools {
       [Description("Item Id to update")] int id,
       [Description("Updated content for the item")] string content
     ) => await GetTools().UpdateItemContent(id, content);
+
+    [McpTool(Cx.CmdDeleteItemContentLines, Cx.CmdDeleteItemContentLinesDesc)]
+    public static async Task<string> DeleteItemContentLines(
+      [Description("Item Id to update")] int id,
+      [Description("The starting line number")] int startLine,
+      [Description("The ending line number")] int endLine,
+      [Description("The expected hash of the content, use empty string to disregard.")] string expectedHash
+    ) => await GetTools().DeleteItemContentLines(id, startLine, endLine, expectedHash);
 
     [McpTool(Cx.CmdAppendItemContent, Cx.CmdAppendItemContentDesc)]
     public static async Task<string> AppendItemContent(

@@ -465,6 +465,15 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 16,
+                            Code = "CmdGetContentLines",
+                            Description = "Gets a subset of the content lines of an item by its ID.",
+                            Group = "query",
+                            LegacyId = 1,
+                            McpCode = "getContentLines"
+                        },
+                        new
+                        {
                             Id = 17,
                             Code = "CmdGetTypeDetails",
                             Description = "Lookup details of an item type id.",
@@ -494,10 +503,19 @@ namespace Weavers.Core.Migrations
                         {
                             Id = 23,
                             Code = "CmdUpdateItemContent",
-                            Description = "Update the content of an item of one of the File types or Method types.",
+                            Description = "Update the content of an items description.",
                             Group = "modify",
                             LegacyId = 134,
                             McpCode = "updateItemContent"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Code = "CmdDeleteItemContentLines",
+                            Description = "Delete a range of content lines from an items description.",
+                            Group = "modify",
+                            LegacyId = 1,
+                            McpCode = "deleteItemContentLines"
                         },
                         new
                         {
@@ -507,6 +525,15 @@ namespace Weavers.Core.Migrations
                             Group = "modify",
                             LegacyId = 135,
                             McpCode = "appendItemContent"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Code = "CmdReplaceContent",
+                            Description = "Replaces content in an item. Can only be 1 matching text to replace available or it will fail.",
+                            Group = "modify",
+                            LegacyId = 1,
+                            McpCode = "replaceContent"
                         },
                         new
                         {

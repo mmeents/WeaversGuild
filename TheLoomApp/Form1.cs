@@ -165,6 +165,9 @@ namespace TheLoomApp {
         rightEdge = btnWriteFile.Left - btnAttemptTodo.Width - 4;
         btnAttemptTodo.Left = rightEdge;
       }
+
+      lbRelationId.SetBounds(0, 0, horizonalSpace, lbRelationId.Height);
+
       btnChangeDetected.Top = 10;
       btnChangeDetected.Left = 10;
       btnChangeDetected.Height = splitContainer2.Panel1.ClientSize.Height - 20;
@@ -607,9 +610,20 @@ namespace TheLoomApp {
 
     private void SetupTpRelations() {
       if (_selectedNode != null && _selectedNode.Item != null && _selectedNode.Relation != null) {
-        var rel = _selectedNode.Relation;
-        lbRelationId.Text = "Parent Id:" + rel.ItemId.ToString() + " " +
-          rel.RelationTypeName + " itemId:" + _selectedNode.Item.Id.ToString();
+        var rel = _selectedNode.Relation;       
+
+        var itemTypeStr = "";
+        if (int.TryParse(rel.RelatedItemTypeId?.ToString() ?? "1", out var outvar)) {          
+          itemTypeStr = ((WeItemType)outvar).ToString().Replace("Model", "");          
+        }
+
+        var parentTypeStr = "";
+        if (int.TryParse(rel.ItemTypeId.ToString() ?? "1", out var outvar2)) {
+          parentTypeStr = ((WeItemType)outvar2).ToString().Replace("Model", "");
+        }
+
+        lbRelationId.Text = "Parent " + parentTypeStr + "Id:" + rel.ItemId.ToString() + " " +
+          itemTypeStr + "Id:" + _selectedNode.Item.Id.ToString() + " "+_selectedNode.Item.Name;
       } else {
         lbRelationId.Text = "Parent Id: N/A";
       }
