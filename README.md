@@ -139,7 +139,11 @@ see [ChangeLog.md](ChangeLog.md)
 ![TheLoomLooksLike](https://mmeents.github.io/files/TheLoomLooksLike.png)
 ![TheLoomLooksLike](https://mmeents.github.io/files/TheLoomAppMedia.png)
 
-## Latest in 160.9: Asset Archive gets a viewer!!! 
+## In 160.9: Asset Archive gets a viewer. 
 Within, Double click on asset to open it in os configured shell app,
 
 ![TheLoomLooksLike](https://mmeents.github.io/files/AssetArchiveGetsViewer.png)
+
+## Latest in 160.12.4: Mediator Log gets a viewer.
+So far only for the app... You know to keep track of what the agents are looking for in near real time.
+![TheLoomAppMediatorLogViewer](https://mmeents.github.io/files/TheLoomAppMediatorLogViewer.png)

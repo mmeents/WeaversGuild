@@ -13,7 +13,7 @@ using Weavers.Core.Models;
 
 namespace Weavers.Core.Handlers.Pattern {
 
-  public record AcceptDrawCommand(int DrawId, int RefItemId) : IRequest<ItemDto?>;
+  public record AcceptDrawCommand(int DrawId, int RefItemId) : IMcpRequest, IRequest<ItemDto?>;
   public class AcceptDrawCommandHandler : IRequestHandler<AcceptDrawCommand, ItemDto?> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;

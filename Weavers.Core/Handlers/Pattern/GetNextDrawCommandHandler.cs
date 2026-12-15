@@ -15,7 +15,7 @@ using Weavers.Core.Models;
 using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Pattern {
-  public record GetNextDrawCommand(int PatternId, int? TodoId) : IRequest<ItemDto?>;
+  public record GetNextDrawCommand(int PatternId, int? TodoId) : IMcpRequest, IRequest<ItemDto?>;
   public class GetNextDrawCommandHandler : IRequestHandler<GetNextDrawCommand, ItemDto?> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;    

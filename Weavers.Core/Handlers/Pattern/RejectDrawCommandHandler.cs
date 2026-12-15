@@ -12,7 +12,7 @@ using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
 
 namespace Weavers.Core.Handlers.Pattern {
-  public record RejectDrawCommand(int DrawId, int TodoId) : IRequest<ItemDto?>;
+  public record RejectDrawCommand(int DrawId, int TodoId) : IMcpRequest, IRequest<ItemDto?>;
   public class RejectDrawCommandHandler : IRequestHandler<RejectDrawCommand, ItemDto?> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;

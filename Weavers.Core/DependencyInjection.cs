@@ -24,11 +24,14 @@ namespace Weavers.Core {
 
       services.AddDbContextFactory<FabricDbContext>(options => 
         options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"),
-        o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));      
+        o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
       //services.AddDbContext<TContext>(options =>
       //  options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"),
       //    o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+
+      services.AddSingleton<MediatorLogWriter>();
+      services.AddSingleton<IMediatorLogQueue>(sp => sp.GetRequiredService<MediatorLogWriter>());
 
       services.AddMediatR(cfg => {
         cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
@@ -85,7 +88,6 @@ namespace Weavers.Core {
 
       services.AddTransient<IBoard, Board>()
       .AddSingleton<IPieceValue, PieceValue>()
-      .AddSingleton<IBoard, Board>()
       .AddScoped<IPosition, Position>()
       .AddSingleton<ObjectPoolProvider, DefaultObjectPoolProvider>()
       .AddSingleton(static serviceProvider => {
@@ -98,7 +100,8 @@ namespace Weavers.Core {
     }
 
     public static IServiceCollection AddWeaversMCPCore(this IServiceCollection services, IConfiguration configuration) {
-      AddWeaversCore<FabricDbContext>(services, configuration);      
+      AddWeaversCore<FabricDbContext>(services, configuration);
+      services.AddHostedService<MediatorLogHostedService>();
       services.AddHostedService<WeaversMcpHostedService>();
       return services;
     }

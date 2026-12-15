@@ -12,7 +12,7 @@ using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
 
 namespace Weavers.Core.Handlers.Pattern {
-  public record AddPatDimensionCommand(int PatternId, string DimensionName, string CommaDelimOptions) : IRequest<ItemDto?>;
+  public record AddPatDimensionCommand(int PatternId, string DimensionName, string CommaDelimOptions) : IMcpRequest, IRequest<ItemDto?>;
   public class AddPatDimensionCommandHandler : IRequestHandler<AddPatDimensionCommand, ItemDto?> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;

@@ -1,6 +1,11 @@
 ## Update History
+- Version 160.12.4 12/15/2026
+  - No db update since 160.12, all app updates. 
+  - Adds Mediator Log Viewer Tab.
+  - Performance improvements on the logging.
+  - Adds missing log attribute to pattern handlers, Reject Accept GetNext AddPat tools.
+  
 - Version 160.12.3 12/15/2026
-  - No db update since 160.12, all app updates.
   - UI Cleanup, removed all empty returns on the adds, so you see an error reason if it fails instead of empty returns.
   - fixed a couple of drag drop parent issues.
   - testing finds with new refresh in place.

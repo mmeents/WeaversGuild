@@ -5,12 +5,13 @@ using Weavers.Core.Entities;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Sessions {
 
-  public record GetAppSessionCommand(string ProviderType) : IRequest<AppSessionResponse?>;
+  public record GetAppSessionCommand(string ProviderType) : IMcpRequest, IRequest<AppSessionResponse?>;
 
   public class AppSessionResponse {
     public int OrganizationId { get; set; } = 0;

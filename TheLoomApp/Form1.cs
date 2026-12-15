@@ -26,12 +26,14 @@ using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Tools;
+using static Microsoft.VisualStudio.Threading.AsyncReaderWriterLock;
 
 namespace TheLoomApp {
   public partial class Form1 : Form {
     #region Initialization and Site Setup
     delegate void LogMessageDelegate(string message);
     private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
     private readonly IAppDataService _appDataService;
     private readonly IAppGraphOrgService _appGraphOrgService;
     private readonly IAppGraphFileService _appGraphService;
@@ -43,7 +45,7 @@ namespace TheLoomApp {
     private readonly TimelineHost _timelineHost;
 
     private ItemTreeSync _tree = null!;
-    private ChildRow? _pendingFresh;   
+    private ChildRow? _pendingFresh;
 
     private ItemNode? _selectedNode = null;
     private ItemDto? _CurrentItemBackup = null;
@@ -73,6 +75,9 @@ namespace TheLoomApp {
       }
     }
 
+    private readonly MediatorLogWriter _logWriter;
+    private readonly Task _logTask;
+
     public Form1(IServiceScopeFactory serviceScopeFactory) {
       InitializeComponent();
       this.Text = Cx.AppName + " - v" + Cx.AppVersion + $" on {Environment.MachineName} PId: {Environment.ProcessId}";
@@ -86,9 +91,12 @@ namespace TheLoomApp {
       _graphItemUpdateService = scope.ServiceProvider.GetRequiredService<IGraphItemUpdateService>();
       _summaryToolsHandler = scope.ServiceProvider.GetRequiredService<ISummaryToolsHandler>();
       _registry = scope.ServiceProvider.GetRequiredService<ISwarmRegistry>();
-      var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FabricDbContext>>();
-      _timelineHost = new TimelineHost(wvDescription, dbFactory);
+      _dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FabricDbContext>>();
+      _timelineHost = new TimelineHost(wvDescription, _dbFactory);
       DiBridgeService2.Initialize(scope.ServiceProvider);
+
+      _logWriter = scope.ServiceProvider.GetRequiredService<MediatorLogWriter>();
+      _logTask = Task.Run(() => _logWriter.RunAsync());
 
       _graphItemUpdateService.OnItemAdded += itemId => {
         this.Invoke(async () => await _tree.RefreshItemAsync(itemId));
@@ -99,7 +107,7 @@ namespace TheLoomApp {
       _chessBoardTab.MoveCompleted += async (move) => {
         if (_selectedNode != null && _selectedNode.Item != null) {
           var itemId = _selectedNode.Item.Id;
-          _appDataService.ClearCache();          
+          _appDataService.ClearCache();
           await _tree.ReloadAsync(_selectedNode);
         }
       };
@@ -158,16 +166,16 @@ namespace TheLoomApp {
       var verticalSpace = splitContainer1.Panel2.Height - (splitContainer3.Panel2Collapsed ? 0 : splitContainer3.Panel2.Height + 4);
       var rightEdge = horizonalSpace - btnArchive.Width - 10;
       btnArchive.Left = rightEdge;
-     
+
       rightEdge = btnArchive.Left - btnGenerateDesc.Width - 4;
       btnGenerateDesc.Left = rightEdge;
-     
+
       rightEdge = btnGenerateDesc.Left - btnWriteFile.Width - 4;
       btnWriteFile.Left = rightEdge;
-     
+
       rightEdge = btnWriteFile.Left - btnAttemptTodo.Width - 4;
       btnAttemptTodo.Left = rightEdge;
-     
+
       lbRelationId.SetBounds(0, 0, horizonalSpace, lbRelationId.Height);
 
       btnChangeDetected.Top = 10;
@@ -191,7 +199,9 @@ namespace TheLoomApp {
     private void splitContainer3_SplitterMoved(object sender, SplitterEventArgs e) {
       Form1_Resize(sender, e);
     }
+    private bool _logDrained;
     private async void Form1_FormClosing(object sender, FormClosingEventArgs e) {
+      if (_logDrained || _logTask == null) return;
       if (_engineRunning || _comfyEngineRunning) {
         e.Cancel = true;
         MessageBox.Show("Please stop the engine before closing the application.", "Engine Running", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -200,6 +210,9 @@ namespace TheLoomApp {
       if (_closeReady || _swarmNode is null) return;
       e.Cancel = true;
       await LeaveSwarmAsync();
+      _logWriter.Complete();
+      try { await _logTask.WaitAsync(TimeSpan.FromSeconds(3)); } catch { /* best effort */ }
+      _logDrained = true;
       _closeReady = true;
       Close();
     }
@@ -331,6 +344,7 @@ namespace TheLoomApp {
       await _appDataService.EnforceDataRetentionOrgPolicy();
       await _tree.InitializeAsync();
       await LoadItemTypesCache();
+      SetupLogListView();
       Form1_Resize(sender, e);
     }
 
@@ -490,11 +504,11 @@ namespace TheLoomApp {
 
     private void SetupTpRelations() {
       if (_selectedNode != null && _selectedNode.Item != null && _selectedNode.Relation != null) {
-        var rel = _selectedNode.Relation;       
+        var rel = _selectedNode.Relation;
 
         var itemTypeStr = "";
-        if (int.TryParse(rel.RelatedItemTypeId?.ToString() ?? "1", out var outvar)) {          
-          itemTypeStr = ((WeItemType)outvar).ToString().Replace("Model", "");          
+        if (int.TryParse(rel.RelatedItemTypeId?.ToString() ?? "1", out var outvar)) {
+          itemTypeStr = ((WeItemType)outvar).ToString().Replace("Model", "");
         }
 
         var parentTypeStr = "";
@@ -503,7 +517,7 @@ namespace TheLoomApp {
         }
 
         lbRelationId.Text = "Parent " + parentTypeStr + "Id:" + rel.ItemId.ToString() + " " +
-          itemTypeStr + "Id:" + _selectedNode.Item.Id.ToString() + " "+_selectedNode.Item.Name;
+          itemTypeStr + "Id:" + _selectedNode.Item.Id.ToString() + " " + _selectedNode.Item.Name;
       } else {
         lbRelationId.Text = "Parent Id: N/A";
       }
@@ -534,6 +548,10 @@ namespace TheLoomApp {
         if (selectedTab != null) {
           await ReloadArchiveOpsTabAsync(selectedTab);
         }
+      }
+
+      if (tabControl1.SelectedTab == tpLogViewer) {
+        await RenderLogAsync();
       }
     }
 
@@ -2271,7 +2289,7 @@ namespace TheLoomApp {
           var optionNumber = dlg.QuestionNumber;
           var optionText = dlg.QuestionText;
           var score = dlg.Score.AsInt();
-          var nextQuestionId =0;
+          var nextQuestionId = 0;
           var endSurvey = dlg.EndsSurvey;
           using var scope = _serviceScopeFactory.CreateScope();
           var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
@@ -4315,23 +4333,161 @@ namespace TheLoomApp {
       }
       tRunArchiveLine.Enabled = true;
     }
-
-
-
-
-
-
-
-
-
-
+       
 
     #endregion
 
+    #region Mediator Log Tab
+
+    private void splitContainer4_Panel1_Resize(object sender, EventArgs e) {
+      btnLogRefresh.Left = scLogViewerRoot.Panel1.Width - btnLogRefresh.Width - 10;
+      lvLog.Height = scLogViewerRoot.Panel1.Height - btnLogRefresh.Top - btnLogRefresh.Height - 10;      
+    }
 
 
+    // The list row: no JSON. Input/output are fetched only for the selected row.
+    private sealed record LogRow(int Id, DateTime CalledAtUtc, string OpName, int DurationMs, bool Success, int SessionId, string? ErrorSnippet);
 
+    private readonly List<LogRow> _logRows = new();   // newest first; index == ListView row
+    private const int LogPageSize = 500;
+    private bool _logBusy;                            // one query at a time (refresh or load-older)
+    private bool _logHasOlder = true;
+    private int _logDetailVersion;                    // drops detail results that arrive after the selection moved
 
+    // Call once from Form1_Shown.
+    private void SetupLogListView() {
+      lvLog.View = View.Details;
+      lvLog.FullRowSelect = true;
+      lvLog.MultiSelect = false;
+      lvLog.HideSelection = false;
+      lvLog.VirtualMode = true;                       // 20k rows cost nothing; only visible rows are built
+      lvLog.Columns.Add("Id", 70, HorizontalAlignment.Right);
+      lvLog.Columns.Add("Called", 140);
+      lvLog.Columns.Add("Op", 280);
+      lvLog.Columns.Add("ms", 60, HorizontalAlignment.Right);
+      lvLog.Columns.Add("OK", 40);
+      lvLog.Columns.Add("Session", 60, HorizontalAlignment.Right);
+      lvLog.Columns.Add("Error", 400);
+      lvLog.RetrieveVirtualItem += LvLog_RetrieveVirtualItem;
+     // lvLog.SelectedIndexChanged += LvLog_SelectedIndexChanged;
+      btnLogRefresh.Click += async (_, _) => await RenderLogAsync();
+    }
+
+    /// <summary>
+    /// Pulls rows newer than the top row and puts them on top, keeping the selection and,
+    /// if you've scrolled down, your place. First call loads the newest page.
+    /// </summary>
+    private async Task RenderLogAsync() {
+      if (_logBusy) return;
+      _logBusy = true;
+      try {
+        int? afterId = _logRows.Count > 0 ? _logRows[0].Id : null;
+        var newer = await QueryLogRowsAsync(afterId, beforeId: null, LogPageSize);
+        if (newer.Count == 0) return;
+
+        var selectedId = SelectedLogRow()?.Id;
+        var topIndex = lvLog.VirtualListSize > 0 ? lvLog.TopItem?.Index ?? 0 : 0;
+
+        if (afterId.HasValue && newer.Count == LogPageSize) {
+          // More arrived than one page: there's a gap between this page and what we hold. Start over from the top.
+          _logRows.Clear();
+          _logHasOlder = true;
+          topIndex = 0;
+        }
+        _logRows.InsertRange(0, newer);
+
+        lvLog.VirtualListSize = _logRows.Count;
+        RestoreLogSelection(selectedId);
+        if (topIndex > 0 && topIndex + newer.Count < _logRows.Count) {
+          lvLog.TopItem = lvLog.Items[topIndex + newer.Count];   // reading lower down: don't get pushed
+        }
+        lvLog.Invalidate();
+      } catch (Exception ex) {
+        DoLogMessage("Mediator log refresh: " + ex.Message);
+      } finally {
+        _logBusy = false;
+      }
+    }
+
+    // Scrolling near the bottom pages in older rows (keyset on Id, so it stays fast at any depth).
+    private async Task LoadOlderLogRowsAsync() {
+      if (_logBusy || !_logHasOlder || _logRows.Count == 0) return;
+      _logBusy = true;
+      try {
+        var older = await QueryLogRowsAsync(afterId: null, beforeId: _logRows[^1].Id, LogPageSize);
+        if (older.Count < LogPageSize) _logHasOlder = false;
+        if (older.Count == 0) return;
+        _logRows.AddRange(older);
+        lvLog.VirtualListSize = _logRows.Count;
+      } catch (Exception ex) {
+        DoLogMessage("Mediator log page: " + ex.Message);
+      } finally {
+        _logBusy = false;
+      }
+    }
+
+    private async Task<List<LogRow>> QueryLogRowsAsync(int? afterId, int? beforeId, int take) {
+      await using var db = await _dbFactory.CreateDbContextAsync();
+      var q = db.McpLogEntries.AsNoTracking();
+      if (afterId is int a) q = q.Where(l => l.Id > a);
+      if (beforeId is int b) q = q.Where(l => l.Id < b);
+      return await q
+        .OrderByDescending(l => l.Id)                 // clustered PK: a seek, no sort
+        .Take(take)
+        .Select(l => new LogRow(l.Id, l.CalledAt, l.OpName, l.DurationMs, l.Success, l.SessionId,
+                                l.ErrorMsg != null ? l.ErrorMsg.Substring(0, 300) : null))
+        .ToListAsync();
+    }
+
+    private void LvLog_RetrieveVirtualItem(object? sender, RetrieveVirtualItemEventArgs e) {
+      var r = _logRows[e.ItemIndex];
+      var item = new ListViewItem(r.Id.ToString());
+      item.SubItems.Add(r.CalledAtUtc.ToLocalTime().ToString("MM-dd HH:mm:ss.fff"));
+      item.SubItems.Add(r.OpName);
+      item.SubItems.Add(r.DurationMs.ToString());
+      item.SubItems.Add(r.Success ? "✓" : "✗");
+      item.SubItems.Add(r.SessionId.ToString());
+      item.SubItems.Add(r.ErrorSnippet ?? "");
+      if (!r.Success) item.ForeColor = Color.Firebrick;
+      else if (r.DurationMs >= 1000) item.ForeColor = Color.DarkOrange;   // slow ones stand out
+      e.Item = item;
+
+      if (e.ItemIndex >= _logRows.Count - 50 && _logHasOlder && !_logBusy) {
+        BeginInvoke(new Action(async () => await LoadOlderLogRowsAsync()));
+      }
+    }
+
+    private async void LvLog_SelectedIndexChanged(object? sender, EventArgs e) {
+      var row = SelectedLogRow();
+      if (row == null) return;
+      var version = ++_logDetailVersion;
+      try {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var d = await db.McpLogEntries.AsNoTracking()
+          .Where(l => l.Id == row.Id)
+          .Select(l => new { l.InputJson, l.OutputJson, l.ErrorMsg })
+          .FirstOrDefaultAsync();
+        if (version != _logDetailVersion || d == null) return;   // user moved on while we were loading
+        tbLogInput.Text = d.InputJson.TryToPretty();
+        tbLogOutput.Text = d.OutputJson != null ? d.OutputJson.TryToPretty() : (d.ErrorMsg ?? "");
+      } catch (Exception ex) {
+        DoLogMessage("Mediator log detail: " + ex.Message);
+      }
+    }
+
+    private LogRow? SelectedLogRow() =>
+      lvLog.SelectedIndices.Count > 0 && lvLog.SelectedIndices[0] < _logRows.Count ? _logRows[lvLog.SelectedIndices[0]] : null;
+
+    private void RestoreLogSelection(int? id) {
+      if (id == null) return;
+      var idx = _logRows.FindIndex(r => r.Id == id);
+      if (idx < 0) return;
+      _logDetailVersion++;                            // same row; skip a detail reload if the event fires
+      lvLog.SelectedIndices.Clear();
+      lvLog.SelectedIndices.Add(idx);
+    }
+
+    #endregion
 
 
     //  -- end of form and namespace below, no need to edit. 

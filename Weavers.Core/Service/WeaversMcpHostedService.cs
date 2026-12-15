@@ -15,6 +15,7 @@ namespace Weavers.Core.Service {
     IServiceScopeFactory scopeFactory,
     IServiceProvider serviceProvider,
     IAppSessionService appSessionService,
+    IHostApplicationLifetime lifetime,
     ILogger<WeaversMcpHostedService> logger) : BackgroundService 
   {
     private readonly IServiceProvider _serviceProvider = serviceProvider;
@@ -22,6 +23,7 @@ namespace Weavers.Core.Service {
     private readonly ILogger<WeaversMcpHostedService> _logger = logger;
     private readonly IConfiguration _configuration = configuration;
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
+    private readonly IHostApplicationLifetime _lifetime = lifetime;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       await Task.Delay(1500, stoppingToken);
@@ -46,11 +48,15 @@ namespace Weavers.Core.Service {
       var result = await mediator.Send(new GetAppSessionCommand(mcpDriver), stoppingToken);
       if (result == null) {
         _logger.LogError("Failed to get MCP session for driver {Driver}. MCP Server cannot start without a valid session.", mcpDriver);
+        _lifetime.StopApplication();
         return;
       }
       _appSessionService.Initialize(mcpDriver, result.OrganizationId, result.HarnessId, result.SessionId);
-
-      await MCPServer.StartAsync(Cx.McpAppName, Cx.AppVersion);
+      try {
+        await MCPServer.StartAsync(Cx.McpAppName, Cx.AppVersion);
+      } finally {
+        _lifetime.StopApplication();    // client hung up → host stops → log drains → process exits
+      }
     }
   }
 }

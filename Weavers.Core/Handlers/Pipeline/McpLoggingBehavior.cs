@@ -1,63 +1,76 @@
 ﻿using MediatR;
 using System.Diagnostics;
 using System.Text.Json;
-using Weavers.Core.Extensions;
+using System.Text.Json.Serialization;
 using Weavers.Core.Entities;
+using Weavers.Core.Extensions;
 using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Pipeline {
 
+  public interface IMcpRequest { }
+
   public class McpLoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull {
-    private readonly FabricDbContext _context;
+    private static readonly JsonSerializerOptions _json = new() {
+      ReferenceHandler = ReferenceHandler.IgnoreCycles,   // DTOs with back-references (Property.Item) won't throw
+      MaxDepth = 64
+    };
+
+    private readonly IMediatorLogQueue _log;
     private readonly IAppSessionService _session;
-    public McpLoggingBehavior(FabricDbContext context, IAppSessionService session) {
-      _context = context;
+
+    public McpLoggingBehavior(IMediatorLogQueue log, IAppSessionService session) {
+      _log = log;
       _session = session;
     }
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct) {
       if (request is not IMcpRequest) return await next();
 
-      var opName = typeof(TRequest).Name;
-      var inputJson = JsonSerializer.Serialize(request);
+      var calledAt = DateTime.UtcNow;                // start time, not end time
+      var inputJson = SafeJson(request);
       var sw = Stopwatch.StartNew();
+      TResponse response;
       try {
-        var response = await next();
-        var outputJson = JsonSerializer.Serialize(response);
-        sw.Stop();
-        _context.McpLogEntries.Add(new MediatorLog {
-          CalledAt = DateTime.UtcNow,
-          OpName = opName,
-          InputJson = inputJson,
-          OutputJson = outputJson,
-          DurationMs = (int)sw.ElapsedMilliseconds,
-          SessionId = _session.SessionId,
-          Success = true
-        });
-        await _context.SaveChangesAsync();
-
-        return response;
+        response = await next();
       } catch (Exception ex) {
-        sw.Stop();        
-
-        _context.McpLogEntries.Add(new MediatorLog {
-          CalledAt = DateTime.UtcNow,
-          OpName = opName,
+        sw.Stop();
+        _log.Enqueue(new MediatorLog {
+          CalledAt = calledAt,
+          OpName = typeof(TRequest).Name,
           InputJson = inputJson,
           OutputJson = null,
           DurationMs = (int)sw.ElapsedMilliseconds,
           SessionId = _session.SessionId,
           Success = false,
-          ErrorMsg = ex.Message,         
+          ErrorMsg = ex.ToString()                     // full stack; the grid shows the first 300 chars
         });
-        await _context.SaveChangesAsync();
-
         throw;
+      }
+      sw.Stop();
+
+      // Outside the try: a response that won't serialize can no longer turn a success into an exception.
+      _log.Enqueue(new MediatorLog {
+        CalledAt = calledAt,
+        OpName = typeof(TRequest).Name,
+        InputJson = inputJson,
+        OutputJson = SafeJson(response),
+        DurationMs = (int)sw.ElapsedMilliseconds,
+        SessionId = _session.SessionId,
+        Success = true
+      });
+      return response;
+    }
+
+    private static string SafeJson(object? value) {
+      try {
+        return JsonSerializer.Serialize(value, _json);
+      } catch (Exception ex) {
+        return JsonSerializer.Serialize(new { _serializeError = ex.Message, type = value?.GetType().FullName });
       }
     }
   }
 
-  public interface IMcpRequest { }
 
 
 }
