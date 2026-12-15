@@ -1,5 +1,10 @@
 
 ## Update History
+- Db 160.12.2 12/14/2026
+  - Redesign the main Treeview load from a clear and reload to a two phase sync, removing those that should not be and then adding or updating those that should.
+  - Should allow for updates without the tree collapsing.
+  - All code in TheLoomApp so no migrations from 12.1, just a rebuild of the app.  
+  
 - Db 160.12 12/13/2026 
   - **Requires Mirgations run and Republish Mcp Server after rebuild.**
     - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.

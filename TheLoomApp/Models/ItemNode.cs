@@ -15,7 +15,7 @@ namespace TheLoomApp.Models {
     }
     // grandchildren are delayed loading.
     public bool IsLoaded { get; set; } = false;
-    
+    public bool IsLoading { get; set; } = false;
 
     // relation is to parent.
     public RelationDto? Relation { get; set; } = null; 

@@ -108,6 +108,8 @@
       splitContainer3 = new SplitContainer();
       tabControl1 = new TabControl();
       tpSettings = new TabPage();
+      label8 = new Label();
+      lbGrokLaunch = new LinkLabel();
       label7 = new Label();
       lvActiveSwarm = new ListView();
       columnHeader1 = new ColumnHeader();
@@ -991,6 +993,8 @@
       // 
       // tpSettings
       // 
+      tpSettings.Controls.Add(label8);
+      tpSettings.Controls.Add(lbGrokLaunch);
       tpSettings.Controls.Add(label7);
       tpSettings.Controls.Add(lvActiveSwarm);
       tpSettings.Controls.Add(btnTestLine);
@@ -1020,10 +1024,30 @@
       tpSettings.Text = "Settings";
       tpSettings.UseVisualStyleBackColor = true;
       // 
+      // label8
+      // 
+      label8.AutoSize = true;
+      label8.Location = new Point(24, 197);
+      label8.Name = "label8";
+      label8.Size = new Size(346, 15);
+      label8.TabIndex = 23;
+      label8.Text = "The Grok Build Gateway launches Claude in the following folder:";
+      // 
+      // lbGrokLaunch
+      // 
+      lbGrokLaunch.AutoSize = true;
+      lbGrokLaunch.Location = new Point(41, 216);
+      lbGrokLaunch.Name = "lbGrokLaunch";
+      lbGrokLaunch.Size = new Size(60, 15);
+      lbGrokLaunch.TabIndex = 22;
+      lbGrokLaunch.TabStop = true;
+      lbGrokLaunch.Text = "linkLabel1";
+      lbGrokLaunch.LinkClicked += lbGrokLaunch_LinkClicked;
+      // 
       // label7
       // 
       label7.AutoSize = true;
-      label7.Location = new Point(23, 264);
+      label7.Location = new Point(23, 269);
       label7.Name = "label7";
       label7.Size = new Size(166, 15);
       label7.TabIndex = 21;
@@ -1115,7 +1139,7 @@
       // label5
       // 
       label5.AutoSize = true;
-      label5.Location = new Point(24, 166);
+      label5.Location = new Point(24, 158);
       label5.Name = "label5";
       label5.Size = new Size(359, 15);
       label5.TabIndex = 14;
@@ -1124,7 +1148,7 @@
       // edCoolDownMs
       // 
       edCoolDownMs.Increment = new decimal(new int[] { 15, 0, 0, 0 });
-      edCoolDownMs.Location = new Point(304, 226);
+      edCoolDownMs.Location = new Point(304, 237);
       edCoolDownMs.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
       edCoolDownMs.Minimum = new decimal(new int[] { 15, 0, 0, 0 });
       edCoolDownMs.Name = "edCoolDownMs";
@@ -1135,7 +1159,7 @@
       // cbCoolDown
       // 
       cbCoolDown.AutoSize = true;
-      cbCoolDown.Location = new Point(28, 226);
+      cbCoolDown.Location = new Point(28, 239);
       cbCoolDown.Name = "cbCoolDown";
       cbCoolDown.Size = new Size(260, 19);
       cbCoolDown.TabIndex = 12;
@@ -1145,7 +1169,7 @@
       // lbClaudeLaunch
       // 
       lbClaudeLaunch.AutoSize = true;
-      lbClaudeLaunch.Location = new Point(41, 191);
+      lbClaudeLaunch.Location = new Point(41, 177);
       lbClaudeLaunch.Name = "lbClaudeLaunch";
       lbClaudeLaunch.Size = new Size(93, 15);
       lbClaudeLaunch.TabIndex = 10;
@@ -1359,7 +1383,7 @@
     '\''
   };
       edItemDesc.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      edItemDesc.AutoScrollMinSize = new Size(299, 14);
+      edItemDesc.AutoScrollMinSize = new Size(274, 14);
       edItemDesc.BackBrush = null;
       edItemDesc.CharHeight = 14;
       edItemDesc.CharWidth = 8;
@@ -1368,7 +1392,6 @@
       edItemDesc.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edItemDesc.Dock = DockStyle.Fill;
       edItemDesc.FindForm = null;
-      edItemDesc.Font = new Font("Courier New", 9.75F);
       edItemDesc.GoToForm = null;
       edItemDesc.Hotkeys = resources.GetString("edItemDesc.Hotkeys");
       edItemDesc.IsReplaceMode = false;
@@ -3097,5 +3120,7 @@
     private ToolStripMenuItem miAddQuestion;
     private ToolStripMenuItem miAddOption;
     private TextBox lbRelationId;
+    private Label label8;
+    private LinkLabel lbGrokLaunch;
   }
 }

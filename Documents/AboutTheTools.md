@@ -19,7 +19,9 @@ infrastructure, so most are add which build it out.  Then special operations wer
  | [updateItemContent](CommandHelps/updateItemContent.md)| [archiveItem](CommandHelps/archiveItem.md)| [addMdFile](CommandHelps/addMdFile.md)| 
  | [appendItemContent](CommandHelps/appendItemContent.md)| [unArchiveItem](CommandHelps/unArchiveItem.md)| [addConfigFile](CommandHelps/addConfigFile.md)| 
  | [updateItemProperty](CommandHelps/updateItemProperty.md)| [appendGuildNote](CommandHelps/appendGuildNote.md)| [addHtmlFile](CommandHelps/addHtmlFile.md)|
- ||[updateGuildNote](CommandHelps/updateGuildNote.md)|| 
+ | [GetContentLines](CommandHelps/GetContentLines.md)|[updateGuildNote](CommandHelps/updateGuildNote.md)|| 
+ | [ReplaceContent](CommandHelps/ReplaceContent.md)| | |
+ | [DeleteItemContentLines](CommandHelps/DeleteItemContentLines.md)| | |
  
  |Comfy Tools|Survey Submissions|Entity Tools|
  |---|---|---|

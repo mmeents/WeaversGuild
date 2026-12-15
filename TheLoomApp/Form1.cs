@@ -1,4 +1,4 @@
-// In May of 2026, WeaversGuild formed and the Loom App became the following:
+// In May of 2026, WeaversGuild formed, and the Loom App became the following:
 using AngleSharp.Css.Dom;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -42,10 +42,13 @@ namespace TheLoomApp {
     private readonly ISwarmRegistry _registry;
     private readonly TimelineHost _timelineHost;
 
+    private ItemTreeSync _tree = null!;
+    private ChildRow? _pendingFresh;   
+
     private ItemNode? _selectedNode = null;
     private ItemDto? _CurrentItemBackup = null;
-    private readonly Dictionary<int, ItemNode> _itemCache = [];
-    private readonly Dictionary<int, ItemTypeDto> _itemTypeCache = [];
+    private readonly Dictionary<int, ItemNode> _itemCache = new Dictionary<int, ItemNode>();
+    private readonly Dictionary<int, ItemTypeDto> _itemTypeCache = new Dictionary<int, ItemTypeDto>();
     private readonly HashSet<WeItemType> _generatableTypes = WeItemTypeExtensions.GetGenerativeTypes();
     private readonly PropertiesTab _itemPropertiesTab;
     private readonly ChessGameTab _chessBoardTab;
@@ -70,15 +73,6 @@ namespace TheLoomApp {
       }
     }
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool RelationTabDirty {
-      get { return _RelationTabDirty; }
-      set {
-        _RelationTabDirty = value;
-      }
-    }
-
-
     public Form1(IServiceScopeFactory serviceScopeFactory) {
       InitializeComponent();
       this.Text = Cx.AppName + " - v" + Cx.AppVersion + $" on {Environment.MachineName} PId: {Environment.ProcessId}";
@@ -97,22 +91,33 @@ namespace TheLoomApp {
       DiBridgeService2.Initialize(scope.ServiceProvider);
 
       _graphItemUpdateService.OnItemAdded += itemId => {
-        this.Invoke(() => RefreshNode(itemId));
+        this.Invoke(async () => await _tree.RefreshItemAsync(itemId));
       };
+
       _itemPropertiesTab = new PropertiesTab(_serviceScopeFactory);
       _chessBoardTab = new ChessGameTab(_serviceScopeFactory);
       _chessBoardTab.MoveCompleted += async (move) => {
         if (_selectedNode != null && _selectedNode.Item != null) {
           var itemId = _selectedNode.Item.Id;
-          _appDataService.ClearCache();
-          await this.LoadRootProjects(itemId);
+          _appDataService.ClearCache();          
+          await _tree.ReloadAsync(_selectedNode);
         }
       };
       _settings = scope.ServiceProvider.GetRequiredService<IAppSettingService>();
       SetupForStartup();
+      InitTreeSync();
     }
+
+    private void InitTreeSync() {
+      _tree = new ItemTreeSync(tvKb, LoadRootRowAsync, LoadChildRowsAsync);
+      _tree.SelectedItemRefreshed += Tree_SelectedItemRefreshed;
+      _tree.SelectedNodeReplaced += Tree_SelectedNodeReplaced;
+      _tree.Error += ex => DoLogMessage("Tree: " + ex.Message);
+    }
+
     public void SetupForStartup() {
       lbClaudeLaunch.Text = WeaverExt.ClaudeExecutablePath;
+      lbGrokLaunch.Text = WeaverExt.GrokWorkingPath;
       tabControl2.TabPages.Add(_itemPropertiesTab);
       _itemPropertiesTab.SetLabelRight(76);
       _itemPropertiesTab.OnPostEvent += ProjectTab_OnPostEvent;
@@ -153,19 +158,16 @@ namespace TheLoomApp {
       var verticalSpace = splitContainer1.Panel2.Height - (splitContainer3.Panel2Collapsed ? 0 : splitContainer3.Panel2.Height + 4);
       var rightEdge = horizonalSpace - btnArchive.Width - 10;
       btnArchive.Left = rightEdge;
-      if (btnGenerateDesc.Visible) {
-        rightEdge = btnArchive.Left - btnGenerateDesc.Width - 4;
-        btnGenerateDesc.Left = rightEdge;
-      }
-      if (btnWriteFile.Visible) {
-        rightEdge = btnGenerateDesc.Left - btnWriteFile.Width - 4;
-        btnWriteFile.Left = rightEdge;
-      }
-      if (btnAttemptTodo.Visible) {
-        rightEdge = btnWriteFile.Left - btnAttemptTodo.Width - 4;
-        btnAttemptTodo.Left = rightEdge;
-      }
-
+     
+      rightEdge = btnArchive.Left - btnGenerateDesc.Width - 4;
+      btnGenerateDesc.Left = rightEdge;
+     
+      rightEdge = btnGenerateDesc.Left - btnWriteFile.Width - 4;
+      btnWriteFile.Left = rightEdge;
+     
+      rightEdge = btnWriteFile.Left - btnAttemptTodo.Width - 4;
+      btnAttemptTodo.Left = rightEdge;
+     
       lbRelationId.SetBounds(0, 0, horizonalSpace, lbRelationId.Height);
 
       btnChangeDetected.Top = 10;
@@ -205,7 +207,6 @@ namespace TheLoomApp {
     #endregion
 
     #region Error Display
-
     private readonly ConcurrentQueue<string> _logQueue = new();
 
     private void tsBtnDismiss_Click(object sender, EventArgs e) {
@@ -242,7 +243,45 @@ namespace TheLoomApp {
     }
 
     #endregion
+    #region Tree data (still one GetItemById per child; step 2 swaps this for one children query)
 
+    private bool IsVisibleType(int? itemTypeId) {
+      if (!_showPkgInLib && itemTypeId == (int)WeItemType.LibPackageRefModel) return false;
+      if (!_showSessions && itemTypeId == (int)WeItemType.HarnessAppSessionModel) return false;
+      return true;
+    }
+
+    private bool HasVisibleChildren(ItemDto item) =>
+      item.Relations.Any(r => r.RelatedItemId.HasValue && IsVisibleType(r.RelatedItemTypeId));
+
+    private async Task<ChildRow?> LoadRootRowAsync(bool fresh) {
+      var root = await _appDataService.GetItemById(_sessionDetails!.OrganizationId, fresh);
+      return root == null ? null : new ChildRow(null, root, HasVisibleChildren(root));
+    }
+
+    private async Task<IReadOnlyList<ChildRow>> LoadChildRowsAsync(int parentItemId, bool fresh) {
+      var parent = await _appDataService.GetItemById(parentItemId, fresh);
+      if (parent == null) return Array.Empty<ChildRow>();
+
+      var rels = parent.Relations
+        .Where(r => r.RelatedItemId.HasValue && IsVisibleType(r.RelatedItemTypeId))
+        .OrderBy(r => r.RelatedItemTypeId).ThenBy(r => r.Rank)
+        .ToList();
+      if (rels.Count == 0) return Array.Empty<ChildRow>();
+
+      var ids = rels.Select(r => r.RelatedItemId!.Value).Distinct().ToList();
+      var byId = (await _appDataService.GetItemsByIds(ids)).ToDictionary(i => i.Id);
+
+      var rows = new List<ChildRow>(rels.Count);
+      foreach (var rel in rels) {
+        if (!byId.TryGetValue(rel.RelatedItemId!.Value, out var item)) continue;
+        if (item.IsActive == false || !IsVisibleType(item.ItemTypeId)) continue;
+        rows.Add(new ChildRow(rel, item, HasVisibleChildren(item)));
+      }
+      return rows;
+    }
+
+    #endregion
     #region Tree View Loading and Events
     private int _harnessId => _sessionDetails?.HarnessId ?? 0;
     private int _instanceId => _sessionDetails?.SessionId ?? 0;
@@ -290,176 +329,9 @@ namespace TheLoomApp {
       lvArchiveResults.SelectedIndexChanged += (_, _) => tbArchiveResultsSummary.Text = lvArchiveResults.DescribeSelection();
 
       await _appDataService.EnforceDataRetentionOrgPolicy();
-      await LoadRootProjects();
+      await _tree.InitializeAsync();
       await LoadItemTypesCache();
       Form1_Resize(sender, e);
-    }
-
-    private async Task LoadRootProjects(int? NodeIdToExpand = null, CancellationToken ct = default) {
-
-      List<int> expandedNodeIds = new List<int>();
-      int? selectedItemId = null;
-
-      try {
-
-        if (tvKb.SelectedNode != null) {
-          if (NodeIdToExpand.HasValue) {
-            expandedNodeIds.Add(NodeIdToExpand.Value);
-          }
-          selectedItemId = (tvKb.SelectedNode as ItemNode)?.Item?.Id;
-          if (selectedItemId.HasValue) expandedNodeIds.Add(selectedItemId.Value);
-          var workingNode = tvKb.SelectedNode as ItemNode;
-          while (workingNode?.Parent != null) {
-            workingNode = workingNode.Parent as ItemNode;
-            if (workingNode != null && workingNode.Item != null) {
-              expandedNodeIds.Add(workingNode.Item.Id);
-            }
-          }
-        }
-
-        tvKb.BeginUpdate();
-        try {
-          tvKb.Nodes.Clear();
-          var project = await _appDataService.GetItemById(_sessionDetails!.OrganizationId);
-          if (project != null) {
-            ItemNode projectNode = project.ToItemNode();
-            _itemCache[project.Id] = projectNode;
-            if (project.Relations.Count > 0) {
-              foreach (var rel in project.Relations.OrderBy(r => r.RelatedItemTypeId).ThenBy(r => r.Rank)) {
-                if (rel.RelatedItemId.HasValue) {
-
-                  if (expandedNodeIds.Contains(rel.RelatedItemId.Value)) {
-                    await AddNodeById(expandedNodeIds, projectNode, rel.RelatedItemId.Value, rel);
-                  } else {
-
-                    var item = await _appDataService.GetItemById(rel.RelatedItemId.Value);
-                    if (item != null) {
-
-                      ItemNode projectsChildNode = rel.ToItemNode(item);
-                      _itemCache[item.Id] = projectsChildNode;
-                      projectNode.Nodes.Add(projectsChildNode);
-
-
-                      if (item.Relations.Count > 0) {
-                        projectsChildNode.Nodes.Add(new ItemNode());
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            var tnparentIndex = tvKb.Nodes.Add(projectNode);
-          }
-
-        } finally {
-          tvKb.EndUpdate();
-        }
-
-        if (expandedNodeIds.Count > 0 && selectedItemId.HasValue) {
-          // expandedNodeIds was built root-first so reverse gives you top-down
-          foreach (var id in expandedNodeIds.AsEnumerable().Reverse()) {
-            var nodelist = tvKb.Nodes.Find(id.ToString(), true);
-            if (nodelist.Length > 0) {
-              var node = nodelist[0];
-              _isExpanding = true;
-              node.Expand();
-              _isExpanding = false;
-            }
-          }
-          var target = tvKb.Nodes.Find(selectedItemId.Value.ToString(), true);
-          if (target.Length > 0) {
-            tvKb.SelectedNode = target[0];
-            tvKb.SelectedNode.EnsureVisible();
-          }
-        }
-
-        ItemTabDirty = false;
-
-      } catch (Exception ex) {
-        MessageBox.Show($"Error loading root projects: {ex.Message}");
-      }
-    }
-
-    private async Task<ItemNode?> AddNodeById(List<int> toLoad, ItemNode parent, int? itemId, RelationDto? relation = null) {
-      if (itemId == null) return null;
-
-      if (toLoad.Contains(itemId.Value)) {
-        var bItem = await _appDataService.GetItemById(itemId.Value);  // get new item
-        if (bItem != null) {
-          ItemNode newNode = relation == null ? bItem.ToItemNode() : relation.ToItemNode(bItem);
-          _itemCache[bItem.Id] = newNode;
-
-          if (!_showPkgInLib && bItem.ItemTypeId == (int)WeItemType.LibPackageRefModel) {
-            return null;  // skip adding to tree.
-          }
-          if (!_showSessions && (bItem.ItemTypeId == (int)WeItemType.HarnessAppSessionModel)) {
-            return null;  // skip adding to tree.
-          }
-
-          parent.Nodes.Add(newNode);   // add the node to the tree
-
-          if (bItem.Relations.Count > 0) {
-            foreach (var rel in bItem.Relations.OrderBy(r => r.RelatedItemTypeId).ThenBy(r => r.Rank)) {
-              var relatedItem = await AddNodeById(toLoad, newNode, rel.RelatedItemId, rel);
-            }
-          }
-          return newNode;
-        }
-      } else {
-        if (relation == null || !relation.RelatedItemId.HasValue) { return null; }
-        var aItem = await _appDataService.GetItemById(relation.RelatedItemId.Value);  // get new item
-        if (aItem != null) {
-          ItemNode projectsChildNode = relation.ToItemNode(aItem);  // make the node
-          _itemCache[aItem.Id] = projectsChildNode;
-
-          if (!_showPkgInLib && aItem.ItemTypeId == (int)WeItemType.LibPackageRefModel) {
-            return null;  // skip adding to tree.
-          }
-          if (!_showSessions && (aItem.ItemTypeId == (int)WeItemType.HarnessAppSessionModel)) {
-            return null;  // skip adding to tree.
-          }
-          parent.Nodes.Add(projectsChildNode);  // add the node to the tree
-          if (aItem.Relations.Count > 0) {
-            projectsChildNode.Nodes.Add(new ItemNode());
-          }
-
-        }
-      }
-      return null;
-    }
-
-    private async void TvKb_BeforeExpand(object sender, TreeViewCancelEventArgs e) {
-      if (e.Node is not ItemNode node) return;
-      if (_isExpanding) return;
-      _isExpanding = true;
-      e.Cancel = true;  // prevent expand until data is ready
-      node.Nodes.Clear();
-      if (node.Item == null) return;
-      var item = await _appDataService.GetItemById(node.Item.Id);
-      if (item != null) {
-        foreach (var rel in item.Relations.OrderBy(r => r.RelatedItemTypeId).ThenBy(r => r.Rank)) {
-          if (rel.RelatedItemId.HasValue) {
-            var itemChild = await _appDataService.GetItemById(rel.RelatedItemId.Value);
-            if (itemChild != null) {
-              ItemNode itemsChildNode = rel.ToItemNode(itemChild);
-              _itemCache[itemChild.Id] = itemsChildNode;
-              if (!_showPkgInLib && itemChild.ItemTypeId == (int)WeItemType.LibPackageRefModel) {
-                continue;
-              }
-              if (!_showSessions && (itemChild.ItemTypeId == (int)WeItemType.HarnessAppSessionModel)) {
-                continue;
-              }
-              node.Nodes.Add(itemsChildNode);
-              if (itemChild.Relations.Count > 0) {
-                itemsChildNode.Nodes.Add(new ItemNode());
-              }
-            }
-
-          }
-        }
-        node.Expand();
-      }
-      _isExpanding = false;
     }
 
     private async Task LoadItemTypesCache() {
@@ -482,56 +354,64 @@ namespace TheLoomApp {
 
     }
 
-    private async void RefreshNode(int itemId) {
-      if (_itemCache.TryGetValue(itemId, out ItemNode? node)) {
-        tvKb.BeginUpdate();
-        try {
-          node.Collapse();
+    private void TvKb_BeforeExpand(object sender, TreeViewCancelEventArgs e) => _tree.OnBeforeExpand(e);
 
-          var itemDto = await _appDataService.GetItemById(itemId);
-          if (itemDto != null && node.Relation != null) {
-            node.Relation.ToItemNode(itemDto);
-            node.Item = itemDto;
-            _itemCache[itemId] = node;
-          }
-          node.Expand();
-          node.ExpandAll();
-        } finally {
-          tvKb.EndUpdate();
-        }
+    // Guard against losing edits by clicking away.
+    private void tvKb_BeforeSelect(object? sender, TreeViewCancelEventArgs e) {
+      if (_tree.IsReconciling || !ItemTabDirty || e.Node == null || ReferenceEquals(e.Node, _selectedNode)) return;
+      var name = _selectedNode?.Item?.Name ?? "the current item";
+      var answer = MessageBox.Show($"Save changes to '{name}' before moving on?", "Unsaved changes",
+        MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+      if (answer == DialogResult.Cancel) { e.Cancel = true; return; }
+      if (answer == DialogResult.No) { btnAbortItem_Click(this, EventArgs.Empty); return; }
+      e.Cancel = true;                          // save is async; select the target once it's done
+      _ = SaveThenSelectAsync(e.Node);
+    }
 
+    private async Task SaveThenSelectAsync(TreeNode target) {
+      try {
+        await UpdateItemAsync();
+        if (target.TreeView != null) tvKb.SelectedNode = target;
+      } catch (Exception ex) {
+        DoLogMessage("Failed to update item - error:" + ex.Message);
+        MessageBox.Show($"Error updating item: {ex.Message}", "Update Failed");
       }
     }
 
-    private async void RefreshSelectedNode(int itemId) {
-      if (_itemCache.TryGetValue(itemId, out ItemNode? node)) {
-        tvKb.BeginUpdate();
-        try {
-          node.Collapse();
-
-          var itemDto = await _appDataService.GetItemById(itemId, true);
-          if (itemDto != null && node.Relation != null) {
-            var newNode = node.Relation.ToItemNode(itemDto);
-            node.Item = itemDto;
-            _itemCache[itemId] = node;
-          }
-          node.Expand();
-          node.ExpandAll();
-        } finally {
-          tvKb.EndUpdate();
-        }
-
-        TreeViewEventArgs ee = new TreeViewEventArgs(_selectedNode);
-        tvKb_AfterSelect(this, ee);
-
+    private void Tree_SelectedItemRefreshed(ItemNode node, ChildRow fresh) {
+      // Same content: keep the instance the detail pane is bound to. Swapping it would orphan the bindings.
+      if (node.Item != null && SameContent(node.Item, fresh.Item)) return;
+      if (ItemTabDirty) {
+        _pendingFresh = fresh;
+        DoLogMessage($"Item {fresh.Item.Id} changed elsewhere while you were editing. Update overwrites it; Abort takes the new version.");
+        return;
       }
+      _tree.AcceptFresh(node, fresh);
+      RebindSelected();
+    }
+
+    private void Tree_SelectedNodeReplaced(ItemNode? replacement) {
+      if (ItemTabDirty) DoLogMessage("The item being edited was removed from the tree; unsaved edits were dropped.");
+      _pendingFresh = null;
+      ItemTabDirty = false;
+      tvKb_AfterSelect(this, new TreeViewEventArgs(replacement));
+    }
+
+    private void RebindSelected() => tvKb_AfterSelect(this, new TreeViewEventArgs(_selectedNode));
+
+    private static bool SameContent(ItemDto a, ItemDto b) {
+      if (a.Name != b.Name || a.Description != b.Description || a.Data != b.Data || a.ItemTypeId != b.ItemTypeId) return false;
+      var pa = a.Properties?.Select(p => (p.Name, p.Value)).OrderBy(p => p.Name).ToList() ?? [];
+      var pb = b.Properties?.Select(p => (p.Name, p.Value)).OrderBy(p => p.Name).ToList() ?? [];
+      return pa.SequenceEqual(pb);
     }
 
     #endregion    
 
     #region Tree View Selection  
-
     private void tvKb_AfterSelect(object sender, TreeViewEventArgs e) {
+      if (_tree.IsReconciling) return;
+      if (!ReferenceEquals(e.Node, _selectedNode)) _pendingFresh = null;
       if (e.Node is not ItemNode) {
         _selectedNode = null;
         return;
@@ -655,8 +535,6 @@ namespace TheLoomApp {
           await ReloadArchiveOpsTabAsync(selectedTab);
         }
       }
-
-
     }
 
     private void FillCombo(ComboBox box, IEnumerable<ItemLookup> items, string? restoreId) {
@@ -674,7 +552,6 @@ namespace TheLoomApp {
       box.SelectedIndex = restoreIndex;
     }
     #endregion
-
     #region Tree View Drag Drop
     private void lbClaudeLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
       // Open the folder containing the Claude executable settings.  Claude should be configured in your path. 
@@ -682,7 +559,7 @@ namespace TheLoomApp {
         var claudePath = WeaverExt.ClaudeExecutablePath;
 
         if (claudePath != null) {
-          System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo() {
+          Process.Start(new ProcessStartInfo() {
             FileName = claudePath,
             UseShellExecute = true,
             Verb = "open"
@@ -694,6 +571,27 @@ namespace TheLoomApp {
       } catch (Exception ex) {
         DoLogMessage(ex.Message + " Error opening Claude executable folder.");
         MessageBox.Show("An error occurred while trying to open the Claude executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+      }
+    }
+
+    private void lbGrokLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
+      // Open the folder containing the Grok executable settings.  Grok should be configured in your path. 
+      try {
+        var grokPath = WeaverExt.GrokWorkingPath;
+
+        if (grokPath != null) {
+          Process.Start(new ProcessStartInfo() {
+            FileName = grokPath,
+            UseShellExecute = true,
+            Verb = "open"
+          });
+        } else {
+          MessageBox.Show("Could not determine the folder path for the Grok executable to start.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage(ex.Message + " Error opening Grok executable folder.");
+        MessageBox.Show("An error occurred while trying to open the Grok executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
       }
     }
 
@@ -709,29 +607,21 @@ namespace TheLoomApp {
 
     private async void tvKb_DragDrop(object sender, DragEventArgs e) {
       try {
-        Point targetPt = tvKb.PointToClient(new Point(e.X, e.Y));
-        ItemNode? targetItem = (ItemNode?)tvKb.GetNodeAt(targetPt);
+        var targetNode = tvKb.GetNodeAt(tvKb.PointToClient(new Point(e.X, e.Y))) as ItemNode;
+        var dragNode = e.Data?.GetData(typeof(ItemNode)) as ItemNode;
+        if (targetNode?.Item == null || dragNode?.Item == null || ReferenceEquals(targetNode, dragNode)) return;
 
-        if (targetItem != null && e.Data != null) {
-          ItemNode? dragNode = (ItemNode?)e.Data.GetData(typeof(ItemNode));
-          if (dragNode != null && dragNode.Item != null && targetItem.Item != null) {
-            var fnn = await _appDataService.MoveItemTo(dragNode.Item.Id, targetItem.Item.Id);
-            _appDataService.ClearCache();
-            tvKb.SelectedNode = targetItem;
-            await LoadRootProjects(targetItem.Item.Id);
-            foreach (ItemNode node in tvKb.SelectedNode.Nodes) {
-              if (node != null && string.Compare(node.Text, dragNode.Text, StringComparison.OrdinalIgnoreCase) == 0) {
-                tvKb.SelectedNode = node;
-                break;
-              }
-            }
+        var dragItemId = dragNode.Item.Id;
+        await _appDataService.MoveItemTo(dragItemId, targetNode.Item.Id);
+        _appDataService.ClearCache();          // step 2: targeted invalidation of old and new parent
+        await _tree.RefreshAsync();
 
-          }
-        }
-
-      } catch (Exception edd) {
-        DoLogMessage(edd.Message);
-      } finally {
+        if (targetNode.TreeView == null) return;
+        await _tree.ExpandAsync(targetNode);
+        var moved = _tree.FindChild(targetNode, dragItemId);
+        if (moved != null) tvKb.SelectedNode = moved;
+      } catch (Exception ex) {
+        DoLogMessage(ex.Message);
       }
     }
 
@@ -765,7 +655,6 @@ namespace TheLoomApp {
 
     #region Editing Items and Relations
 
-    // ---------------post event ------------------------------------------------//
     private async void ProjectTab_OnPostEvent() {
       try {
         if (_selectedNode != null && _selectedNode.Item != null && _selectedNode.Item.Properties != null) {
@@ -795,8 +684,7 @@ namespace TheLoomApp {
             var hasComfy = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasComfyPresence)?.Value.AsBoolean();
             var hasGrok = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasGrokPresence)?.Value.AsBoolean();
             await _appDataService.SyncHarnessPresence(localItem.Id, hasLmStudio, hasClaude, hasComfy, hasGrok);
-            var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-            TvKb_BeforeExpand(ee, ee);
+            await _tree.ReloadAsync(_selectedNode);
           } else if (selectedItemTypeId == (int)WeItemType.PresenceLmStudioGatewayModel) {
 
             var resyncProp = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReSync);
@@ -807,8 +695,7 @@ namespace TheLoomApp {
                 if (updatedGateway != null) {
                   _selectedNode.Item = updatedGateway;
                 }
-                var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-                TvKb_BeforeExpand(ee, ee);
+                await _tree.ReloadAsync(_selectedNode);
               }
             }
           } else if (selectedItemTypeId == (int)WeItemType.PresenceGrokGatewayModel) {
@@ -821,8 +708,7 @@ namespace TheLoomApp {
                 if (updatedGateway != null) {
                   _selectedNode.Item = updatedGateway;
                 }
-                var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-                TvKb_BeforeExpand(ee, ee);
+                await _tree.ReloadAsync(_selectedNode);
               }
             }
           } else if (selectedItemTypeId == (int)WeItemType.RssChannelModel) {
@@ -834,8 +720,7 @@ namespace TheLoomApp {
                 if (updatedChannel != null) {
                   _selectedNode.Item = updatedChannel;
                 }
-                var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-                TvKb_BeforeExpand(ee, ee);
+                await _tree.ReloadAsync(_selectedNode);
                 SetupPropertiesTabForItem(localItem);
               }
             }
@@ -855,8 +740,7 @@ namespace TheLoomApp {
                 _selectedNode.Item = updatedItem;
               }
             }
-            var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-            TvKb_BeforeExpand(ee, ee);
+            await _tree.ReloadAsync(_selectedNode);
             SetupPropertiesTabForItem(localItem);
           } else if (selectedItemTypeId == (int)WeItemType.DependencyInjectionModel) {
             var hasDbContext = localItem.Properties.Any(p => p.Name == Cx.ItHasDbContext && p.Value.AsBoolean());
@@ -869,8 +753,7 @@ namespace TheLoomApp {
                 }
               }
             } else if (hasDbContext && _selectedNode.Nodes.Count == 0) {
-              var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-              TvKb_BeforeExpand(ee, ee);
+              await _tree.ReloadAsync(_selectedNode);
             }
             var hasMediatR = localItem.Properties.Any(p => p.Name == Cx.ItHasMediator && p.Value.AsBoolean());
             var itemId = localItem.Id;
@@ -949,11 +832,13 @@ namespace TheLoomApp {
     }
 
     private async Task UpdateItemAsync() {
-      if (_selectedNode != null && _selectedNode.Item != null) {
-        await _appDataService.UpdateItemAsync(_selectedNode.Item);
-        _selectedNode.Text = _selectedNode.Item.Id.ToString() + ": " + _selectedNode.Item.Name;
-        this.Invoke(() => RefreshSelectedNode(_selectedNode.Item.Id));
-      }
+      if (_selectedNode?.Item == null) return;
+      var item = _selectedNode.Item;
+      await _appDataService.UpdateItemAsync(item);
+      _pendingFresh = null;
+      _CurrentItemBackup = item.Clone();
+      ItemTabDirty = false;
+      await _tree.ReloadAsync(_selectedNode);   // fresh row everywhere the item appears, text included
     }
 
     private async Task UpdateFolderPathIfNeededAsync(ItemDto item, string basePath) {
@@ -990,7 +875,15 @@ namespace TheLoomApp {
 
     // abort a edit.
     private void btnAbortItem_Click(object sender, EventArgs e) {
-      if (_selectedNode != null && _selectedNode.Item != null && _CurrentItemBackup != null) {
+      if (_selectedNode?.Item == null) return;
+      if (_pendingFresh != null) {               // something newer arrived during the edit: take it
+        _tree.AcceptFresh(_selectedNode, _pendingFresh);
+        _pendingFresh = null;
+        RebindSelected();
+        return;
+      }
+      if (_CurrentItemBackup != null) {
+        // Item is the session cache's own instance, so this also undoes the edit in the cache.
         _selectedNode.Item.Name = _CurrentItemBackup.Name;
         _selectedNode.Item.Description = _CurrentItemBackup.Description;
         _selectedNode.Item.Data = _CurrentItemBackup.Data;
@@ -1012,16 +905,18 @@ namespace TheLoomApp {
     }
 
     private async void btnArchive_Click(object sender, EventArgs e) {
-      if (_selectedNode != null && _selectedNode.Item != null) {
-        var confirmResult = MessageBox.Show($"Are you sure you want to archive '{_selectedNode.Item.Name}'? This will remove it from the tree but keep it in the database.", "Confirm Archive", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-        if (confirmResult == DialogResult.Yes) {
-          _selectedNode.Item.IsActive = false;
-          await _appDataService.UpdateItemAsync(_selectedNode.Item);
-          var newParent = _selectedNode.Parent;
-          var archivedNode = _selectedNode;
-          tvKb.SelectedNode = newParent;  // this sets the selected node.
-          tvKb.Nodes.Remove(archivedNode);
-        }
+      if (_selectedNode?.Item == null) return;
+      var item = _selectedNode.Item;
+      var confirmResult = MessageBox.Show($"Are you sure you want to archive '{item.Name}'? This will remove it from the tree but keep it in the database.",
+        "Confirm Archive", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+      if (confirmResult != DialogResult.Yes) return;
+      try {
+        item.IsActive = false;
+        await _appDataService.UpdateItemAsync(item);
+        ItemTabDirty = false;
+        _tree.RemoveItem(item.Id);             // every occurrence; selection falls back to the nearest parent
+      } catch (Exception ex) {
+        DoLogMessage("Archive failed: " + ex.Message);
       }
     }
 
@@ -1236,7 +1131,7 @@ namespace TheLoomApp {
 
     private async void miReloadTree_Click(object sender, EventArgs e) {
       _appDataService.ClearCache();
-      await LoadRootProjects();
+      await _tree.ReloadAsync(_selectedNode);
     }
 
     #region Github handlers 
@@ -1271,7 +1166,7 @@ namespace TheLoomApp {
           await tvKb.AddGithubRepo(_appGraphOrgService, ".git", credentialId, remoteUrl);
           await Task.Delay(100);
           _appDataService.ClearCache();
-          await LoadRootProjects();
+          await _tree.ReloadAsync(_selectedNode);
         }
       }
     }
@@ -1288,7 +1183,7 @@ namespace TheLoomApp {
         // await tvKb.UpdateRepoItem(updatedRepoItem);
         await Task.Delay(100);
         _appDataService.ClearCache();
-        await LoadRootProjects(_selectedNode.Item.Id);
+        await _tree.ReloadAsync(_selectedNode);
         DoLogMessage($"GitHub repository '{repoItem.Name}' cloned successfully.");
       } catch (Exception ex) {
         var errorMsg = ex.Message;
@@ -1313,7 +1208,7 @@ namespace TheLoomApp {
         //tvKb_AfterSelect(this, ee);
         await Task.Delay(100);
         _appDataService.ClearCache();
-        await LoadRootProjects(_selectedNode.Item.Id);
+        await _tree.ReloadAsync(_selectedNode);
         DoLogMessage($"GitHub repository '{repoItem.Name}' status refreshed successfully.");
       } catch (Exception ex) {
         var errorMsg = ex.Message;
@@ -1339,7 +1234,7 @@ namespace TheLoomApp {
         //tvKb_AfterSelect(this, ee);
         await Task.Delay(100);
         _appDataService.ClearCache();
-        await LoadRootProjects();
+        await _tree.ReloadAsync(_selectedNode);
         DoLogMessage($"Checkout branch '{branchItem.Name}' completed successfully.");
       } catch (Exception ex) {
         var errorMsg = ex.Message;
@@ -1452,8 +1347,7 @@ namespace TheLoomApp {
             }
           }
         }
-        var ee = new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand);
-        TvKb_BeforeExpand(ee, ee);
+        await _tree.ReloadAsync(_selectedNode);
 
       } catch (Exception ex) {
         DoLogMessage("Failed to add desk todo - error:" + ex.Message);
@@ -1526,7 +1420,7 @@ namespace TheLoomApp {
         await tvKb.RssResyncChannel(_appGraphOrgService);
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
-        await LoadRootProjects(selected!.Item!.Id);
+        await _tree.ReloadAsync(_selectedNode);
       } catch (Exception ex) {
         DoLogMessage("Failed to resync RSS channel - error:" + ex.Message);
         MessageBox.Show($"Error resyncing RSS channel: {ex.Message}", "Resync RSS Channel Failed");
@@ -1538,7 +1432,7 @@ namespace TheLoomApp {
         await tvKb.AddLinkedHtml(_appGraphOrgService, "New Linked HTML");
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
-        await LoadRootProjects(selected!.Item!.Id);
+        await _tree.ReloadAsync(selected);
       } catch (Exception ex) {
         DoLogMessage("Failed to add Linked HTML - error:" + ex.Message);
         MessageBox.Show($"Error adding Linked HTML: {ex.Message}", "Add Linked HTML Failed");
@@ -1551,7 +1445,7 @@ namespace TheLoomApp {
         await tvKb.RssResolveLink(_appGraphOrgService);
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
-        await LoadRootProjects(selected!.Item!.Id);
+        await _tree.ReloadAsync(selected);
       } catch (Exception ex) {
         DoLogMessage("Failed to resolve RSS link - error:" + ex.Message);
         MessageBox.Show($"Error resolving RSS link: {ex.Message}", "Resolve RSS Link Failed");
@@ -1563,7 +1457,7 @@ namespace TheLoomApp {
         await tvKb.RssExtractLinks(_appGraphOrgService);
         _appDataService.ClearCache();
         var selected = tvKb.SelectedNode as ItemNode;
-        await LoadRootProjects(selected!.Item!.Id);
+        await _tree.ReloadAsync(selected);
       } catch (Exception ex) {
         DoLogMessage("Failed to extract RSS links - error:" + ex.Message);
         MessageBox.Show($"Error extracting RSS links: {ex.Message}", "Extract RSS Links Failed");
@@ -1585,7 +1479,7 @@ namespace TheLoomApp {
           await tvKb.AddPattern(mediator, newItemName);
           await Task.Delay(100);
           _appDataService.ClearCache();
-          await LoadRootProjects(_selectedNode.Item.Id);
+          await _tree.ReloadAsync(_selectedNode);
         }
 
       } catch (Exception ex) {
@@ -1609,7 +1503,7 @@ namespace TheLoomApp {
           await tvKb.AddPatDimension(mediator, newItemName, options != null ? options : "");
           await Task.Delay(100);
           _appDataService.ClearCache();
-          await LoadRootProjects(_selectedNode.Item.Id);
+          await _tree.ReloadAsync(_selectedNode);
         }
 
       } catch (Exception ex) {
@@ -1632,7 +1526,7 @@ namespace TheLoomApp {
           await tvKb.AddPatDimOption(mediator, newItemName);
           await Task.Delay(100);
           _appDataService.ClearCache();
-          await LoadRootProjects(_selectedNode.Item.Id);
+          await _tree.ReloadAsync(_selectedNode);
         }
 
       } catch (Exception ex) {
@@ -1653,7 +1547,7 @@ namespace TheLoomApp {
         await tvKb.GetNextDraw(mediator, _defaultAppTodoId);
         await Task.Delay(100);
         _appDataService.ClearCache();
-        await LoadRootProjects(_selectedNode.Item.Id);
+        await _tree.ReloadAsync(_selectedNode);
 
       } catch (Exception ex) {
         DoLogMessage("Failed to get next draw - error:" + ex.Message);
@@ -1748,7 +1642,7 @@ namespace TheLoomApp {
       try {
         await mediator.Send(new RelocateMediaToParentsPathCommand(selectedNode.Item.Id));
         _appDataService.RemoveCacheItem(selectedNode.Item.Id);
-        await LoadRootProjects(selectedNode.Item.Id);
+        await _tree.ReloadAsync(selectedNode);
         //MessageBox.Show("Media file relocated successfully.", "Relocate Media", MessageBoxButtons.OK, MessageBoxIcon.Information);
       } catch (Exception ex) {
         MessageBox.Show($"Error relocating media file: {ex.Message}", "Relocate Media Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -2407,7 +2301,7 @@ namespace TheLoomApp {
         MessageBox.Show($"Error duplicating item: {ex.Message}", "Duplicate Item Failed");
       }
     }
-    private void miMoveItemUp_Click(object sender, EventArgs e) {
+    private async void miMoveItemUp_Click(object sender, EventArgs e) {
       if (_selectedNode == null || _selectedNode.Parent == null) { return; }
       var parentNode = _selectedNode.Parent as ItemNode;
       if (parentNode == null) { return; }
@@ -2424,11 +2318,11 @@ namespace TheLoomApp {
       }
 
       _selectedNode.Relation.Rank = item2;
-      _appDataService.UpdateRelationAsync(_selectedNode.Relation);
+      await _appDataService.UpdateRelationAsync(_selectedNode.Relation);
 
       siblingNode.Relation.Rank = item1;
-      _appDataService.UpdateRelationAsync(siblingNode.Relation);
-      TvKb_BeforeExpand(sender, new TreeViewCancelEventArgs(parentNode, false, TreeViewAction.Expand));
+      await _appDataService.UpdateRelationAsync(siblingNode.Relation);
+      await _tree.ReloadAsync(_selectedNode);
       if (tvKb.SelectedNode != null && (tvKb.SelectedNode.Nodes.Count) > _selectedNode.Index - 1) {
         tvKb.SelectedNode = tvKb.SelectedNode.Nodes[_selectedNode.Index - 1];
       }
@@ -2478,7 +2372,7 @@ namespace TheLoomApp {
       }
 
       if (needsRefresh) {
-        TvKb_BeforeExpand(sender, new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand));
+        await _tree.ReloadAsync(_selectedNode);
       }
 
 
@@ -2509,7 +2403,7 @@ namespace TheLoomApp {
       }
 
       if (needsRefresh) {
-        TvKb_BeforeExpand(sender, new TreeViewCancelEventArgs(_selectedNode, false, TreeViewAction.Expand));
+        await _tree.ReloadAsync(_selectedNode);
       }
     }
 
@@ -2688,14 +2582,15 @@ namespace TheLoomApp {
     }
 
     private bool _showPkgInLib = false;
-    private void cbShowPkgInLib_CheckedChanged(object sender, EventArgs e) {
+    private async void cbShowPkgInLib_CheckedChanged(object sender, EventArgs e) {
       _showPkgInLib = cbShowPkgInLib.Checked;
-
+      await _tree.RefreshAsync(false);
     }
 
     private bool _showSessions = false;
-    private void cbShowSessions_CheckedChanged(object sender, EventArgs e) {
+    private async void cbShowSessions_CheckedChanged(object sender, EventArgs e) {
       _showSessions = cbShowSessions.Checked;
+      await _tree.RefreshAsync(false);
     }
 
     private async void btnImportOrgDocs_Click(object sender, EventArgs e) {
@@ -2740,7 +2635,7 @@ namespace TheLoomApp {
             }
           }
 
-          miReloadTree_Click(sender, e);
+          await _tree.RefreshAsync(false);
         }
 
 
@@ -3012,7 +2907,7 @@ namespace TheLoomApp {
           var attemptResult = await _appDataService.RunTodoItem(item.Id, false);
           if (attemptResult.Status == RunTodoAttemptOutcome.SuccessWithResponse) {
             DoLogMessage($"TodoId {item.Id} Attempt Successful, Response: {attemptResult.ResponseText}");
-            await LoadRootProjects();
+            await _tree.ReloadAsync(_selectedNode);
           } else {
             DoLogMessage($"TodoId {item.Id} Attempt Failed, Status: {attemptResult.Status}, Error: {attemptResult.ErrorMessage}");
           }
@@ -3040,7 +2935,7 @@ namespace TheLoomApp {
           var attemptResult = await _appDataService.RunComfyTodoItem(item.Id, false);
           if (attemptResult.Status == RunComfyTodoAttemptOutcome.SuccessWithResponse) {
             DoLogMessage($"TodoId {item.Id} Attempt Successful, Response: {attemptResult.ResponseText}");
-            await LoadRootProjects();
+            await _tree.ReloadAsync(_selectedNode);
           } else {
             DoLogMessage($"TodoId {item.Id} Attempt Failed, Status: {attemptResult.Status}, Error: {attemptResult.ErrorMessage}");
           }
@@ -3341,9 +3236,9 @@ namespace TheLoomApp {
             }
             if (_selectedNode != null && _selectedNode.Item != null) {
               _appDataService.RemoveCacheItem(_selectedNode.Item.Id);
-              await LoadRootProjects(_selectedNode.Item.Id);      // UI reload treeview control.
+              await _tree.ReloadAsync(_selectedNode);      // UI reload treeview control.
             } else {
-              await LoadRootProjects();
+              await _tree.ReloadAsync(_selectedNode);
             }
             await ReloadReadyTabAsync();
             _workingTodo = null;

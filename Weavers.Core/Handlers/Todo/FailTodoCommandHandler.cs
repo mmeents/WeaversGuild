@@ -2,10 +2,11 @@
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
+using Weavers.Core.Handlers.Pipeline;
 
 namespace Weavers.Core.Handlers.Todo {
 
-  public record FailTodoCommand(int TodoId, string Reason) : IRequest<FailTodoCmdResult>;
+  public record FailTodoCommand(int TodoId, string Reason) : IMcpRequest, IRequest<FailTodoCmdResult>;
   public class FailTodoCmdResult {   
     public bool Success { get; set; }
     public string Message { get; set; } = "";

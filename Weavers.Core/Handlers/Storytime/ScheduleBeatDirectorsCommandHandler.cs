@@ -3,11 +3,12 @@ using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Storytime {
-  public record ScheduleBeatDirectorsCommand(int sceneId, int handlerDeskId, int? fromTodoId) : IRequest<ScheduleBeatDirectorResults>;
+  public record ScheduleBeatDirectorsCommand(int sceneId, int handlerDeskId, int? fromTodoId) : IMcpRequest, IRequest<ScheduleBeatDirectorResults>;
   public class ScheduleBeatDirectorsCommandHandler : IRequestHandler<ScheduleBeatDirectorsCommand, ScheduleBeatDirectorResults> {
     private readonly IMediator _mediator;    
     private readonly IAppGraphOrgService _appGraphOrgService;
