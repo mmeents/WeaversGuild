@@ -13,7 +13,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding GitHub token.");
       }
       var newSubItem = await graphSrvs.AddGithubToken(item, name);
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) {        
+        throw new Exception("Failed to add new GitHub token.");        
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -25,7 +27,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding GitHub repository.");
       }
       var newSubItem = await graphSrvs.AddGithubRepo(item, name, credItemId, remoteUrl);
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new GitHub repository.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 

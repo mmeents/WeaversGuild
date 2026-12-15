@@ -13,11 +13,16 @@ namespace TheLoomApp.Extensions {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null ||
-        (item.ItemTypeId != (int)WeItemType.OrganizationModel) && (item.ItemTypeId != (int)WeItemType.WorkGroupModel)) {
-        return;
+        (item.ItemTypeId != (int)WeItemType.OrganizationModel) 
+        && (item.ItemTypeId != (int)WeItemType.ProjectFolderModel)
+        && (item.ItemTypeId != (int)WeItemType.RelativeFolderModel)
+        && (item.ItemTypeId != (int)WeItemType.WorkGroupModel)) {        
+        throw new InvalidOperationException("Invalid item type for adding an organization workgroup.");
       }
       var newSubItem = await graphSrvs.AddOrgWorkGroup(item, name);
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new organization workgroup.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 

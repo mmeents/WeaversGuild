@@ -24,7 +24,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Realm");
       }
       var newSubItem = await _mediator.Send(new AddRealmCommand(item.Id, name, description, tone));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Realm.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -40,7 +42,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Story");
       }      
       var newSubItem = await _mediator.Send(new AddStoryCommand(item.Id, name, description, povTypeId, sceneCount, todoId));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Story.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -54,7 +58,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Scene");
       }
       var newSubItem = await _mediator.Send(new AddSceneCommand(item.Id, name, description, entryState, exitState, todoId));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Scene.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -68,7 +74,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Beat");
       }
       var newSubItem = await _mediator.Send(new AddBeatCommand(item.Id, name, description, todoId));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Beat.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
     public static async Task AddCharacter(this TreeView _tv, IMediator _mediator, string name, string description) {
@@ -80,7 +88,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Character");
       }
       var newSubItem = await _mediator.Send(new AddCharacterCommand(item.Id, name, description));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Character.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -93,7 +103,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Call Sheet. Needs to be a BeatModel.");
       }
       var newSubItem = await _mediator.Send(new AddCallSheetCommand(item.Id, name, description, todoId));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Call Sheet.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -106,7 +118,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Performance");
       }
       var newSubItem = await _mediator.Send(new AddPerformanceCommand(item.Id, name));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Performance.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -119,7 +133,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Storytime Observed");
       }
       var newSubItem = await _mediator.Send(new AddObservationCommand(item.Id, name, description, todoId));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Observed.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -132,7 +148,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Realms Music Album");
       }
       var newSubItem = await _mediator.Send(new AddMusicAlbumCommand(item.Id, name, description));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Music Album.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -145,7 +163,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Realms Album Track");
       }
       var newSubItem = await _mediator.Send(new AddAlbumTrackCommand(item.Id, name, description));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Album Track.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 
@@ -156,7 +176,9 @@ namespace TheLoomApp.Extensions {
         throw new InvalidOperationException("Invalid node selected for adding Realms Linked On");
       }
       var newSubItem = await _mediator.Send(new AddLinkedOnCommand(item.Id, linkName, linkUrl, linkEmbed, linkIconUrl));
-      if (newSubItem == null) { return; }
+      if (newSubItem == null) { 
+        throw new Exception("Failed to add new Storytime Linked On.");
+      }
       await _tv.AddNewItem(newSubItem);
     }
 

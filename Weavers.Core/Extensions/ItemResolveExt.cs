@@ -38,9 +38,12 @@ namespace Weavers.Core.Extensions {
       var propKey = item.ItemTypeId.GetNamespacePropertyName();
       return propKey != "";
     }
-
+    
     public static bool IsValidRssFolderParent(this ItemDto item) =>
       item.ItemTypeId == (int)WeItemType.OrganizationModel ||
+      item.ItemTypeId == (int)WeItemType.OrgFolderModel ||
+      item.ItemTypeId == (int)WeItemType.ProjectFolderModel ||
+      item.ItemTypeId == (int)WeItemType.RelativeFolderModel ||
       item.ItemTypeId == (int)WeItemType.RssFolderModel || 
       item.ItemTypeId == (int)WeItemType.RssItemModel ||
       item.ItemTypeId == (int)WeItemType.RssLinkedHtmlModel;

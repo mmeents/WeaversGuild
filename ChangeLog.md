@@ -1,5 +1,10 @@
-
 ## Update History
+- Version 160.12.3 12/15/2026
+  - No db update since 160.12, all app updates.
+  - UI Cleanup, removed all empty returns on the adds, so you see an error reason if it fails instead of empty returns.
+  - fixed a couple of drag drop parent issues.
+  - testing finds with new refresh in place.
+  
 - Db 160.12.2 12/14/2026
   - Redesign the main Treeview load from a clear and reload to a two phase sync, removing those that should not be and then adding or updating those that should.
   - Should allow for updates without the tree collapsing.

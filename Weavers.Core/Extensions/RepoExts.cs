@@ -88,6 +88,15 @@ namespace Weavers.Core.Extensions {
       return parentId;
     }
 
+    public static RelationDto GetParentRelation(this ItemDto? item) {
+      if (item == null) throw new Exception("GetParentRelation param Item is null.");
+      var parentRelation = item.IncomingRelations.FirstOrDefault(r => r.RelatedItemId == item.Id);
+      if (parentRelation == null) {
+        throw new Exception($"Parent relation for item with ID {item.Id} not found.");
+      }
+      return parentRelation;
+    }
+
     public static bool IsRepoDirty(this ItemDto? repoItem, int repoId) {
       if (repoItem == null) {
         throw new Exception($"Repo with ID {repoId} not found.");

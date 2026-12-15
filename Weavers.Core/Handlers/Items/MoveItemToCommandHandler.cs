@@ -45,8 +45,7 @@ namespace Weavers.Core.Handlers.Items {
         throw new ArgumentException("Invalid parent type.");
       }
 
-      var linkToParent = item.IncomingRelations.Where(r => validParentTypesByItem.Contains((WeItemType)r.ItemTypeId));
-      var relation = linkToParent.FirstOrDefault();
+      var relation = item.GetParentRelation();      
       if (relation == null) {
         throw new ArgumentException("No valid parent relation found for the item.");
       }

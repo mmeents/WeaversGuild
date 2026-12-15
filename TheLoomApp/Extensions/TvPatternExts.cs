@@ -15,7 +15,9 @@ namespace TheLoomApp.Extensions {
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || (
         item.ItemTypeId != (int)WeItemType.OrganizationModel && item.ItemTypeId != (int)WeItemType.ProjectFolderModel && item.ItemTypeId != (int)WeItemType.RelativeFolderModel)
-      ) { return; }
+      ) { 
+        throw new InvalidOperationException("Invalid item type for adding a pattern.");
+      }
       var added = await mediator.Send(new AddPatternCommand(item.Id, name));
     }
 
@@ -24,7 +26,9 @@ namespace TheLoomApp.Extensions {
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || (
         item.ItemTypeId != (int)WeItemType.PatternModel)
-      ) { return; }
+      ) { 
+        throw new InvalidOperationException("Invalid item type for adding a pattern dimension.");
+      }
       var added = await mediator.Send(new AddPatDimensionCommand(item.Id, name, commaDelimOptions));
     }
 
@@ -33,7 +37,9 @@ namespace TheLoomApp.Extensions {
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || (
         item.ItemTypeId != (int)WeItemType.PatternDimensionModel)
-      ) { return; }
+      ) { 
+        throw new InvalidOperationException("Invalid item type for adding a pattern dimension option.");
+      }
       var added = await mediator.Send(new AddPatDimOptionCommand(item.Id, name));
     }
 
@@ -42,7 +48,9 @@ namespace TheLoomApp.Extensions {
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || (
         item.ItemTypeId != (int)WeItemType.PatternModel)
-      ) { return; }
+      ) { 
+        throw new InvalidOperationException("Invalid item type for getting the next draw.");
+      }
       var added = await mediator.Send(new GetNextDrawCommand(item.Id, todoId));
     }
   }
