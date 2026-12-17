@@ -45,6 +45,16 @@ namespace Weavers.Api.Extensions {
         }
       }).WithName("GetSummary").WithDescription("Get a summary of an item by its ID.");
 
+      group.MapGet("/{itemId}/moreNodes/{start}", async (ISummaryToolsHandler SummaryToolsHandler, int itemId, int start) => {
+        try {
+          var result = await SummaryToolsHandler.MoreNodes(itemId, start);
+          return Results.Ok(result);
+        } catch (Exception ex) {
+          Console.WriteLine($"Error mapping summary endpoints: {ex.Message}");
+          return Results.BadRequest("yea, no. excepted, check logs...");
+        }
+      }).WithName("MoreNodes").WithDescription("Get more nodes for an item by its ID starting from a specific index.");
+
       group.MapGet("/itemContentLines/{itemId}/{startLine}/{count}", async (IMediator mediator, int itemId, int startLine, int count) => {
         try {
           var result = await mediator.Send(new GetContentLinesQuery(itemId, startLine, count));

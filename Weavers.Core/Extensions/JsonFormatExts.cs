@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Weavers.Core.Extensions {
@@ -17,6 +19,15 @@ namespace Weavers.Core.Extensions {
     private static readonly JsonSerializerOptions CondensedOptions = new() {
       WriteIndented = false
     };
+
+    public static readonly JsonSerializerOptions Options = new() {
+      Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+      DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,  // drops "Content":null, "Nodes":null, ...
+      ReferenceHandler = ReferenceHandler.IgnoreCycles
+    };
+
+    public static string ToMcpJson(this object? value) => JsonSerializer.Serialize(value, Options);
+    public static int McpLength(this object? value) => value.ToMcpJson().Length;
 
     /// Reformats an arbitrary JSON string into indented, human-readable form.
     /// Throws JsonException if the input isn't valid JSON — caller decides whether that's worth catching.

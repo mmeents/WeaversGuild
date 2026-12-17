@@ -483,6 +483,15 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 18,
+                            Code = "CmdMoreNodes",
+                            Description = "Retrieve more nodes for an item by its ID omitting nodes before the start index.",
+                            Group = "query",
+                            LegacyId = 1,
+                            McpCode = "moreNodes"
+                        },
+                        new
+                        {
                             Id = 19,
                             Code = "CmdListProjects",
                             Description = "Lists all root level projects.",
@@ -10710,7 +10719,13 @@ namespace Weavers.Core.Migrations
 
             modelBuilder.Entity("Weavers.Core.Models.ItemSummaryDto", b =>
                 {
+                    b.Property<string>("Also")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentHash")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Data")
@@ -10719,17 +10734,23 @@ namespace Weavers.Core.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Lines")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("NodesUp")
+                    b.Property<bool?>("NodesUp")
                         .HasColumnType("bit");
 
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
                     b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Shown")
                         .HasColumnType("int");
 
                     b.Property<int>("TypeId")

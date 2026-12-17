@@ -32,11 +32,11 @@ namespace Weavers.Core.Tools {
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var results = await mediator.Send(new AddGameRoomCommand(parentId, name)) ?? throw new Exception($"Failed to add game room with name '{name}' under parent ID {parentId}.");
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddGameRoomModel, context.ToSummary(results, false, CancellationToken.None));
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error adding game room model: {ex.Message}";
         var opResult = McpOpResult.CreateFailure(Cx.CmdAddGameRoomModel, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -50,11 +50,11 @@ namespace Weavers.Core.Tools {
           throw new Exception($"Failed to add chess game with name '{name}' under game room ID {gameRoomId}.");
         }
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddChessGameModel, context.ToSummary(results, false, CancellationToken.None));
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error adding chess board model: {ex.Message}";
         var opResult = McpOpResult.CreateFailure(Cx.CmdAddChessGameModel, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -64,11 +64,11 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var results = await mediator.Send(new GetChessGameQuery(chessGameId));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdChessGetGame, results);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error getting chess game: {ex.Message}";
         var opResult = McpOpResult.CreateFailure(Cx.CmdChessGetGame, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -78,11 +78,11 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var results = "";
         var opResult = McpOpResult.CreateSuccess(Cx.CmdChessStartGame, results);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error starting chess game: {ex.Message}";
         var opResult = McpOpResult.CreateFailure(Cx.CmdChessStartGame, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -92,11 +92,11 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var results = await mediator.Send(new ChessMakeMoveCommand(chessGameId, move, todoId));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdChessMakeMove, results);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error making chess move: {ex.Message}";
         var opResult = McpOpResult.CreateFailure(Cx.CmdChessMakeMove, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
 
 

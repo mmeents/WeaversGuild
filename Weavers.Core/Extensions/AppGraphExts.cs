@@ -13,27 +13,27 @@ namespace Weavers.Core.Extensions {
       string msg = $"yea sorry, {commandName} failed to return new item for itemid:{id}";
       _logger.LogError(msg);
       var opResult = McpOpResult.CreateFailure(commandName, msg);
-      return JsonSerializer.Serialize(opResult);
+      return opResult.ToMcpJson();
     }
 
     public static string DefaultFailToFindMessage(this ILogger _logger, string commandName, int id) {
       string msg = $"yea sorry, {commandName} failed to find itemid:{id}";
       _logger.LogError(msg);
       var opResult = McpOpResult.CreateFailure(commandName, msg);
-      return JsonSerializer.Serialize(opResult);
+      return opResult.ToMcpJson();
     }
 
     public static string DefaultInvalidParentMessage(this ILogger _logger, string commandName, int id) {
       string msg = $"yea sorry, {commandName} validation failed itemid:{id} is not a valid parent.";
       _logger.LogError(msg);
       var opResult = McpOpResult.CreateFailure(commandName, msg);
-      return JsonSerializer.Serialize(opResult);
+      return opResult.ToMcpJson();
     }
 
     public static string ToOpResult(this Exception ex, ILogger _logger, string commandName, int id, string message) {
       _logger.LogError(ex, $"{commandName} Exception on itemId: {id} with message: {message}");
       var opResult = McpOpResult.CreateFailure(commandName, $"yea sorry, {commandName} excepted on itemid:{id} with error: {message}", ex);
-      return JsonSerializer.Serialize(opResult);
+      return opResult.ToMcpJson();
     }
   }
 }

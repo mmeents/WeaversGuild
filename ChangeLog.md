@@ -1,4 +1,17 @@
-## Update History
+## Update History 
+- Version 160.12.5 12/17/2026
+  - **Requires Mirgations run and Republish Mcp Server after rebuild.**
+    - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.
+    - Rebuild and republish the Mcp Server to allow agents to get the new commands and handlers.  
+  - Attempts content size restrictions in the main Summary handler result model.  
+    - Found Cursor has a limit around 25k chars or so, when exceeded content gets stripped.    
+    - Put a target size in the Cx constants to configure via code.
+    - Updates Tools responses to use relaxed json formatting options.
+    - Updates Tools responses to trim content to adhear to the budget.  utilizing getContentLines and moreNodes to get pages of more content or child node entries.
+    - Adds MoreNodes Mcp Tool.  (is reason for the migration) 
+    - Optimizes results by limiting redundent repetitive info. (drops parentId, NodesUp for kids)
+    - Adds a new property to the result model, Also, to provide additional info on the result.  (like content and child content omitted, showing kids 1-10 of 100, use moreNodes(itemId: 1234, start: 11) for more.)
+    
 - Version 160.12.4 12/15/2026
   - No db update since 160.12, all app updates. 
   - Adds Mediator Log Viewer Tab.
@@ -16,8 +29,7 @@
   - All code in TheLoomApp so no migrations from 12.1, just a rebuild of the app.  
   
 - Db 160.12 12/13/2026 
-  - **Requires Mirgations run and Republish Mcp Server after rebuild.**
-    - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.
+
   - Adds 3 New tools to support editing large files. 
     - [GetContentLines](Documents/CommandHelps/GetContentLines.md) gets a set of lines numbered
     - [ReplaceContent](Documents/CommandHelps/ReplaceContent.md) is a find and replace method for content lines.

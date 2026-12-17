@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
+using Weavers.Core.Extensions;
 
 namespace Weavers.Core.Models {
   public class McpOpResult {
@@ -31,7 +32,7 @@ namespace Weavers.Core.Models {
     }
 
     public override string ToString() {
-      return JsonSerializer.Serialize<McpOpResult>(this);
+      return this.ToMcpJson();
     }
   }
 }

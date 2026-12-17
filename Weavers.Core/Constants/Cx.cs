@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.12.4";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.12.5";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -56,6 +56,14 @@ namespace Weavers.Core.Constants {
        // with it local I can replicate to my set to other long term storage drives to keep backups closer to current.
     public const long SyncStopOutOfSpaceLimit = 100L << 30; // 100 GB, if the free space on the drive is less than this, stop the sync and report an error.  This is to prevent the sync from filling up the drive and causing other problems.
     
+    public const int resultMcpMaxCharLength = 24500;
+    public const int resultMcpMaxLines = 2000;
+    public const int resultMcpFirstRoundTrimChars = 20000;
+    public const int resultMcpFirstRoundChildTrimChars = 1000;
+    public const int resultMcpSecondRoundTrimChars = 5000;
+    public const int resultMcpSecondRoundChildTrimChars = 500;
+
+
 
 
     // Mcp App details.
@@ -156,6 +164,8 @@ namespace Weavers.Core.Constants {
     public const string CmdUpdateItemPropertyDesc = "Update a property of an item by its property ID.";
     public const string CmdDuplicateItem = "duplicateItem";
     public const string CmdDuplicateItemDesc = "Duplicate an item by its ID.";
+    public const string CmdMoreNodes = "moreNodes";
+    public const string CmdMoreNodesDesc = "Retrieve more nodes for an item by its ID omitting nodes before the start index.";
 
     // AppGraphOrgTools commands
     public const string CmdAddOrgDeskRole = "addOrgDeskRole";

@@ -10,6 +10,7 @@ using Weavers.Core.Models;
 using Microsoft.Extensions.Logging;
 using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Constants;
+using Weavers.Core.Extensions;
 
 namespace Weavers.Core.Tools {
   public interface ITodoToolsHandler {
@@ -38,12 +39,12 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var helpText = await mediator.Send(new CompleteTodoCommand(todoId, todoNote, producedItemId));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdCompleteTodo, helpText);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error completing todo for Id {todoId}: {ex.Message}";
         _logger.LogError(ex, errorMessage);
         var opResult = McpOpResult.CreateFailure(Cx.CmdCompleteTodo, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -53,12 +54,12 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var helpText = await mediator.Send(new RejectTodoCommand(todoId, reason));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdRejectTodo, helpText);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error rejecting todo for Id {todoId}: {ex.Message}";
         _logger.LogError(ex, errorMessage);
         var opResult = McpOpResult.CreateFailure(Cx.CmdRejectTodo, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -68,12 +69,12 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var helpText = await mediator.Send(new ReviewPassCommand(todoId, reviewNotes));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdReviewPass, helpText);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error reviewing pass for Id {todoId}: {ex.Message}";
         _logger.LogError(ex, errorMessage);
         var opResult = McpOpResult.CreateFailure(Cx.CmdReviewPass, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
     public async Task<string> ReviewFail(int todoId, string reviewNotes, string changeRequest) {
@@ -82,12 +83,12 @@ namespace Weavers.Core.Tools {
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         var helpText = await mediator.Send(new ReviewFailCommand(todoId, reviewNotes, changeRequest));
         var opResult = McpOpResult.CreateSuccess(Cx.CmdReviewFail, helpText);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error reviewing fails for Id {todoId}: {ex.Message}";
         _logger.LogError(ex, errorMessage);
         var opResult = McpOpResult.CreateFailure(Cx.CmdReviewFail, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 
@@ -98,15 +99,15 @@ namespace Weavers.Core.Tools {
         var itemDto = await mediator.Send(new SetTodoReadyCommand(todoId));
         if (itemDto == null) {
           var opResultNotFound = McpOpResult.CreateFailure(Cx.CmdSetTodoReady, $"Todo item with Id {todoId} not found.");
-          return JsonSerializer.Serialize(opResultNotFound);
+          return opResultNotFound.ToMcpJson();
         }
         var opResult = McpOpResult.CreateSuccess(Cx.CmdSetTodoReady, $"Todo item with Id {todoId} is now marked as ready.");
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       } catch (Exception ex) {
         var errorMessage = $"Error setting todo ready for Id {todoId}: {ex.Message}";
         _logger.LogError(ex, errorMessage);
         var opResult = McpOpResult.CreateFailure(Cx.CmdSetTodoReady, errorMessage, ex);
-        return JsonSerializer.Serialize(opResult);
+        return opResult.ToMcpJson();
       }
     }
 

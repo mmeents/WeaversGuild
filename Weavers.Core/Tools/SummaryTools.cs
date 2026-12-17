@@ -29,6 +29,12 @@ namespace Weavers.Core.Tools {
       [Description("Include item properties")] bool includeProps = true
     ) => await GetTools().GetSummaryDtoById(id, nodesUp, includeProps);
 
+    [McpTool(Cx.CmdMoreNodes, Cx.CmdMoreNodesDesc)]
+    public static async Task<string> MoreNodes(
+      [Description("Item Id to get more nodes for")] int itemId,
+      [Description("The starting node index")] int start
+    ) => await GetTools().MoreNodes(itemId, start);
+
     [McpTool(Cx.CmdGetContentLines, Cx.CmdGetContentLinesDesc)]
     public static async Task<string> GetContentLines(
       [Description("Item Id to get content lines for")] int itemId,

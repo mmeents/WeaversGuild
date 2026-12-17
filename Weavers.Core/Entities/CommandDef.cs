@@ -59,6 +59,7 @@ namespace Weavers.Core.Entities {
     CmdGetSummaryById = 15,
     CmdGetContentLines = 16,
     CmdGetTypeDetails = 17,
+    CmdMoreNodes = 18,  // not implemented yet, so not in the enum.
     CmdListProjects = 19,
 
     CmdUpdateItemName = 21,
@@ -305,6 +306,7 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdGetSummaryById => Cx.CmdGetSummaryById,
         WeCmdType.CmdGetContentLines => Cx.CmdGetContentLines,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGetTypeDetails,
+        WeCmdType.CmdMoreNodes => Cx.CmdMoreNodes,
         WeCmdType.CmdDuplicateItem => Cx.CmdDuplicateItem,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdUpdateItemName,
@@ -425,6 +427,7 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdGetSummaryById => Cx.CmdGroupQuery,
         WeCmdType.CmdGetContentLines => Cx.CmdGroupQuery,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGroupQuery,
+        WeCmdType.CmdMoreNodes => Cx.CmdGroupQuery,
         WeCmdType.CmdDuplicateItem => Cx.CmdGroupModify,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdGroupModify,
@@ -543,6 +546,7 @@ namespace Weavers.Core.Entities {
         WeCmdType.CmdGetSummaryById => Cx.CmdGetSummaryByIdDesc,
         WeCmdType.CmdGetContentLines => Cx.CmdGetContentLinesDesc,
         WeCmdType.CmdGetTypeDetails => Cx.CmdGetTypeDetailsDesc,
+        WeCmdType.CmdMoreNodes => Cx.CmdMoreNodesDesc,
         WeCmdType.CmdDuplicateItem => Cx.CmdDuplicateItemDesc,
 
         WeCmdType.CmdUpdateItemName => Cx.CmdUpdateItemNameDesc,
