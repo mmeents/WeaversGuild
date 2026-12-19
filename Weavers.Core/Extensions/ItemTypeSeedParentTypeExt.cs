@@ -29,6 +29,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.SqlGuidType => WeItemType.SqlTypes,
         WeItemType.SqlVarcharType => WeItemType.SqlTypes,
         WeItemType.SqlNVarcharType => WeItemType.SqlTypes,
+        WeItemType.SqlFloatType => WeItemType.SqlTypes,
         WeItemType.SqlDecimalType => WeItemType.SqlTypes,
         WeItemType.SqlDateTimeType => WeItemType.SqlTypes,
         WeItemType.SqlDateTime2Type => WeItemType.SqlTypes,
@@ -196,6 +197,14 @@ namespace Weavers.Core.Extensions {
         WeItemType.SubmissionInvalid => WeItemType.SubmissionStatus,
         WeItemType.SubmissionAbandoned => WeItemType.SubmissionStatus,
 
+        WeItemType.TestSuiteRunStatus => null,
+        WeItemType.TestSuiteInProgress => WeItemType.TestSuiteRunStatus,
+        WeItemType.TestSuitePassed => WeItemType.TestSuiteRunStatus,
+        WeItemType.TestSuiteFailed => WeItemType.TestSuiteRunStatus,
+        WeItemType.TestSuiteBuildFailed => WeItemType.TestSuiteRunStatus,
+        WeItemType.TestSuiteTimeOut => WeItemType.TestSuiteRunStatus,
+
+
         WeItemType.OrganizationModel => (WeItemType?)null, // A virtual decentralized organization app context. created at startup if it does not exist. 
 
         WeItemType.HarnessAppModel => WeItemType.OrganizationModel,   // A processor core model for the organization. A model of the pc the loom app is running on. 
@@ -246,6 +255,7 @@ namespace Weavers.Core.Extensions {
 
         WeItemType.ProjectFolderModel => WeItemType.OrganizationModel,
         WeItemType.ProjectDocs => WeItemType.ProjectFolderModel,
+        WeItemType.DocRating => WeItemType.ProjectDocs,
         WeItemType.RelativeFolderModel => WeItemType.ProjectFolderModel,
         WeItemType.RelativeFolderDocs => WeItemType.RelativeFolderModel,
         WeItemType.GithubRepoModel => WeItemType.RelativeFolderModel,
@@ -263,8 +273,12 @@ namespace Weavers.Core.Extensions {
         WeItemType.FileConfigModel => WeItemType.RelativeFolderModel,
         WeItemType.FileConfigDocs => WeItemType.FileConfigModel,
 
-     //   WeItemType.FileImageModel => WeItemType.RelativeFolderModel,
-     //   WeItemType.FileImageDocs => WeItemType.FileImageModel,
+        WeItemType.AssetArchiveModel => WeItemType.RelativeFolderModel,
+        WeItemType.OffloadPolicyModel => WeItemType.AssetArchiveModel,
+        WeItemType.ReplicaPolicyModel => WeItemType.AssetArchiveModel,
+
+        //   WeItemType.FileImageModel => WeItemType.RelativeFolderModel,
+        //   WeItemType.FileImageDocs => WeItemType.FileImageModel,
         WeItemType.ComfyMediaFileModel => WeItemType.ComfyOpTodoAttemptModel,
         WeItemType.ComfyServiceModel => WeItemType.HarnessGatewaysModel,
         WeItemType.ComfyWorkflowFolderModel => WeItemType.ComfyServiceModel,
@@ -294,6 +308,9 @@ namespace Weavers.Core.Extensions {
         WeItemType.SolutionDocs => WeItemType.SolutionModel,
         WeItemType.SolutionImportModel => WeItemType.SolutionModel,
 
+        WeItemType.TestSuiteModel => WeItemType.RelativeFolderModel,
+        WeItemType.TestResultModel => WeItemType.TestSuiteModel,
+
         WeItemType.LibraryModel => WeItemType.RelativeFolderModel,
         WeItemType.LibraryDocs => WeItemType.LibraryModel,
         WeItemType.LibPackageRefModel => WeItemType.LibraryModel,
@@ -304,6 +321,7 @@ namespace Weavers.Core.Extensions {
 
         WeItemType.DiImportModel => WeItemType.DependencyInjectionModel,
         WeItemType.DbContextModel => WeItemType.DependencyInjectionModel,
+        WeItemType.DbContextDocs => WeItemType.DbContextModel,
         WeItemType.DbContextEntityImportModel => WeItemType.DbContextModel,
 
         WeItemType.NamespaceModel => WeItemType.LibraryModel,

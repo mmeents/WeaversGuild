@@ -264,8 +264,7 @@ namespace Weavers.Core.Handlers.Presence {
 
         // Ran and produced a response, but never called a close tool. The attempt completed; the TODO did not.
         if (freshTodo != null) {
-          var freshAttempts = freshTodo.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.TodoAttemptModel).ToList();
-          nextAttemptNumber = freshAttempts.Count + 1;
+          var freshAttempts = freshTodo.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.TodoAttemptModel).ToList();          
           if (nextAttemptNumber >= maxAttempts) {
             // last allowed attempt and still not closed → operator couldn't finish in its time-box. Infra fails forward.
             // Call FailTodo BEFORE marking the attempt done, so its LinkContinueTodo still finds this attempt as RunInProgress.
@@ -276,6 +275,7 @@ namespace Weavers.Core.Handlers.Presence {
             result.Status = RunTodoAttemptOutcome.MaxAttemptsReached;
             return result;
           }
+          nextAttemptNumber = freshAttempts.Count + 1;
         }
         // attempts remain → leave the todo InProgress and CurrentTodo set; next scheduler pass retries as Take N+1.
         await _mediator.SetProperty(attempt, Cx.ItStatus, WeItemType.RunCompleted.AsIntString()).ConfigureAwait(false);
@@ -298,7 +298,7 @@ namespace Weavers.Core.Handlers.Presence {
           // attempt != null means we got past config + created the attempt — a genuine invocation failure,
           // not a setup/NotConfigured problem. If it was the last allowed attempt, infra gives up.
           // (FailTodo first, while the attempt is still RunInProgress, so ContinueTodo links; then mark RunFailed.)
-          if (nextAttemptNumber > maxAttempts) {
+          if (nextAttemptNumber >= maxAttempts) {
             await _mediator.Send(new FailTodoCommand(request.TodoId,
               $"Invocation failed on final attempt {nextAttemptNumber}: {ex.Message}"), CancellationToken.None);
           }

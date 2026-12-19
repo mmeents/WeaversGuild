@@ -74,6 +74,8 @@ namespace Weavers.Core.Extensions {
         WeItemType.LinkedOnModel => true,
 
         WeItemType.SolutionModel => true,
+        WeItemType.TestSuiteModel => true,
+        WeItemType.TestResultModel => true,
         WeItemType.LibraryModel => true,
         WeItemType.NamespaceModel => true,
         WeItemType.InterfaceModel => true,
@@ -107,7 +109,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.OrgDeskRolesModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgDeskRolesModel },
         WeItemType.DeskRoleModel => new HashSet<WeItemType> { WeItemType.OrgDeskRolesModel },
 
-        WeItemType.WorkGroupModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.WorkGroupModel },
+        WeItemType.WorkGroupModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel, WeItemType.WorkGroupModel },
         WeItemType.DeskModel => new HashSet<WeItemType> { WeItemType.WorkGroupModel },
 
         WeItemType.TodoModel => new HashSet<WeItemType> { WeItemType.DeskLogModel, WeItemType.DeskModel },
@@ -115,30 +117,30 @@ namespace Weavers.Core.Extensions {
         WeItemType.OrgFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel },
         WeItemType.OrgFileModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel },
 
-        WeItemType.RssFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.RssFolderModel },
+        WeItemType.RssFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel, WeItemType.RssFolderModel },
         WeItemType.RssChannelModel => new HashSet<WeItemType> { WeItemType.RssFolderModel },
         WeItemType.RssItemModel => new HashSet<WeItemType> { WeItemType.RssFolderModel, WeItemType.RssChannelModel },
         WeItemType.RssLinkedHtmlModel => new HashSet<WeItemType> { WeItemType.RssFolderModel, WeItemType.RssItemModel, WeItemType.RssLinkedHtmlModel },
 
-        WeItemType.GameRoomModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.GameRoomModel },
+        WeItemType.GameRoomModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel, WeItemType.GameRoomModel },
         WeItemType.ChessGameModel => new HashSet<WeItemType> { WeItemType.GameRoomModel },
 
-        WeItemType.PatternModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.OrgFolderModel },   // needs icons.
+        WeItemType.PatternModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },   // needs icons.
         WeItemType.PatternDimensionModel => new HashSet<WeItemType> { WeItemType.PatternModel },
         WeItemType.PatternOptionModel => new HashSet<WeItemType> { WeItemType.PatternDimensionModel },
         WeItemType.PatternDrawModel => new HashSet<WeItemType> { WeItemType.PatternModel },
 
         WeItemType.ProjectFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.ProjectFolderModel },
-        WeItemType.RelativeFolderModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.RelativeFolderModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel, },
         WeItemType.GithubRepoModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
         WeItemType.GithubRepoBranchModel => new HashSet<WeItemType> { WeItemType.GithubRepoModel },
 
-        WeItemType.GitFolderModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
-        WeItemType.GitFileModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
+        WeItemType.GitFolderModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
+        WeItemType.GitFileModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
 
-        WeItemType.FileMdModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
-        WeItemType.FileHtmlModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
-        WeItemType.FileConfigModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.FileMdModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
+        WeItemType.FileHtmlModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
+        WeItemType.FileConfigModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
      //   WeItemType.FileImageModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
           
         WeItemType.ComfyServiceModel => new HashSet<WeItemType> { WeItemType.HarnessGatewaysModel },
@@ -146,14 +148,14 @@ namespace Weavers.Core.Extensions {
         WeItemType.ComfyWorkflowTemplate => new HashSet<WeItemType> { WeItemType.ComfyWorkflowFolderModel },
         WeItemType.ComfyWfParamModel => new HashSet<WeItemType> { WeItemType.ComfyWorkflowTemplate },
 
-        WeItemType.ComfyOperationsModel => new HashSet<WeItemType> { WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.ComfyServiceModel },
+        WeItemType.ComfyOperationsModel => new HashSet<WeItemType> { WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel, WeItemType.ComfyServiceModel },
         WeItemType.ComfyOpTodoModel => new HashSet<WeItemType> { WeItemType.ComfyOperationsModel },
         WeItemType.ComfyOpParamModel => new HashSet<WeItemType> { WeItemType.ComfyOpTodoModel },
         WeItemType.ComfyOpTodoAttemptModel => new HashSet<WeItemType> { WeItemType.ComfyOpTodoModel },
         WeItemType.ComfyMediaFileModel => new HashSet<WeItemType> { WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, 
           WeItemType.ComfyOpTodoAttemptModel, WeItemType.RealmModel, WeItemType.StoryRollupModel, WeItemType.MusicAlbumModel, WeItemType.AlbumTrackModel },
 
-        WeItemType.RealmModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.RealmModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.ProjectFolderModel, WeItemType.GitFolderModel, WeItemType.RelativeFolderModel },
         WeItemType.StoryModel => new HashSet<WeItemType> { WeItemType.RealmModel },
         WeItemType.SceneModel => new HashSet<WeItemType> { WeItemType.StoryModel },
         WeItemType.BeatModel => new HashSet<WeItemType> { WeItemType.SceneModel },
@@ -167,10 +169,13 @@ namespace Weavers.Core.Extensions {
         WeItemType.AlbumTrackModel => new HashSet<WeItemType> { WeItemType.MusicAlbumModel },
         WeItemType.LinkedOnModel => new HashSet<WeItemType> { WeItemType.RealmModel, WeItemType.StoryRollupModel, WeItemType.MusicAlbumModel, WeItemType.AlbumTrackModel },
 
-        WeItemType.SolutionModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.SolutionModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
         WeItemType.SolutionImportModel => new HashSet<WeItemType> { WeItemType.SolutionModel },
 
-        WeItemType.LibraryModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.TestSuiteModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
+        WeItemType.TestResultModel => new HashSet<WeItemType> { WeItemType.TestSuiteModel },
+
+        WeItemType.LibraryModel => new HashSet<WeItemType> { WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
         WeItemType.LibPackageRefModel => new HashSet<WeItemType> { WeItemType.LibraryModel },
         WeItemType.LibLibraryRefModel => new HashSet<WeItemType> { WeItemType.LibraryModel },
         WeItemType.DependencyInjectionModel => new HashSet<WeItemType> { WeItemType.LibraryModel },
@@ -197,7 +202,7 @@ namespace Weavers.Core.Extensions {
         WeItemType.EntityInboundNavigationModel => new HashSet<WeItemType> { WeItemType.EntityClassModel },
         WeItemType.EntityConfigurationModel => new HashSet<WeItemType> { WeItemType.EntityClassModel },
 
-        WeItemType.SurveyModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel },
+        WeItemType.SurveyModel => new HashSet<WeItemType> { WeItemType.OrganizationModel, WeItemType.OrgFolderModel, WeItemType.ProjectFolderModel, WeItemType.RelativeFolderModel, WeItemType.GitFolderModel },
         WeItemType.QuestionModel => new HashSet<WeItemType> { WeItemType.SurveyModel },  
         WeItemType.OptionModel => new HashSet<WeItemType> { WeItemType.QuestionModel },
         WeItemType.SubmissionModel => new HashSet<WeItemType> { WeItemType.SurveyModel },

@@ -1,7 +1,17 @@
 ## Update History 
-- Version 160.12.5 12/17/2026
-  - **Requires Mirgations run and Republish Mcp Server after rebuild.**
+- Version 160.12.7 - 12/18/2026
+  - **Requires Mirgations run.**
     - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.
+  - changes prop added in 12.6 from options to filter.
+  - Adds additional properties to the TestSuite and TestRun objects.
+  - Adds AddTestSuite and Run Test Suite menu items to the tree view in TheLoomApp, verified runnable.  
+- Version 160.12.6 - uncommited migration.
+  - Adds Migration to add TestSuite and TestRun types and operations to support unit tests.
+  - Adds Base WeaverGuild.Tests project to hold the tests and run as a test suite.  
+  - Work in progress, need to figure out how best to work tesing into a code and review process.
+    - Plan to add support for running tests via the MCP tool via the CPU line... Next commit maybe. 
+  
+- Version 160.12.5 12/17/2026  
     - Rebuild and republish the Mcp Server to allow agents to get the new commands and handlers.  
   - Attempts content size restrictions in the main Summary handler result model.  
     - Found Cursor has a limit around 25k chars or so, when exceeded content gets stripped.    

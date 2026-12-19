@@ -4715,6 +4715,137 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 2115945318L,
+                            DefaultValue = "",
+                            EditorTypeId = 5,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1195,
+                            Key = "FilePath",
+                            Rank = 1,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 633867849L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1195,
+                            Key = "Filter",
+                            Rank = 2,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1886314077L,
+                            DefaultValue = "60",
+                            EditorTypeId = 3,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1195,
+                            Key = "TimeoutSec",
+                            Rank = 4,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1728033161L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "CommitSha",
+                            Rank = 1,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1386919594L,
+                            DefaultValue = "381",
+                            EditorTypeId = 10,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "Status",
+                            Rank = 2,
+                            ReferenceItemTypeId = 380,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1886048626L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "ExitCode",
+                            Rank = 3,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1029934029L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "Duration",
+                            Rank = 4,
+                            ValueDataTypeId = 54
+                        },
+                        new
+                        {
+                            Id = 1802463924L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "PassedCount",
+                            Rank = 5,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1373628261L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "FailedCount",
+                            Rank = 6,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
+                            Id = 1275901674L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            IsVisible = true,
+                            ItemTypeId = 1196,
+                            Key = "SkippedCount",
+                            Rank = 7,
+                            ValueDataTypeId = 57
+                        },
+                        new
+                        {
                             Id = 1897614528L,
                             DefaultValue = "",
                             EditorTypeId = 4,
@@ -7079,7 +7210,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "SqlFloatType",
-                            ParentTypeId = 18,
+                            ParentTypeId = 10,
                             Rank = 0
                         },
                         new
@@ -8727,6 +8858,77 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 380,
+                            Description = "Testing Statuses",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteRunStatus",
+                            Rank = 27
+                        },
+                        new
+                        {
+                            Id = 381,
+                            Description = "Test Suite In Progress",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteInProgress",
+                            ParentTypeId = 380,
+                            Rank = 1
+                        },
+                        new
+                        {
+                            Id = 382,
+                            Description = "Test Suite Passed",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuitePassed",
+                            ParentTypeId = 380,
+                            Rank = 2
+                        },
+                        new
+                        {
+                            Id = 383,
+                            Description = "Test Suite Failed",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteFailed",
+                            ParentTypeId = 380,
+                            Rank = 3
+                        },
+                        new
+                        {
+                            Id = 385,
+                            Description = "Test Suite Build Failed",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteBuildFailed",
+                            ParentTypeId = 380,
+                            Rank = 4
+                        },
+                        new
+                        {
+                            Id = 387,
+                            Description = "Test Suite Time Out",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteTimeOut",
+                            ParentTypeId = 380,
+                            Rank = 5
+                        },
+                        new
+                        {
                             Id = 1000,
                             Description = "Organization",
                             EditorTypeId = -1,
@@ -9189,7 +9391,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "DocRating",
-                            ParentTypeId = 1107,
+                            ParentTypeId = 1101,
                             Rank = 0
                         },
                         new
@@ -9345,7 +9547,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "AssetArchiveModel",
-                            ParentTypeId = 1145,
+                            ParentTypeId = 1110,
                             Rank = 1145
                         },
                         new
@@ -9357,7 +9559,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "OffloadPolicyModel",
-                            ParentTypeId = 1146,
+                            ParentTypeId = 1145,
                             Rank = 1146
                         },
                         new
@@ -9369,7 +9571,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "ReplicaPolicyModel",
-                            ParentTypeId = 1147,
+                            ParentTypeId = 1145,
                             Rank = 1147
                         },
                         new
@@ -9674,6 +9876,30 @@ namespace Weavers.Core.Migrations
                         },
                         new
                         {
+                            Id = 1195,
+                            Description = "Test Suite, runnable dotnet test csproj",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestSuiteModel",
+                            ParentTypeId = 1110,
+                            Rank = 1195
+                        },
+                        new
+                        {
+                            Id = 1196,
+                            Description = "Test Result",
+                            EditorTypeId = -1,
+                            IconName = "",
+                            IsReadOnly = false,
+                            IsVisible = true,
+                            Name = "TestResultModel",
+                            ParentTypeId = 1195,
+                            Rank = 1196
+                        },
+                        new
+                        {
                             Id = 1200,
                             Description = "Library",
                             EditorTypeId = 4,
@@ -9777,7 +10003,7 @@ namespace Weavers.Core.Migrations
                             IsReadOnly = false,
                             IsVisible = true,
                             Name = "DbContextDocs",
-                            ParentTypeId = 1311,
+                            ParentTypeId = 1310,
                             Rank = 1
                         },
                         new

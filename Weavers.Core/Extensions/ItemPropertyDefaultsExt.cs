@@ -518,6 +518,21 @@ namespace Weavers.Core.Extensions {
           new() {Rank = 2, Key = Cx.ItProjectGuid, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String }
         }
       },
+      { WeItemType.TestSuiteModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 1, Key = Cx.ItFilePath, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.FileName },
+          new() {Rank = 2, Key = Cx.ItFilter, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() {Rank = 4, Key = Cx.ItTimeoutSec, DefaultValue = "60", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Integer },
+        }
+      },
+      { WeItemType.TestResultModel, new List<ItemPropertyDefault>(){ 
+          new() {Rank = 1, Key = Cx.ItCommitSha, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() {Rank = 2, Key = Cx.ItStatus, DefaultValue = WeItemType.TestSuiteInProgress.AsIntString(), ValueDataTypeId=(int)WeDataType.Int,ReferenceItemTypeId=(int)WeItemType.TestSuiteRunStatus, EditorTypeId=(int)WeEditorType.LookupTypeEditor },
+          new() {Rank = 3, Key = Cx.ItExitCode, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() {Rank = 4, Key = Cx.ItDuration, DefaultValue = "", ValueDataTypeId=(int)WeDataType.StrAscii, EditorTypeId=(int)WeEditorType.String },
+          new() {Rank = 5, Key = Cx.ItPassedCount, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Integer },
+          new() {Rank = 6, Key = Cx.ItFailedCount, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Integer },
+          new() {Rank = 7, Key = Cx.ItSkippedCount, DefaultValue = "0", ValueDataTypeId=(int)WeDataType.Int, EditorTypeId=(int)WeEditorType.Integer },
+      } },
       {
         WeItemType.LibraryModel,
         new List<ItemPropertyDefault>(){

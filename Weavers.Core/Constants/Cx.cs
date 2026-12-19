@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.12.5";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.12.7";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -55,14 +55,10 @@ namespace Weavers.Core.Constants {
        // My account for example is 200 gb and 36k files so I need to adjust accordingly or else 36 syncs later to bring it all local.  
        // with it local I can replicate to my set to other long term storage drives to keep backups closer to current.
     public const long SyncStopOutOfSpaceLimit = 100L << 30; // 100 GB, if the free space on the drive is less than this, stop the sync and report an error.  This is to prevent the sync from filling up the drive and causing other problems.
-    
-    public const int resultMcpMaxCharLength = 24500;
-    public const int resultMcpMaxLines = 2000;
-    public const int resultMcpFirstRoundTrimChars = 20000;
-    public const int resultMcpFirstRoundChildTrimChars = 1000;
-    public const int resultMcpSecondRoundTrimChars = 5000;
-    public const int resultMcpSecondRoundChildTrimChars = 500;
 
+    // MCP result limits, to avoid sending too much data back to the client.  The MCP server will trim the results if they exceed these limits.
+    public const int resultMcpMaxCharLength = 24500;
+    public const int resultMcpMaxLines = 2000;    
 
 
 
@@ -98,9 +94,7 @@ namespace Weavers.Core.Constants {
     public const int MaxLogChars = 10_000;
     public const double DefaultTemperature = 0.76;  // todo: need to make this configurable per model, maybe per request.
     public const int DefaultLmStudioContextLength = 60000;  // this is default that sets the model contextLength property. 60k is target for my hardware, adjust accordingly.
-    public const int DefaultSummaryMaxLength = 20000;  // cut off guard on the SummaryDto content results to tool calls. anything larger than this and content is not returned.
-    // protects llms from being slammed with a huge file larger than their context.
-    public const int intPropertyLabelLeft = 116; // left margin for the left edge of the property editors in the PropertiesTabs control. 
+    public const int intPropertyLabelLeft = 127; // left margin for the left edge of the property editors in the PropertiesTabs control. 
     public const int NameFieldMaxLength = 500;  // Item Name column width and guard.
     public const long MaxImportFileSize = 512 * 1024; // 512 KB limit for the git file sync import, to avoid large files being imported into the org graph.
 
@@ -425,7 +419,7 @@ namespace Weavers.Core.Constants {
     public const string ItCode = "Code";
     public const string ItServiceInput = "ServiceInput";
     public const string ItServiceOutput = "ServiceOutput";
-
+    public const string ItCommitSha = "CommitSha";
     public const string ItCoverImgPrompt = "CoverImgPrompt";
     public const string ItCoverImgUrl = "CoverImgUrl";
     public const string ItConfirmedReady = "Ready";
@@ -448,8 +442,11 @@ namespace Weavers.Core.Constants {
     public const string ItEntrySha = "EntrySha";
     public const string ItEntryState = "EntryState";
     public const string ItExitState = "ExitState";
+    public const string ItExitCode = "ExitCode";
+    public const string ItDuration = "Duration";
     public const string ItExpires = "Expires";
     public const string ItExportOnWrite = "ExportOnWrite";
+    public const string ItFilter = "Filter";
     public const string ItFilePath = "FilePath";
     public const string ItFileExt = "FileExt";
     public const string ItFileSize = "FileSize";
@@ -555,6 +552,9 @@ namespace Weavers.Core.Constants {
     public const string ItRating = "Rating";
     public const string ItRealm = "Realm";
     public const string ItReplacedBy = "ReplacedBy";
+    public const string ItPassedCount = "PassedCount";
+    public const string ItFailedCount = "FailedCount";
+    public const string ItSkippedCount = "SkippedCount";
     public const string ItPublishedUrl = "PublishedUrl";
     public const string ItProduced = "Produced";
     public const string ItRepoItemId = "RepoItemId";

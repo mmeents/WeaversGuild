@@ -188,6 +188,13 @@ namespace Weavers.Core.Extensions {
         WeItemType.SubmissionInvalid => "Invalid",
         WeItemType.SubmissionAbandoned => "Abandoned",
 
+        WeItemType.TestSuiteRunStatus => "Testing Statuses",
+        WeItemType.TestSuiteInProgress => "Test Suite In Progress",
+        WeItemType.TestSuitePassed => "Test Suite Passed",
+        WeItemType.TestSuiteFailed => "Test Suite Failed",
+        WeItemType.TestSuiteBuildFailed => "Test Suite Build Failed",
+        WeItemType.TestSuiteTimeOut => "Test Suite Time Out",
+
         WeItemType.OrganizationModel => "Organization", // A virtual decentralized organization app context. created at startup if it does not exist. 
         WeItemType.HarnessAppModel => "App Harness",
         WeItemType.HarnessSessionsModel => "Sessions",
@@ -274,6 +281,9 @@ namespace Weavers.Core.Extensions {
         WeItemType.SolutionModel => "Solution",
         WeItemType.SolutionDocs => "Solution Documentation",
         WeItemType.SolutionImportModel => "Solution Import",
+
+        WeItemType.TestSuiteModel => "Test Suite, runnable dotnet test csproj",
+        WeItemType.TestResultModel => "Test Result",
 
         WeItemType.LibraryModel => "Library",        
         WeItemType.LibraryDocs => "Library Documentation",

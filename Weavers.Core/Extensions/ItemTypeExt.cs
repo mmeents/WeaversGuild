@@ -96,6 +96,8 @@ namespace Weavers.Core.Extensions {
 
         WeItemType.SolutionModel => 13,
         WeItemType.SolutionImportModel => 15,
+        WeItemType.TestSuiteModel => 19,
+        WeItemType.TestResultModel => 24,
         WeItemType.LibraryModel => 12,
         WeItemType.LibPackageRefModel => 15,
         WeItemType.LibLibraryRefModel => 15,
@@ -235,7 +237,8 @@ namespace Weavers.Core.Extensions {
           WeItemType.ArchiveStorageModels,
           WeItemType.SurveyStatus,
           WeItemType.QuestionTypes,
-          WeItemType.SubmissionStatus
+          WeItemType.SubmissionStatus,
+          WeItemType.TestSuiteRunStatus
       };
       return lookupTypes;
     }
@@ -347,6 +350,7 @@ namespace Weavers.Core.Extensions {
         (int)WeItemType.StoryRollupModel => true,
         (int)WeItemType.MusicAlbumModel => true,
         (int)WeItemType.AlbumTrackModel => true,
+        (int)WeItemType.TestResultModel => true,
         _ => false
       };
     }

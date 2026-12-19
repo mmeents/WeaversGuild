@@ -197,6 +197,14 @@ namespace Weavers.Core.Enums {
       SubmissionInvalid = 373,
       SubmissionAbandoned = 374,
 
+    TestSuiteRunStatus = 380,      
+      TestSuiteInProgress = 381,
+      TestSuitePassed = 382,
+      TestSuiteFailed = 383,
+      TestSuiteBuildFailed = 385,
+      TestSuiteTimeOut = 387,
+
+
 
     // below are the main tree view nodes for the app. 
     OrganizationModel = 1000, // A virtual decentralized organization app context. created at startup if it does not exist. 
@@ -307,9 +315,13 @@ namespace Weavers.Core.Enums {
          AlbumTrackModel = 1186, // information node about the child ComfyMediaFileModel that is a track in the album.
        LinkedOnModel = 1187,
 
-    SolutionModel = 1190, 
+      SolutionModel = 1190, 
         SolutionDocs = 1191,
         SolutionImportModel = 1192, // import Libraries, apps, apis, mcps into a solution.
+
+      TestSuiteModel = 1195,  // a test suite is a collection of tests that can be run together.
+        TestResultModel = 1196,  // a test result is a record of the outcome of a test run.
+
 
       LibraryModel = 1200,     // name of project is root namespace.         
         LibraryDocs = 1201,

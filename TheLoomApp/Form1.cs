@@ -57,10 +57,8 @@ namespace TheLoomApp {
     private readonly IAppSettingService _settings;
     private AppSessionResponse? _sessionDetails = null;
     private bool _inResize = false;
-    private bool _ItemTabDirty = false;
-    private bool _RelationTabDirty = false;
-    private bool _inSetupTpItems = false;
-    private bool _isExpanding = false;
+    private bool _ItemTabDirty = false;    
+    private bool _inSetupTpItems = false;    
     private int _defaultAppTodoId = 0;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -999,6 +997,8 @@ namespace TheLoomApp {
         miAddSolutionImport.Visible = false;
         miAddFile.Visible = false;
         miAddLibrary.Visible = false;
+        miAddTestSuite.Visible = false;
+        miRunTestSuite.Visible = false;
         miAddDiModel.Visible = false;
         miAddNamespace.Visible = false;
         miAddClass.Visible = false;
@@ -1107,6 +1107,8 @@ namespace TheLoomApp {
         miAddSolution.Visible = itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel;
         miAddSolutionImport.Visible = itemType == WeItemType.SolutionModel;
         miAddFile.Visible = itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel;
+        miAddTestSuite.Visible = itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel;
+        miRunTestSuite.Visible = itemType == WeItemType.TestSuiteModel;
         miAddLibrary.Visible = itemType == WeItemType.ProjectFolderModel || itemType == WeItemType.RelativeFolderModel;
         miAddDiModel.Visible = itemType == WeItemType.LibraryModel && !hasDiModel;
         miAddNamespace.Visible = itemType == WeItemType.LibraryModel || itemType == WeItemType.NamespaceModel;
@@ -1960,6 +1962,34 @@ namespace TheLoomApp {
       }
     }
 
+    private async void miAddTestSuite_Click(object sender, EventArgs e) {
+      try {
+
+        using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.TestSuiteModel);
+        if (dlg.ShowDialog() == DialogResult.OK) {
+          var newItemName = dlg.ItemName;
+          var newItemFilePath = dlg?.RemoteUrl ?? "";
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddTestSuite(mediator, newItemName, newItemFilePath);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage("Failed to add test suite - error: " + ex.Message);
+        MessageBox.Show($"Error adding test suite: {ex.Message}", "Add Test Suite failed");
+      }
+    }
+
+    private async void miRunTestSuite_Click(object sender, EventArgs e) {
+      try {
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.RunTestSuite(mediator);
+      } catch (Exception ex) {
+        DoLogMessage("Failed to run test suite - error: " + ex.Message);
+        MessageBox.Show($"Error running test suite: {ex.Message}", "Run Test Suite failed");
+      }
+    }
 
     private async void miAddLibrary_Click(object sender, EventArgs e) {
       try {
@@ -1977,6 +2007,7 @@ namespace TheLoomApp {
         MessageBox.Show($"Error adding library: {ex.Message}", "Add Library Failed");
       }
     }
+
     private async void miAddDiModel_Click(object sender, EventArgs e) {
       try {
         await tvKb.AddDiModel(_appClassService);
@@ -4333,7 +4364,7 @@ namespace TheLoomApp {
       }
       tRunArchiveLine.Enabled = true;
     }
-       
+
 
     #endregion
 
@@ -4341,7 +4372,7 @@ namespace TheLoomApp {
 
     private void splitContainer4_Panel1_Resize(object sender, EventArgs e) {
       btnLogRefresh.Left = scLogViewerRoot.Panel1.Width - btnLogRefresh.Width - 10;
-      lvLog.Height = scLogViewerRoot.Panel1.Height - btnLogRefresh.Top - btnLogRefresh.Height - 10;      
+      lvLog.Height = scLogViewerRoot.Panel1.Height - btnLogRefresh.Top - btnLogRefresh.Height - 10;
     }
 
 
@@ -4369,7 +4400,7 @@ namespace TheLoomApp {
       lvLog.Columns.Add("Session", 60, HorizontalAlignment.Right);
       lvLog.Columns.Add("Error", 400);
       lvLog.RetrieveVirtualItem += LvLog_RetrieveVirtualItem;
-     // lvLog.SelectedIndexChanged += LvLog_SelectedIndexChanged;
+      // lvLog.SelectedIndexChanged += LvLog_SelectedIndexChanged;
       btnLogRefresh.Click += async (_, _) => await RenderLogAsync();
     }
 
@@ -4486,6 +4517,8 @@ namespace TheLoomApp {
       lvLog.SelectedIndices.Clear();
       lvLog.SelectedIndices.Add(idx);
     }
+
+
 
     #endregion
 

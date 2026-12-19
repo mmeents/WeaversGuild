@@ -1,0 +1,114 @@
+﻿using MediatR;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Weavers.Core.Constants;
+using Weavers.Core.Enums;
+using Weavers.Core.Extensions;
+using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.Pipeline;
+using Weavers.Core.Handlers.Presence;
+using Weavers.Core.Models;
+using Weavers.Core.Service;
+
+namespace Weavers.Core.Handlers.Testing {
+
+  public record RunTestSuiteCommand(int TestSuiteId) : IRequest<ItemDto?>;
+  public class RunTestSuiteCommandHandler : IRequestHandler<RunTestSuiteCommand, ItemDto?> {
+    private readonly IMediator _mediator;
+    private readonly FabricDbContext _context;
+    private readonly ILogger<RunTestSuiteCommandHandler> _logger;
+    public RunTestSuiteCommandHandler(FabricDbContext context, ILogger<RunTestSuiteCommandHandler> logger, IMediator mediator) {
+      _context = context;
+      _logger = logger;
+      _mediator = mediator;
+    }
+    public async Task<ItemDto?> Handle(RunTestSuiteCommand request, CancellationToken cancellationToken) {
+
+      if (request.TestSuiteId <= 0) {
+        throw new Exception($"Invalid Test Suite Id {request.TestSuiteId}");
+      }
+      var testSuite = await _context.GetItemDtoById(request.TestSuiteId);
+      if (testSuite == null) {
+        throw new Exception($"Test Suite with Id {request.TestSuiteId} not found");
+      }
+      if (testSuite.ItemTypeId != (int)WeItemType.TestSuiteModel) {
+        throw new Exception($"Item with Id {request.TestSuiteId} is not a Test Suite");
+      }
+
+      var filePath = testSuite.Properties.FirstOrDefault(p => p.Name == Cx.ItFilePath)?.Value;
+      if (string.IsNullOrWhiteSpace(filePath)) {
+        throw new Exception($"Test Suite with Id {request.TestSuiteId} does not have a valid file path");
+      }
+      if (!File.Exists(filePath)) {
+        throw new Exception($"Test Suite with Id {request.TestSuiteId} has a file path that does not exist: {filePath}");
+      }
+
+      var options = testSuite.Properties.FirstOrDefault(p => p.Name == Cx.ItOption)?.Value ?? "";
+      var optionList = options.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+      if (!int.TryParse(testSuite.Properties.FirstOrDefault(p => p.Name == Cx.ItTimeoutSec)?.Value, out int timeoutSec)) {
+        timeoutSec = 60; // default to 60 seconds if not specified
+      }
+
+      var workingFolder = Path.GetDirectoryName(filePath);
+      var fileName = Path.GetFileName(filePath);
+
+      var psi = new ProcessStartInfo {
+        FileName = "dotnet",
+        WorkingDirectory = workingFolder,        
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        UseShellExecute = false,
+        CreateNoWindow = false
+
+      };
+      psi.ArgumentList.Add("test");
+      psi.ArgumentList.Add(fileName);
+      foreach (var option in optionList) {
+        psi.ArgumentList.Add(option);
+      }
+
+      using var process = new Process { StartInfo = psi };
+      try {        
+        process.Start();
+
+        var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+        await process.WaitForExitAsync(cancellationToken);
+        var output = await outputTask;
+        var error = await errorTask;
+
+        if (process.ExitCode != 0)
+          throw new Exception($"dotnet test exited with code {process.ExitCode}: {error}");
+
+        var combinedOutput = string.IsNullOrEmpty(error) ? output : output + "\n" + error;
+
+        var nextAttemptNumber = testSuite.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.TestResultModel).Count() + 1;
+        var attempt = await _mediator.Send(
+           new CreateRelatedItemCommand(testSuite.Id, (int)WeRelationTypes.Contains,
+             (int)WeItemType.TestResultModel, $"Attempt {nextAttemptNumber}", combinedOutput, "{}"), cancellationToken).ConfigureAwait(false);
+
+        if (attempt == null) {
+          throw new Exception($"Failed to create Test Result item for Test Suite {testSuite.Id}");
+        }
+
+      } catch (OperationCanceledException) {
+        KillTree(process);
+        throw;
+      } catch (Exception ex) {
+        KillTree(process);
+        throw;
+      }
+
+      throw new NotImplementedException();
+    }
+
+    private static void KillTree(Process process) {
+      try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+    }
+  }
+}

@@ -78,6 +78,7 @@
       miAddSolution = new ToolStripMenuItem();
       miAddSolutionImport = new ToolStripMenuItem();
       miAddFile = new ToolStripMenuItem();
+      miAddTestSuite = new ToolStripMenuItem();
       miAddLibrary = new ToolStripMenuItem();
       miAddDiModel = new ToolStripMenuItem();
       miAddNamespace = new ToolStripMenuItem();
@@ -281,6 +282,7 @@
       tSwarm = new System.Windows.Forms.Timer(components);
       tLog = new System.Windows.Forms.Timer(components);
       tRunArchiveLine = new System.Windows.Forms.Timer(components);
+      miRunTestSuite = new ToolStripMenuItem();
       ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
       splitContainer1.Panel1.SuspendLayout();
       splitContainer1.Panel2.SuspendLayout();
@@ -412,9 +414,9 @@
       // cmsTreeMenus
       // 
       cmsTreeMenus.ImageScalingSize = new Size(20, 20);
-      cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miAddSurvey, miAddQuestion, miAddOption, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem });
+      cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddTestSuite, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miAddSurvey, miAddQuestion, miAddOption, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem, miRunTestSuite });
       cmsTreeMenus.Name = "cmsTreeMenus";
-      cmsTreeMenus.Size = new Size(212, 1584);
+      cmsTreeMenus.Size = new Size(212, 1650);
       // 
       // miReloadTree
       // 
@@ -749,6 +751,13 @@
       miAddFile.Size = new Size(211, 22);
       miAddFile.Text = "Add File";
       miAddFile.Click += miAddFile_Click;
+      // 
+      // miAddTestSuite
+      // 
+      miAddTestSuite.Name = "miAddTestSuite";
+      miAddTestSuite.Size = new Size(211, 22);
+      miAddTestSuite.Text = "Add Test Suite";
+      miAddTestSuite.Click += miAddTestSuite_Click;
       // 
       // miAddLibrary
       // 
@@ -2832,7 +2841,7 @@
     '\''
   };
       tbLogInput.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      tbLogInput.AutoScrollMinSize = new Size(131, 14);
+      tbLogInput.AutoScrollMinSize = new Size(106, 14);
       tbLogInput.BackBrush = null;
       tbLogInput.CharHeight = 14;
       tbLogInput.CharWidth = 8;
@@ -2873,7 +2882,7 @@
     '\''
   };
       tbLogOutput.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      tbLogOutput.AutoScrollMinSize = new Size(171, 14);
+      tbLogOutput.AutoScrollMinSize = new Size(146, 14);
       tbLogOutput.BackBrush = null;
       tbLogOutput.CharHeight = 14;
       tbLogOutput.CharWidth = 8;
@@ -2967,6 +2976,13 @@
       // tRunArchiveLine
       // 
       tRunArchiveLine.Tick += tRunArchiveLine_Tick;
+      // 
+      // miRunTestSuite
+      // 
+      miRunTestSuite.Name = "miRunTestSuite";
+      miRunTestSuite.Size = new Size(211, 22);
+      miRunTestSuite.Text = "Run Test Suite";
+      miRunTestSuite.Click += miRunTestSuite_Click;
       // 
       // Form1
       // 
@@ -3310,5 +3326,7 @@
     private FastColoredTextBoxNS.FastColoredTextBox tbLogOutput;
     private ListView lvLog;
     private Button btnLogRefresh;
+    private ToolStripMenuItem miAddTestSuite;
+    private ToolStripMenuItem miRunTestSuite;
   }
 }

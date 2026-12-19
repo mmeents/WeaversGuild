@@ -7,6 +7,7 @@ using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Chess;
 using Weavers.Core.Handlers.Cache;
+using Weavers.Core.Handlers.Testing;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Handlers.Pattern;
@@ -109,6 +110,33 @@ namespace TheLoomApp.Extensions {
       }
       await _tv.AddNewItem(newSubItem);      
     }
+
+    public static async Task AddTestSuite(this TreeView _tv, IMediator mediator, string name, string filePath) {
+      ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
+      var item = _selectedNode?.Item;
+      if (_selectedNode == null || item == null || !item.IsValidFolderParent()) {
+        throw new InvalidOperationException("Invalid item type for adding a test suite.");
+      }
+      var newSubItem = await mediator.Send(new AddTestSuiteCommand(item.Id, name, filePath, "", 30));
+      if (newSubItem == null) {
+        throw new Exception("Failed to add new test suite.");
+      }
+      await _tv.AddNewItem(newSubItem);
+    }
+
+    public static async Task RunTestSuite(this TreeView _tv, IMediator mediator) {
+      ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
+      var item = _selectedNode?.Item;
+      if (_selectedNode == null || item == null || item.ItemTypeId != (int)WeItemType.TestSuiteModel) {
+        throw new InvalidOperationException("Invalid item type for running a test suite.");
+      }
+      var newSubItem = await mediator.Send(new RunTestSuiteCommand(item.Id));
+      if (newSubItem == null) {
+        throw new Exception("Failed to run test suite.");
+      }
+      await _tv.AddNewItem(newSubItem);
+    }
+
 
     public static async Task AddMdFile(this TreeView _tv, IAppGraphFileService graphSrvs, string name, string? content = null) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;

@@ -65,6 +65,16 @@ namespace TheLoomApp {
         lbItemType.Visible = true;
       }
 
+      if (_targetTypeToCreate == WeItemType.TestSuiteModel) {
+        edDbTableName.Top = edName.Top + edName.Height + 10;
+        edDbTableName.Left = edName.Left;
+        lbDbTableName.Top = edDbTableName.Top;
+        lbDbTableName.Text = "csproj file:";
+        lbDbTableName.Left = edName.Left - lbDbTableName.Width - 6;
+        edDbTableName.Visible = true;
+        lbDbTableName.Visible = true;
+      }
+
       if (_targetTypeToCreate == WeItemType.ClassPropertyModel) {
         cbDataType.Top = edName.Top + edName.Height + 10;
         cbDataType.Left = edName.Left;

@@ -79,12 +79,7 @@ namespace Weavers.Core.Handlers.Todo {
       if (onSuccessDesk == null) return result.CreateFailure("OnSuccessSendTo desk not found.");
       var isDeskActive = onSuccessDesk.Properties.FirstOrDefault(p => p.Name == Cx.ItEnabled)?.Value.AsBoolean();
       
-      // update the todo item save the note, status at end.
-      var todoCloseReasonProp = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItCloseReason);
-      if (todoCloseReasonProp != null) {
-        todoCloseReasonProp.Value = request.TodoNote;
-        await todoCloseReasonProp.SaveProp(todoItem, _mediator);
-      }
+
 
       // create new todo on the onSuccessDesk with the same note and link it to the completed todo item.
       var name = "";
@@ -96,120 +91,145 @@ namespace Weavers.Core.Handlers.Todo {
       } else {
         var nextRank = await _mediator.Send(new GetNextItemRankQuery(onSuccessDesk.Id)) + 1;
         name = $"Todo {nextRank} fromId:{todoItem.Id}";
-      }      
+      }
+
+      // create new todo item on the onSuccessDesk.
       var newTodoItem = await _mediator.Send(
         new CreateRelatedItemCommand(onSuccessDesk.Id, (int)WeRelationTypes.Contains,
           (int)WeItemType.TodoModel, name, "", "{}"));
+
       if (newTodoItem == null) {
         return result.CreateFailure("Failed to create new todo item on the OnSuccessSendTo desk.");
-      }      
+      }
 
-      // find inprogress TodoAttempt relation and update it's ItContinueTodo property.
-      string runInProgressType = WeItemType.RunInProgress.AsIntString();
-      ItemDto? inProgressTodoAttempt = null;
-      List<int> attemptIds = new List<int>();
-      foreach (var rel in todoItem.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.TodoAttemptModel)) {
-        var attemptId = rel?.RelatedItemId ?? 0;
-        if (attemptId > 0) {
-          attemptIds.Add(attemptId);
-        }        
-      }
-      List<ItemDto> attemptItems = new List<ItemDto>();
-      if (attemptIds.Count != 0) {
-        attemptItems = await _mediator.Send(new GetItemsByIdsQuery(attemptIds), cancellationToken);
-      }
-      foreach (var attemptItem in attemptItems) {
-        if (attemptItem != null) {
-          var attemptStatusStr = attemptItem.Properties.FirstOrDefault(p => p.Name == Cx.ItStatus)?.Value;
-          if (attemptStatusStr != null && attemptStatusStr == runInProgressType) {
-            inProgressTodoAttempt = attemptItem; // found.
-            break;
+      try {
+        // find inprogress TodoAttempt relation and update it's ItContinueTodo property.
+        string runInProgressType = WeItemType.RunInProgress.AsIntString();
+        ItemDto? inProgressTodoAttempt = null;
+        List<int> attemptIds = new List<int>();
+        foreach (var rel in todoItem.Relations.Where(r => r.RelatedItemTypeId == (int)WeItemType.TodoAttemptModel)) {
+          var attemptId = rel?.RelatedItemId ?? 0;
+          if (attemptId > 0) {
+            attemptIds.Add(attemptId);
           }
         }
-      }
-
-      bool newTodoPromptSet = false;
-      if (inProgressTodoAttempt != null) {
-        var itContinueTodoProp = inProgressTodoAttempt.Properties.FirstOrDefault(p => p.Name == Cx.ItContinueTodo);
-        if (itContinueTodoProp != null) {
-          itContinueTodoProp.Value = newTodoItem.Id.ToString();
-          await itContinueTodoProp.SaveProp(inProgressTodoAttempt, _mediator);
+        List<ItemDto> attemptItems = new List<ItemDto>();
+        if (attemptIds.Count != 0) {
+          attemptItems = await _mediator.Send(new GetItemsByIdsQuery(attemptIds), cancellationToken);
         }
+        foreach (var attemptItem in attemptItems) {
+          if (attemptItem != null) {
+            var attemptStatusStr = attemptItem.Properties.FirstOrDefault(p => p.Name == Cx.ItStatus)?.Value;
+            if (attemptStatusStr != null && attemptStatusStr == runInProgressType) {
+              inProgressTodoAttempt = attemptItem; // found.
+              break;
+            }
+          }
+        }
+
+        // if in progress found update it.      
+        if (inProgressTodoAttempt != null) {
+          var itContinueTodoProp = inProgressTodoAttempt.Properties.FirstOrDefault(p => p.Name == Cx.ItContinueTodo);
+          if (itContinueTodoProp != null) {
+            itContinueTodoProp.Value = newTodoItem.Id.ToString();
+            await itContinueTodoProp.SaveProp(inProgressTodoAttempt, _mediator);
+          }
+        }
+      } catch {
+        // still need to attempt to set other objects 
       }
 
-      var newTodoPromptProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItUserPromptTemplate);
-      if (newTodoPromptProp != null) {        
-        newTodoPromptProp.Value =
-          "TodoId: {{model.todo.id}} {{model.todo.name}}" + Environment.NewLine +
-          (producedItem?.Id != null ? $"Working on {producedItem.ItemTypeName} item Id:{producedItem.Id} {producedItem.Name} from previous todo id {todoItem.Id}." : "")+
-          Environment.NewLine+"Previous todo Notes given: " + request.TodoNote;          
-        await newTodoPromptProp.SaveProp(newTodoItem, _mediator);
-        newTodoPromptSet = true;
-      }           
+      try {
+        // update the todo item save the note, status at end.
+        var todoCloseReasonProp = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItCloseReason);
+        if (todoCloseReasonProp != null) {
+          todoCloseReasonProp.Value = request.TodoNote;
+          await todoCloseReasonProp.SaveProp(todoItem, _mediator);
+        }
 
-      bool newTodoRefItemSet = false;
-      var newTodoRefItemIdProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReferenceItem);
-      if (newTodoRefItemIdProp != null) {
-        if (request.ProducedItemId != null && request.ProducedItemId != 0) {
-          newTodoRefItemIdProp.ReferenceItemTypeId = producedItemTypeId;
-          newTodoRefItemIdProp.Value = request.ProducedItemId.ToString();
-        } else {
-          var todoRefItemProp = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReferenceItem);
-          if (todoRefItemProp != null) {
-            newTodoRefItemIdProp.Value = todoRefItemProp.Value;
-            newTodoRefItemIdProp.ReferenceItemTypeId = todoRefItemProp.ReferenceItemTypeId;
+        // update the original todo item status to completed.      
+        if (todoStatusProp != null) {
+          todoStatusProp.Value = ((int)WeItemType.TodoCompleteForward).ToString();
+          await todoStatusProp.SaveProp(todoItem, _mediator);
+        }
+      } catch {}
+
+      try { 
+        // update parent desk
+        var currentDeskTodoProp = parentDesk.Properties.FirstOrDefault(p => p.Name == Cx.ItCurrentTodo && p.Value == todoItem.Id.ToString());
+        if (currentDeskTodoProp != null) {
+          currentDeskTodoProp.Value = ""; // clear current todo on the parent desk.
+          await currentDeskTodoProp.SaveProp(parentDesk, _mediator);
+        }
+      } catch { }
+
+
+      try { 
+
+        // new todo properties setup.
+        bool newTodoPromptSet = false;
+        var newTodoPromptProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItUserPromptTemplate);
+        if (newTodoPromptProp != null) {        
+          newTodoPromptProp.Value =
+            "TodoId: {{model.todo.id}} {{model.todo.name}}" + Environment.NewLine +
+            (producedItem?.Id != null ? $"Working on {producedItem.ItemTypeName} item Id:{producedItem.Id} {producedItem.Name} from previous todo id {todoItem.Id}." : "")+
+            Environment.NewLine+"Previous todo Notes given: " + request.TodoNote;          
+          await newTodoPromptProp.SaveProp(newTodoItem, _mediator);
+          newTodoPromptSet = true;
+        }           
+
+        bool newTodoRefItemSet = false;
+        var newTodoRefItemIdProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReferenceItem);
+        if (newTodoRefItemIdProp != null) {
+          if (request.ProducedItemId != null && request.ProducedItemId != 0) {
+            newTodoRefItemIdProp.ReferenceItemTypeId = producedItemTypeId;
+            newTodoRefItemIdProp.Value = request.ProducedItemId.ToString();
           } else {
-            newTodoRefItemIdProp.ReferenceItemTypeId = (int)WeItemType.TodoModel;
-            newTodoRefItemIdProp.Value = todoItem.Id.ToString();
-          }          
+            var todoRefItemProp = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItReferenceItem);
+            if (todoRefItemProp != null) {
+              newTodoRefItemIdProp.Value = todoRefItemProp.Value;
+              newTodoRefItemIdProp.ReferenceItemTypeId = todoRefItemProp.ReferenceItemTypeId;
+            } else {
+              newTodoRefItemIdProp.ReferenceItemTypeId = (int)WeItemType.TodoModel;
+              newTodoRefItemIdProp.Value = todoItem.Id.ToString();
+            }          
+          }
+          await newTodoRefItemIdProp.SaveProp(newTodoItem, _mediator);
+          newTodoRefItemSet = true;
         }
-        await newTodoRefItemIdProp.SaveProp(newTodoItem, _mediator);
-        newTodoRefItemSet = true;
-      }
 
-      var itFromTodoProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItFromTodo);
-      if (itFromTodoProp != null) {        
-        itFromTodoProp.Value = todoItem.Id.ToString();
-        await itFromTodoProp.SaveProp(newTodoItem, _mediator);
-      }
-
-      var itTodoDepthProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItTodoDepth);
-      if (itTodoDepthProp != null) {
-        var parentTodoDepth = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItTodoDepth)?.Value;
-        int newDepth = 1;
-        if (parentTodoDepth != null && int.TryParse(parentTodoDepth, out var parsedDepth)) {
-          newDepth = parsedDepth + 1;
+        var itFromTodoProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItFromTodo);
+        if (itFromTodoProp != null) {        
+          itFromTodoProp.Value = todoItem.Id.ToString();
+          await itFromTodoProp.SaveProp(newTodoItem, _mediator);
         }
-        itTodoDepthProp.Value = newDepth.ToString();
-        await itTodoDepthProp.SaveProp(newTodoItem, _mediator);
-      }
 
-      // finish filling out properties on new todo item.
-      var newTodoStatusProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItStatus);
-      if (newTodoStatusProp != null) {
-        newTodoStatusProp.Value = ((int)WeItemType.TodoNotStarted).ToString();
-        await newTodoStatusProp.SaveProp(newTodoItem, _mediator);
-      }
-
-      if (isDeskActive.HasValue && isDeskActive.Value && newTodoPromptSet && newTodoRefItemSet) {
-        var isReadyProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItConfirmedReady);
-        if (isReadyProp != null) {
-          isReadyProp.Value = "1";
-          await isReadyProp.SaveProp(newTodoItem, _mediator);
+        var itTodoDepthProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItTodoDepth);
+        if (itTodoDepthProp != null) {
+          var parentTodoDepth = todoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItTodoDepth)?.Value;
+          int newDepth = 1;
+          if (parentTodoDepth != null && int.TryParse(parentTodoDepth, out var parsedDepth)) {
+            newDepth = parsedDepth + 1;
+          }
+          itTodoDepthProp.Value = newDepth.ToString();
+          await itTodoDepthProp.SaveProp(newTodoItem, _mediator);
         }
-      }
 
-      // finally, update the original todo item status to completed.      
-      if (todoStatusProp != null) {
-        todoStatusProp.Value = ((int)WeItemType.TodoCompleteForward).ToString();
-        await todoStatusProp.SaveProp(todoItem, _mediator);
-      }
+        var newTodoStatusProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItStatus);
+        if (newTodoStatusProp != null) {
+          newTodoStatusProp.Value = ((int)WeItemType.TodoNotStarted).ToString();
+          await newTodoStatusProp.SaveProp(newTodoItem, _mediator);
+        }
 
-      var currentDeskTodoProp = parentDesk.Properties.FirstOrDefault(p => p.Name == Cx.ItCurrentTodo && p.Value == todoItem.Id.ToString());
-      if (currentDeskTodoProp != null) {
-        currentDeskTodoProp.Value = ""; // clear current todo on the parent desk.
-        await currentDeskTodoProp.SaveProp(parentDesk, _mediator);
-      }
+        if (isDeskActive.HasValue && isDeskActive.Value && newTodoPromptSet && newTodoRefItemSet) {
+          var isReadyProp = newTodoItem.Properties.FirstOrDefault(p => p.Name == Cx.ItConfirmedReady);
+          if (isReadyProp != null) {
+            isReadyProp.Value = "1";
+            await isReadyProp.SaveProp(newTodoItem, _mediator);
+          }
+        }
+
+      } catch { }
 
       return result.CreateSuccess(newTodoItem);
 
