@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
+﻿using System.Diagnostics;
 using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Weavers.Core.Constants;
 using Weavers.Core.Extensions;
-using Weavers.Core.Interfaces;
 using Weavers.Core.Models;
 
 namespace Weavers.Core.Service {
@@ -32,8 +26,8 @@ namespace Weavers.Core.Service {
         RedirectStandardError = true,
         UseShellExecute = false,
         CreateNoWindow = true,                         // harness runs headless lets see the window for testing
-        StandardOutputEncoding = System.Text.Encoding.UTF8,
-        StandardErrorEncoding = System.Text.Encoding.UTF8,
+        StandardOutputEncoding = Encoding.UTF8,
+        StandardErrorEncoding = Encoding.UTF8,
       };
 
       psi.ArgumentList.Add("models");
@@ -112,8 +106,8 @@ namespace Weavers.Core.Service {
         RedirectStandardError = true,
         UseShellExecute = false,
         CreateNoWindow = false,                            // harness runs headless lets see the window anyway for testing
-        StandardOutputEncoding = System.Text.Encoding.UTF8,
-        StandardErrorEncoding = System.Text.Encoding.UTF8,
+        StandardOutputEncoding = Encoding.UTF8,
+        StandardErrorEncoding = Encoding.UTF8,
       };
 
       var a = psi.ArgumentList;

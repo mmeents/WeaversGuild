@@ -16,7 +16,7 @@ namespace Weavers.Core.Constants {
 
     // The Org details.
     public static string AppName => "WeaversGuild";  // repo, root org like name.
-    public static string AppVersion => "1.160.12.7";    // version of the: era.database.commit 
+    public static string AppVersion => "1.160.12.8";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to weave code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -37,6 +37,11 @@ namespace Weavers.Core.Constants {
     public static string AppDeskRolesFolder => "DeskRoles";  // org desk roles folder name for the org.
     public static string AppWorkGroupFolder => "WorkGroups";  // org work groups folder name for the org.
     public const string OrgDocsFolder = "Documents";
+
+    // Publishing Url site base
+    public const string AppPublishUrlBase = "http://mmeents.github.io/storytime/";
+    public const string AppPublishSecureUrlBase = "https://mmeents.github.io/storytime/";  
+
 
     // SignalR heartbeat frequency and lookback for the app server to detect disconnected clients. (other instances of the app.)
     public static readonly TimeSpan HearbeatFrequency = TimeSpan.FromSeconds(5);

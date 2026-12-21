@@ -7,6 +7,7 @@ using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.DepItems;
 using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.CSharp;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 
@@ -14,7 +15,7 @@ namespace Weavers.Core.Tools {
 
   public interface IAppGraphLibraryToolsHandler {
     Task<string> AddLibrary(int folderItemId, string? libraryName);
-    Task<string> AddDiModel(int libraryItemId, bool hasDbContext);
+    //Task<string> AddDiModel(int libraryItemId, bool hasDbContext);
     Task<string> AddNamespace(int parentItemId, string? namespaceName);
     
   }
@@ -31,24 +32,13 @@ namespace Weavers.Core.Tools {
 
     public async Task<string> AddLibrary(int folderItemId, string? libraryName) {
       try {
-
         using var scope = _serviceScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphClassService>();
-
-        var parentItem = await context.GetItemDtoById(folderItemId);
-        if (parentItem == null || !parentItem.IsValidFolderParent()) { 
-          return _logger.DefaultInvalidParentMessage(Cx.CmdAddLibrary, folderItemId); 
-        }
-
-        var addedItem = await service.AddLibrary(parentItem, libraryName);
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();        
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var addedItem = await mediator.Send(new AddLibraryCommand(folderItemId, libraryName ?? ""));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddLibrary, folderItemId);
-
-        await this.AddDiModel(addedItem.Id, true);
-
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddLibrary, await context.ToSummary(addedItem, false));
         return opResult.ToString();
-
       } catch (Exception ex) {
         return ex.ToOpResult(_logger, Cx.CmdAddLibrary, folderItemId, $"Failed to add library {libraryName}");
       }
@@ -59,7 +49,6 @@ namespace Weavers.Core.Tools {
       try {
 
         using var scope = _serviceScopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphClassService>();        
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
@@ -68,21 +57,9 @@ namespace Weavers.Core.Tools {
           return _logger.DefaultInvalidParentMessage(Cx.CmdAddDiModel, libraryItemId); 
         }
 
-        var addedItem = await service.AddDiModel(parentItem, (string?)null);
+        var addedItem = await mediator.Send(new AddDiModelCommand(parentItem.Id, true));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddDiModel, libraryItemId);
-
-        var mediatorProp = addedItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasMediator);
-        if (mediatorProp != null) { 
-          mediatorProp.Value = "1";
-          addedItem = await mediator.UpdateItemProp(addedItem, mediatorProp);
-        }
-
-        var dbContextProp = addedItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasDbContext);
-        if (dbContextProp != null && hasDbContext) {
-          dbContextProp.Value = "1";          
-          addedItem = await mediator.Send(new UpdateItemPropertyCommand( dbContextProp.Id, "1"));          
-        }
-
+        
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddDiModel, await context.ToSummary(addedItem!, false));
         return opResult.ToString();
 
@@ -97,14 +74,14 @@ namespace Weavers.Core.Tools {
 
         using var scope = _serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphClassService>();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
         var parentItem = await context.GetItemDtoById(parentItemId);
         if (parentItem == null || !parentItem.IsValidNamespaceParent()) {
           return _logger.DefaultInvalidParentMessage(Cx.CmdAddNamespace, parentItemId);
         }
 
-        var addedItem = await service.AddNamespaceModel(parentItem, namespaceName);
+        var addedItem = await mediator.Send(new AddNamespaceCommand(parentItem.Id, namespaceName ?? ""));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddNamespace, parentItemId);
 
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddNamespace, await context.ToSummary(addedItem, false));

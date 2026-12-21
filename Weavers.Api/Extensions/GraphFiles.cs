@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Weavers.Core.Tools;
+using Weavers.Core.Handlers.CSharp;
 using Weavers.Core.Constants;
 
 
@@ -78,12 +79,12 @@ namespace Weavers.Api.Extensions {
       }).WithName("AddFile").WithDescription("Adds a new file under the specified parent folder.");
 
 
-      group.MapPost("addLibrary", async (IAppGraphLibraryToolsHandler handler, string parentFolderId, string libraryName) => {
+      group.MapPost("addLibrary", async (IMediator mediator, string parentFolderId, string libraryName) => {
         try {
           if (!int.TryParse(parentFolderId, out int parentId)) {
             return Results.BadRequest("Invalid parent folder ID.");
           }
-          var result = await handler.AddLibrary(parentId, libraryName);
+          var result = await mediator.Send(new AddLibraryCommand(parentId, libraryName ?? ""));
           return Results.Ok(result);
         } catch (Exception ex) {
           Console.WriteLine($"Error adding library: {ex.Message}");
@@ -91,7 +92,7 @@ namespace Weavers.Api.Extensions {
         }
       }).WithName("AddLibrary").WithDescription("Adds a new library file under the specified parent folder.");
 
-      group.MapPost("addEntityPropertyModel", async (IAppGraphEntityToolsHandler handler, 
+      group.MapPost("addEntityPropertyModel", async (IMediator mediator, 
         string parentLibOrNamespaceId, 
         string entityNewPropertyName,
         int? entityNewPropertyType,
@@ -102,7 +103,7 @@ namespace Weavers.Api.Extensions {
           if (!int.TryParse(parentLibOrNamespaceId, out int parentId)) {
             return Results.BadRequest("Invalid parent folder ID.");
           }
-          var result = await handler.AddEntityPropertyModel(parentId, entityNewPropertyName, entityNewPropertyType, isNav, navEntityClassId);
+          var result = await mediator.Send(new AddEntityPropertyCommand(parentId, entityNewPropertyName, entityNewPropertyType, isNav, navEntityClassId));
           return Results.Ok(result);
         } catch (Exception ex) {
           Console.WriteLine($"Error adding entity: {ex.Message}");

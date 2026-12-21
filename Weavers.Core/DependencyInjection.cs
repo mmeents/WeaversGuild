@@ -53,10 +53,7 @@ namespace Weavers.Core {
 
       services.AddScoped<IAppSettingService, AppSettingService>();
       services.AddScoped<IFileSystemValidationService, FileSystemValidationService>();
-      services.AddScoped<IAppDataService, AppDataService>();
-      services.AddScoped<IAppGraphOrgService, AppGraphOrgService>();
-      services.AddScoped<IAppGraphFileService, AppGraphFileService>();
-      services.AddScoped<IAppGraphClassService, AppGraphClassService>();
+      services.AddScoped<IAppDataService, AppDataService>();            
       services.AddScoped<IAppItemTemplateService, AppItemTemplateService>();
       services.AddScoped<IItemTypeLookupComboProvider, ItemTypeLookupComboProvider>();
       services.AddScoped<ILmStudioService, LmStudioService>();  

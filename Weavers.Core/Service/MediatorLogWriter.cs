@@ -1,11 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
 using System.Threading.Channels;
-using System.Threading.Tasks;
 using Weavers.Core.Entities;
 
 namespace Weavers.Core.Service {
@@ -55,19 +50,3 @@ namespace Weavers.Core.Service {
     }
   }
 }
-
-// Registration, per process that runs the pipeline (TheLoomApp, each MCP server):
-//
-//   services.AddDbContextFactory<FabricDbContext>(...);          // if not already registered
-//   services.AddSingleton<MediatorLogWriter>();
-//   services.AddSingleton<IMediatorLogQueue>(sp => sp.GetRequiredService<MediatorLogWriter>());
-//
-// Start it once after building the provider:
-//   var logWriter = provider.GetRequiredService<MediatorLogWriter>();
-//   var logTask = logWriter.RunAsync(appCts.Token);
-//
-// And on shutdown (FormClosing / host stopping):
-//   logWriter.Complete();
-//   await logTask.WaitAsync(TimeSpan.FromSeconds(3));
-//
-// In a generic-host process you can wrap RunAsync in a BackgroundService instead.

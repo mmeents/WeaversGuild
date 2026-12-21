@@ -1,10 +1,5 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Weavers.Core.Service {
   public sealed class MediatorLogHostedService(MediatorLogWriter writer, ILogger<MediatorLogHostedService> logger) : IHostedService {

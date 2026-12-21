@@ -1,13 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Constants;
-using Weavers.Core.Enums;
-using Weavers.Core.Extensions;
 
 namespace Weavers.Core.Entities {
 

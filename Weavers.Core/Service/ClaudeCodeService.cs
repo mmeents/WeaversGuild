@@ -11,8 +11,7 @@ namespace Weavers.Core.Service {
     Task<ChatResponse> ChatAsync(int GatewayPresenceId, ChatRequest request, bool skipPermissions, CancellationToken ct = default);
   }
 
-  public class ClaudeCodeService : IClaudeCodeService {
-    private readonly FabricDbContext _fabricDbContext;
+  public class ClaudeCodeService : IClaudeCodeService {    
     private readonly ILogger<ClaudeCodeService> _logger;
 
     // Hardcoded model list. Add Fable here as a one-liner when it's back.
@@ -22,8 +21,7 @@ namespace Weavers.Core.Service {
       new LmModel { Key = "claude-sonnet-5-5", DisplayName = "Sonnet 5.5" },
     };
 
-    public ClaudeCodeService(FabricDbContext fabricDbContext, ILogger<ClaudeCodeService> logger) {
-      _fabricDbContext = fabricDbContext;
+    public ClaudeCodeService(ILogger<ClaudeCodeService> logger) {
       _logger = logger;
     }
 

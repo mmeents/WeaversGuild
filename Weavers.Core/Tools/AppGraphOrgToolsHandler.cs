@@ -1,19 +1,17 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Constants;
-using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Models;
-using Weavers.Core.Service;
+using Weavers.Core.Handlers.Agents;
+using Weavers.Core.Handlers.FileSystem;
+using Weavers.Core.Handlers.Items;
+using Weavers.Core.Handlers.Rss;
 
 namespace Weavers.Core.Tools {
   public interface IAppGraphOrgToolsHandler {
-    Task<string> AddOrgDeskRole(int orgDeskRolesId, string? roleName);
+    Task<string> AddOrgDeskRole(int orgDeskRolesId, string roleName);
     Task<string> AddOrgDesk(int workGroupItemId, string deskName);
     Task<string> AddDeskTodo(int orgDeskId, string todoName, int? refId, string? promptTemplate);
     Task<string> AddDigitalOperator(int parentItemId, string operatorName);
@@ -41,15 +39,12 @@ namespace Weavers.Core.Tools {
       _logger = logger;
     }
 
-    public async Task<string> AddOrgDeskRole(int orgDeskRolesId, string? roleName) {
+    public async Task<string> AddOrgDeskRole(int orgDeskRolesId, string roleName) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(orgDeskRolesId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddOrgDeskRole, orgDeskRolesId);
-        if (item.ItemTypeId != (int)WeItemType.OrgDeskRolesModel) return _logger.DefaultInvalidParentMessage(Cx.CmdAddOrgDeskRole, orgDeskRolesId);
-        var addedItem = await service.AddOrgDeskRole(item, roleName);
+        var addedItem = await service.Send(new AddOrgDeskRoleCommand(orgDeskRolesId, roleName));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddOrgDeskRole, orgDeskRolesId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddOrgDeskRole, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -61,12 +56,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> AddOrgDesk(int workGroupItemId, string deskName) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(workGroupItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddOrgDesk, workGroupItemId);
-        if (item.ItemTypeId != (int)WeItemType.WorkGroupModel) return _logger.DefaultInvalidParentMessage(Cx.CmdAddOrgDesk, workGroupItemId);
-        var addedItem = await service.AddOrgDesk(item, deskName);
+        var addedItem = await service.Send(new AddOrgDeskCommand(workGroupItemId, deskName));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddOrgDesk, workGroupItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddOrgDesk, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -78,12 +70,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> AddDeskTodo(int orgDeskId, string todoName, int? refId, string? promptTemplate) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
-        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(orgDeskId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddDeskTodo, orgDeskId);
-        if (item.ItemTypeId != (int)WeItemType.DeskModel) return _logger.DefaultInvalidParentMessage(Cx.CmdAddDeskTodo, orgDeskId);
-        var addedItem = await service.AddDeskTodo(item, todoName, refId, promptTemplate);
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();        
+        var addedItem = await service.Send(new AddDeskTodoCommand(orgDeskId, todoName, refId ?? 0, promptTemplate ?? ""));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddDeskTodo, orgDeskId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddDeskTodo, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -94,18 +83,13 @@ namespace Weavers.Core.Tools {
 
     public async Task<string> AddDigitalOperator(int parentItemId, string operatorName) {
       try {
-
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(parentItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddDigitalOperator, parentItemId);
-        if (item.ItemTypeId != (int)WeItemType.DigitalOperatorPoolModel) return _logger.DefaultInvalidParentMessage(Cx.CmdAddDigitalOperator, parentItemId);
-        var addedItem = await service.AddDigitalOperator(item, operatorName);
+        var addedItem = await service.Send(new AddDigitalOperatorCommand(parentItemId, operatorName));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddDigitalOperator, parentItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddDigitalOperator, await context.ToSummary(addedItem, false));
         return opResult.ToString();
-
       } catch (Exception ex) {
         return ex.ToOpResult(_logger, Cx.CmdAddDigitalOperator, parentItemId, $"Failed to add digital operator {operatorName} to parent item with ID {parentItemId}");
       }
@@ -114,12 +98,9 @@ namespace Weavers.Core.Tools {
       try {
 
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(parentItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddOrgFolder, parentItemId);
-        if (!item.ItemTypeId.IsFolderType()) return _logger.DefaultInvalidParentMessage(Cx.CmdAddOrgFolder, parentItemId);
-        var addedItem = await service.AddOrgFolder(item, subFolderName);
+        var addedItem = await service.Send(new AddOrgFolderCommand(parentItemId, subFolderName));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddOrgFolder, parentItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddOrgFolder, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -131,12 +112,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> AddOrgFile(int folderItemId, string fileName, string fileContent) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(folderItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddOrgFile, folderItemId);
-        if (!item.ItemTypeId.IsFolderType()) return _logger.DefaultInvalidParentMessage(Cx.CmdAddOrgFile, folderItemId);
-        var addedItem = await service.AddOrgFile(item, fileName, fileContent);
+        var addedItem = await service.Send(new AddOrgFileCommand(folderItemId, fileName, fileContent));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddOrgFile, folderItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddOrgFile, await context.ToSummary(addedItem, true));
         return opResult.ToString();
@@ -148,12 +126,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> AddRssFolder(int parentItemId, string subFolderName) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(parentItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddRssFolder, parentItemId);
-        if (!item.ItemTypeId.IsFolderType()) return _logger.DefaultInvalidParentMessage(Cx.CmdAddRssFolder, parentItemId);
-        var addedItem = await service.AddRssFolder(item, subFolderName);
+        var addedItem = await service.Send(new AddRssFolderCommand(parentItemId, subFolderName));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddRssFolder, parentItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddRssFolder, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -164,12 +139,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> AddRssChannel(int parentItemId, string channelName, string channelUrl) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(parentItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAddRssChannel, parentItemId);
-        if (!item.ItemTypeId.IsFolderType()) return _logger.DefaultInvalidParentMessage(Cx.CmdAddRssChannel, parentItemId);
-        var addedItem = await service.AddRssChannel(item, channelName, channelUrl);
+        var addedItem = await service.Send(new AddRssChannelCommand(parentItemId, channelName, channelUrl));
         if (addedItem == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAddRssChannel, parentItemId);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAddRssChannel, await context.ToSummary(addedItem, false));
         return opResult.ToString();
@@ -181,12 +153,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> RssResyncChannel(int rssChannelId) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(rssChannelId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdRssResyncChannel, rssChannelId);
-        if (item.ItemTypeId != (int)WeItemType.RssChannelModel) return _logger.DefaultInvalidParentMessage(Cx.CmdRssResyncChannel, rssChannelId);
-        var resyncResult = await service.RssResyncChannel(item);
+        var resyncResult = await service.Send(new RssResyncChannelCommand(rssChannelId));
         if (resyncResult == null) return _logger.DefaultAddEmptyMessage(Cx.CmdRssResyncChannel, rssChannelId);
         var summary = await context.ToSummary(resyncResult, false);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdRssResyncChannel, summary);
@@ -199,14 +168,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> RssResolveLink(int rssLinkedHtmlItemId) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
-        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(rssLinkedHtmlItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdRssResolveLink, rssLinkedHtmlItemId);
-        if (item.ItemTypeId != (int)WeItemType.RssLinkedHtmlModel && item.ItemTypeId != (int)WeItemType.RssItemModel) {
-          return _logger.DefaultInvalidParentMessage(Cx.CmdRssResolveLink, rssLinkedHtmlItemId);
-        }
-        var resolveResult = await service.RssResolveLink(item);
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();        
+        var resolveResult = await service.Send(new ResolveLinkCommand(rssLinkedHtmlItemId));
         if (resolveResult == null) return _logger.DefaultAddEmptyMessage(Cx.CmdRssResolveLink, rssLinkedHtmlItemId);
         var summary = await context.ToSummary(resolveResult, true);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdRssResolveLink, summary);
@@ -219,14 +183,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> RssExtractLinks(int rssLinkedHtmlItemId) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
-        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(rssLinkedHtmlItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdRssExtractLinks, rssLinkedHtmlItemId);
-        if (item.ItemTypeId != (int)WeItemType.RssLinkedHtmlModel && item.ItemTypeId != (int)WeItemType.RssItemModel) {
-          return _logger.DefaultInvalidParentMessage(Cx.CmdRssExtractLinks, rssLinkedHtmlItemId);
-        }
-        var extractResult = await service.RssExtractLinks(item);
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();        
+        var extractResult = await service.Send(new RssExtractLinksCommand(rssLinkedHtmlItemId));
         if (extractResult == null) return _logger.DefaultAddEmptyMessage(Cx.CmdRssExtractLinks, rssLinkedHtmlItemId);
         var summary = await context.ToSummary(extractResult, false);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdRssExtractLinks, summary);
@@ -240,18 +199,10 @@ namespace Weavers.Core.Tools {
     public async Task<string> AppendGuildNote(int rssItemId, string noteContent) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-
-        var item = await context.GetItemDtoById(rssItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdAppendGuildNote, rssItemId);
-        if (item.ItemTypeId != (int)WeItemType.RssLinkedHtmlModel 
-          && item.ItemTypeId != (int)WeItemType.RssItemModel
-          && item.ItemTypeId != (int)WeItemType.RssChannelModel
-          && item.ItemTypeId != (int)WeItemType.RssFolderModel) {
-          return _logger.DefaultInvalidParentMessage(Cx.CmdAppendGuildNote, rssItemId);
-        }
-        var extractResult = await service.AppendGuildNote(item, noteContent);
+        
+        var extractResult = await service.Send(new AppendGuildNoteCommand(rssItemId, noteContent));
         if (extractResult == null) return _logger.DefaultAddEmptyMessage(Cx.CmdAppendGuildNote, rssItemId);
         var summary = await context.ToSummary(extractResult, false);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdAppendGuildNote, summary);
@@ -264,18 +215,10 @@ namespace Weavers.Core.Tools {
     public async Task<string> UpdateGuildNote(int rssItemId, string noteContent) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
         var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-        var item = await context.GetItemDtoById(rssItemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdUpdateGuildNote, rssItemId);
-        if (item.ItemTypeId != (int)WeItemType.RssLinkedHtmlModel
-          && item.ItemTypeId != (int)WeItemType.RssItemModel
-          && item.ItemTypeId != (int)WeItemType.RssChannelModel
-          && item.ItemTypeId != (int)WeItemType.RssFolderModel) {
-          return _logger.DefaultInvalidParentMessage(Cx.CmdUpdateGuildNote, rssItemId);
-        }
-        var extractResult = await service.UpdateGuildNote(item, noteContent);
+        var extractResult = await service.Send(new UpdateGuildNoteCommand(rssItemId, noteContent));
         if (extractResult == null) return _logger.DefaultAddEmptyMessage(Cx.CmdUpdateGuildNote, rssItemId);
         var summary = await context.ToSummary(extractResult, false);
         var opResult = McpOpResult.CreateSuccess(Cx.CmdUpdateGuildNote, summary);
@@ -288,11 +231,9 @@ namespace Weavers.Core.Tools {
     public async Task<string> ArchiveItem(int itemId) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
-        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        var item = await context.GetItemDtoById(itemId);
-        if (item == null) return _logger.DefaultFailToFindMessage(Cx.CmdArchiveItem, itemId);
-        var archiveResult = await service.ArchiveItem(item);        
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var context = scope.ServiceProvider.GetRequiredService<FabricDbContext>();        
+        var archiveResult = await service.Send(new ArchiveItemCommand(itemId, true)); 
         var summary = archiveResult ? "Archived" : "Failed to archive";
         var opResult = McpOpResult.CreateSuccess(Cx.CmdArchiveItem, summary);
         return opResult.ToString();
@@ -304,8 +245,8 @@ namespace Weavers.Core.Tools {
     public async Task<string> UnarchiveItem(int itemId) {
       try {
         using var scope = _scopeFactory.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();        
-        var unarchiveResult = await service.UnarchiveItem(itemId);
+        var service = scope.ServiceProvider.GetRequiredService<IMediator>();        
+        var unarchiveResult = await service.Send(new ArchiveItemCommand(itemId, false));
         var summary = unarchiveResult ? "Unarchived" : "Failed to unarchive";
         var opResult = McpOpResult.CreateSuccess(Cx.CmdUnarchiveItem, summary);
         return opResult.ToString();

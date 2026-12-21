@@ -1,4 +1,10 @@
 ## Update History 
+- Version 160.12.8 - 12/21/2026
+  - Rebuild and Re Publish App and Mcp server, no migrations since 12.7;
+  - Reworks Large Service Objects into 30 some Mediator handlers;
+  - They now show in the Log Viewer tab. 
+  - Found issues with delete unable to delete if exported; (Build and BuildFiles dependencies)  
+  
 - Version 160.12.7 - 12/18/2026
   - **Requires Mirgations run.**
     - Note: Database Needs Updated. After bringing latest local you need you run the `Update-Database -context FabricDbContext` call in the Visual Studio Package Manager Console or via node if you do it that way.

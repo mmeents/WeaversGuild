@@ -1,17 +1,8 @@
-﻿using AngleSharp.Dom;
-using MediatR;
+﻿using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Constants;
-using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
-using Weavers.Core.Handlers.Items;
-using Weavers.Core.Handlers.ItemSummaries;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
 

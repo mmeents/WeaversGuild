@@ -1,13 +1,6 @@
 ﻿using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Handlers.Items;
-using Weavers.Core.Handlers.ItemSummaries;
 using Weavers.Core.Extensions;
-using Weavers.Core.Enums;
 using Weavers.Core.Constants;
 
 namespace Weavers.Core.Handlers.ItemSummaries {

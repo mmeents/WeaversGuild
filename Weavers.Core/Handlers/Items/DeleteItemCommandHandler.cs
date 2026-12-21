@@ -100,6 +100,13 @@ namespace Weavers.Core.Handlers.Items {
         if (relation.RelatedItemId.HasValue)
           await CascadeIfOrphan(relation.RelatedItemId.Value, cancellationToken);
       }
+
+      // Export snapshots: both FKs to Items are Restrict, so clear them before the item goes.
+      _context.BuildFiles.RemoveRange(_context.BuildFiles.Where(bf => bf.ItemId == item.Id));
+
+      // Libraries and the organization also own Builds; their BuildFiles cascade from Build.
+      _context.Builds.RemoveRange(_context.Builds.Where(b => b.LibraryItemId == item.Id));
+
       _context.ItemProperties.RemoveRange(item.Properties);
       _context.Items.Remove(item);
       await _context.SaveChangesAsync(cancellationToken);

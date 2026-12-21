@@ -50,7 +50,7 @@ with Descendants as (
     i.Description,
     i.Data,
     CAST(d.PathKey + CAST(i.Id AS varchar(10)) + '/' AS varchar(900)),
-    CAST(d.OrderKey + RIGHT('0000000000' +CAST(r.Rank AS varchar(10)), 10) + '/' AS varchar(900))
+    CAST(d.OrderKey + RIGHT('0000000000' +CAST(r.Rank AS varchar(10)), 10) + '/' AS varchar(900))    
 
   FROM Descendants d
     join dbo.Relations r ON r.ItemId = d.Id    
@@ -70,7 +70,11 @@ select
   TypeName, 
   cast(0 as bit) NodesUp, 
   d.Content, 
-  d.Data 
+  d.Data,
+  '' as Also,
+  '' as ContentHash,
+  null as Lines,
+  null as Shown
 from Descendants d 
 where d.itemTypeID = {request.ItemTypeId}
 order by d.OrderKey

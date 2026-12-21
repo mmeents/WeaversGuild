@@ -38,7 +38,7 @@ namespace Weavers.Core.Handlers.Builds {
         if (!folderPath.ValidatePath()) {
           return new WriteDocumentCmdResult { Success = false, Message = $"Failed to resolve folder path for item {item.Name} (id {item.Id})" };
         }
-        var expResult = await _mediator.Send(new ExportItemCommand(item.Id), cancellationToken);        
+        var expResult = await _mediator.Send(new ExportRealmCommand(item.Id), cancellationToken);        
         return new WriteDocumentCmdResult {
           Success = expResult.Success,
           Message = $"Folder {item.Name} (id {item.Id}) and child items written successfully."

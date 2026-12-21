@@ -1,9 +1,4 @@
 ﻿using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Constants;
 using Weavers.Core.Entities;
 using Weavers.Core.Enums;
@@ -12,7 +7,6 @@ using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Handlers.Todo;
 using Weavers.Core.Models;
-using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Pattern {
   public record GetNextDrawCommand(int PatternId, int? TodoId) : IMcpRequest, IRequest<ItemDto?>;

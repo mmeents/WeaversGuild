@@ -152,7 +152,7 @@ namespace Weavers.Core.Extensions {
 
     // Attempt to fit the summary item with its children into the maxChars budget.
     // Properties cannont be trimmed since no way to request them in pieces. 
-    // getSummaryById needs a more kids mcp tool, so we can trim after first 3 and notify in the contentHint for the item.
+    // When too big directs to use  moreNodes mcp tool, so we can trim after first 3 and notify in the contentHint for the item.
     public static void FitToBudget(this ItemSummaryDto r) {
 
       var itemContentLength = r.Content?.Length ?? 0;

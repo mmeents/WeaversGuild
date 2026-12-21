@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Models;
-using Weavers.Core.Entities;
-using Weavers.Core.Extensions;
 
 namespace Weavers.Core.Extensions {
   public static class ItemResolveExt {

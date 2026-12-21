@@ -2,6 +2,7 @@
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
+using Weavers.Core.Handlers.Agents;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
@@ -12,10 +13,8 @@ namespace Weavers.Core.Handlers.Storytime {
   public record ScheduleBeatWritersCommand(int StoryId, int handlerDeskId, int? fromTodoId) : IMcpRequest, IRequest<ScheduleBeatWriterResult>;
   public class ScheduleBeatWritersCommandHandler : IRequestHandler<ScheduleBeatWritersCommand, ScheduleBeatWriterResult> {
     private readonly IMediator _mediator;
-    private readonly IAppGraphOrgService _appGraphOrgService;
-    public ScheduleBeatWritersCommandHandler(IMediator mediator, IAppGraphOrgService appGraphOrgService) {
+    public ScheduleBeatWritersCommandHandler(IMediator mediator) {
       _mediator = mediator;
-      _appGraphOrgService = appGraphOrgService;
     }
 
     public async Task<ScheduleBeatWriterResult> Handle(ScheduleBeatWritersCommand request, CancellationToken cancellationToken) {
@@ -109,7 +108,7 @@ namespace Weavers.Core.Handlers.Storytime {
             var todoName = $"Write Beats for storyId {storyItem.Id}, sceneId {sceneId}: {scene.RelatedItemName}";
             var promptTemplate = $"TodoId: {{{{model.todo.id}}}}: Write the Beats for storyId {storyItem.Id}, sceneId {sceneId}.";
             // Do the add to the desk 
-            var addedTodo = await _appGraphOrgService.AddDeskTodo(handlerDesk, todoName, sceneId, promptTemplate);
+            var addedTodo = await _mediator.Send(new AddDeskTodoCommand(handlerDesk.Id, todoName, sceneId, promptTemplate), cancellationToken);
             if (addedTodo != null) {
 
               if (fromTodo != null) {

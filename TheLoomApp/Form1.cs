@@ -23,10 +23,11 @@ using Weavers.Core.Handlers.Comfy;
 using Weavers.Core.Handlers.Presence;
 using Weavers.Core.Handlers.Sessions;
 using Weavers.Core.Handlers.Todo;
+using Weavers.Core.Handlers.Repos;
+using Weavers.Core.Handlers.Rss;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Tools;
-using static Microsoft.VisualStudio.Threading.AsyncReaderWriterLock;
 
 namespace TheLoomApp {
   public partial class Form1 : Form {
@@ -35,9 +36,6 @@ namespace TheLoomApp {
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IDbContextFactory<FabricDbContext> _dbFactory;
     private readonly IAppDataService _appDataService;
-    private readonly IAppGraphOrgService _appGraphOrgService;
-    private readonly IAppGraphFileService _appGraphService;
-    private readonly IAppGraphClassService _appClassService;
     private readonly IAppItemTemplateService _itemTemplateService;
     private readonly IGraphItemUpdateService _graphItemUpdateService;
     private readonly ISummaryToolsHandler _summaryToolsHandler;
@@ -57,8 +55,8 @@ namespace TheLoomApp {
     private readonly IAppSettingService _settings;
     private AppSessionResponse? _sessionDetails = null;
     private bool _inResize = false;
-    private bool _ItemTabDirty = false;    
-    private bool _inSetupTpItems = false;    
+    private bool _ItemTabDirty = false;
+    private bool _inSetupTpItems = false;
     private int _defaultAppTodoId = 0;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -82,9 +80,6 @@ namespace TheLoomApp {
       _serviceScopeFactory = serviceScopeFactory;
       using var scope = _serviceScopeFactory.CreateScope();
       _appDataService = scope.ServiceProvider.GetRequiredService<IAppDataService>();
-      _appGraphOrgService = scope.ServiceProvider.GetRequiredService<IAppGraphOrgService>();
-      _appGraphService = scope.ServiceProvider.GetRequiredService<IAppGraphFileService>();
-      _appClassService = scope.ServiceProvider.GetRequiredService<IAppGraphClassService>();
       _itemTemplateService = scope.ServiceProvider.GetRequiredService<IAppItemTemplateService>();
       _graphItemUpdateService = scope.ServiceProvider.GetRequiredService<IGraphItemUpdateService>();
       _summaryToolsHandler = scope.ServiceProvider.GetRequiredService<ISummaryToolsHandler>();
@@ -732,7 +727,9 @@ namespace TheLoomApp {
             if (resyncProp != null) {
               bool shouldResync = resyncProp.Value.AsBoolean();
               if (shouldResync) {
-                var updatedChannel = await _appGraphOrgService.RssResyncChannel(localItem);
+                using var scope = _serviceScopeFactory.CreateScope();
+                var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+                var updatedChannel = await mediator.Send(new RssResyncChannelCommand(localItem.Id));
                 if (updatedChannel != null) {
                   _selectedNode.Item = updatedChannel;
                 }
@@ -744,14 +741,16 @@ namespace TheLoomApp {
             || selectedItemTypeId == (int)WeItemType.RssLinkedHtmlModel) {
             var isCheckedResolveLink = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItResolveLink)?.Value.AsBoolean();
             var isCheckedExtractLinks = localItem.Properties.FirstOrDefault(p => p.Name == Cx.ItExtractLink)?.Value.AsBoolean();
+            using var scope = _serviceScopeFactory.CreateScope();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
             if (isCheckedResolveLink == true) {
-              var updatedItem = await _appGraphOrgService.RssResolveLink(localItem);
+              var updatedItem = await mediator.Send(new ResolveLinkCommand(localItem.Id));
               if (updatedItem != null) {
                 _selectedNode.Item = updatedItem;
               }
             }
             if (isCheckedExtractLinks == true) {
-              var updatedItem = await _appGraphOrgService.RssExtractLinks(localItem);
+              var updatedItem = await mediator.Send(new RssExtractLinksCommand(localItem.Id));
               if (updatedItem != null) {
                 _selectedNode.Item = updatedItem;
               }
@@ -1161,7 +1160,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.GitHubCredentialModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddGithubToken(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddGithubToken(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1183,7 +1184,9 @@ namespace TheLoomApp {
         if (dlg.ShowDialog() == DialogResult.OK) {
           var remoteUrl = dlg.DbTableName;
           var credentialId = dlg.LookupItemId;
-          await tvKb.AddGithubRepo(_appGraphOrgService, ".git", credentialId, remoteUrl);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddGithubRepo(mediator, ".git", credentialId, remoteUrl);
           await Task.Delay(100);
           _appDataService.ClearCache();
           await _tree.ReloadAsync(_selectedNode);
@@ -1199,8 +1202,9 @@ namespace TheLoomApp {
           return;
         }
         ItemDto repoItem = _selectedNode.Item;
-        var updatedRepoItem = await _appGraphService.DoCloneGithubRepoItem(_selectedNode.Item);
-        // await tvKb.UpdateRepoItem(updatedRepoItem);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var updatedRepoItem = await mediator.Send(new CloneGithubRepoCommand(_selectedNode.Item.Id));
         await Task.Delay(100);
         _appDataService.ClearCache();
         await _tree.ReloadAsync(_selectedNode);
@@ -1222,10 +1226,9 @@ namespace TheLoomApp {
           return;
         }
         ItemDto repoItem = _selectedNode.Item;
-        var updatedRepoItem = await _appGraphService.DoGitRefreshStatus(_selectedNode.Item);
-        //await tvKb.UpdateRepoItem(updatedRepoItem);
-        //TreeViewEventArgs ee = new TreeViewEventArgs(_selectedNode);
-        //tvKb_AfterSelect(this, ee);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var updatedRepoItem = await mediator.Send(new RefreshGitStatusCommand(_selectedNode.Item.Id));
         await Task.Delay(100);
         _appDataService.ClearCache();
         await _tree.ReloadAsync(_selectedNode);
@@ -1247,11 +1250,10 @@ namespace TheLoomApp {
           return;
         }
         ItemDto branchItem = _selectedNode.Item;
-        var updatedRepoItem = await _appGraphService.DoCheckoutBranch(branchItem);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        var updatedRepoItem = await mediator.Send(new CheckoutBranchCommand(branchItem.Id));
         tvKb.SelectedNode = _selectedNode.Parent; // reset selected to the parent repo node
-        //await tvKb.UpdateRepoItem(updatedRepoItem);
-        //TreeViewEventArgs ee = new TreeViewEventArgs(_selectedNode);
-        //tvKb_AfterSelect(this, ee);
         await Task.Delay(100);
         _appDataService.ClearCache();
         await _tree.ReloadAsync(_selectedNode);
@@ -1273,7 +1275,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.WorkGroupModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddOrgWorkGroup(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddOrgWorkGroup(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1288,7 +1292,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.DeskRoleModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddOrgDeskRole(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddOrgDeskRole(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1303,7 +1309,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.DigitalOperatorModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddDigitalOperator(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddDigitalOperator(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1318,7 +1326,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.DeskModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddDesk(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddDesk(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1333,7 +1343,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.TodoModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddDeskTodo(_appGraphOrgService, newItemName, null, null);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddDeskTodo(mediator, newItemName, null, null);
         }
 
       } catch (Exception ex) {
@@ -1360,7 +1372,9 @@ namespace TheLoomApp {
           var promptTemplate = "";
           foreach (var foreachItem in foreachList) {
             promptTemplate = dlg.PromptTemplate + Environment.NewLine + foreachItem;
-            await tvKb.AddDeskTodo(_appGraphOrgService, null, refId, promptTemplate);
+            using var scope = _serviceScopeFactory.CreateScope();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+            await tvKb.AddDeskTodo(mediator, null, refId, promptTemplate);
             // add desk sets selection to new todo.  we need to move selection back to desk.
             if (_selectedNode != null) {
               tvKb.SelectedNode = _selectedNode.Parent;
@@ -1381,7 +1395,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.OrgFolderModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddOrgFolder(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddOrgFolder(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1396,7 +1412,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.OrgFileModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddOrgFile(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddOrgFile(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1412,7 +1430,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.RssFolderModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddRssFolder(_appGraphOrgService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddRssFolder(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1427,7 +1447,9 @@ namespace TheLoomApp {
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
           var rssUrl = dlg.RssUrl;
-          await tvKb.AddRssChannel(_appGraphOrgService, newItemName, rssUrl);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddRssChannel(mediator, newItemName, rssUrl ?? "");
         }
 
       } catch (Exception ex) {
@@ -1437,7 +1459,9 @@ namespace TheLoomApp {
     }
     private async void miResyncChannel_Click(object sender, EventArgs e) {
       try {
-        await tvKb.RssResyncChannel(_appGraphOrgService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.RssResyncChannel(mediator);
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
         await _tree.ReloadAsync(_selectedNode);
@@ -1449,7 +1473,9 @@ namespace TheLoomApp {
 
     private async void miAddRssLinkedHtml_Click(object sender, EventArgs e) {
       try {
-        await tvKb.AddLinkedHtml(_appGraphOrgService, "New Linked HTML");
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.AddLinkedHtml(mediator, "New Linked HTML");
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
         await _tree.ReloadAsync(selected);
@@ -1462,7 +1488,9 @@ namespace TheLoomApp {
 
     private async void miResolveLink_Click(object sender, EventArgs e) {
       try {
-        await tvKb.RssResolveLink(_appGraphOrgService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.RssResolveLink(mediator);
         var selected = tvKb.SelectedNode as ItemNode;
         _appDataService.ClearCache();
         await _tree.ReloadAsync(selected);
@@ -1474,7 +1502,9 @@ namespace TheLoomApp {
 
     private async void miExtractLinks_Click(object sender, EventArgs e) {
       try {
-        await tvKb.RssExtractLinks(_appGraphOrgService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.RssExtractLinks(mediator);
         _appDataService.ClearCache();
         var selected = tvKb.SelectedNode as ItemNode;
         await _tree.ReloadAsync(selected);
@@ -1676,7 +1706,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.ProjectFolderModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddProjectRoot(_appGraphService, newItemName, edAppDefaultFolder.Text);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddProjectRoot(mediator, newItemName, edAppDefaultFolder.Text);
         }
 
       } catch (Exception ex) {
@@ -1690,7 +1722,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.RelativeFolderModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddSubFolder(_appGraphService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddSubFolder(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1706,15 +1740,17 @@ namespace TheLoomApp {
           var newItemName = dlg.ItemName;
           var fileType = dlg.NewFileType;
           if (fileType != null) {
+            using var scope = _serviceScopeFactory.CreateScope();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
             switch (fileType) {
               case WeItemType.FileMdModel:
-                await tvKb.AddMdFile(_appGraphService, newItemName);
+                await tvKb.AddMdFile(mediator, newItemName, "");
                 break;
               case WeItemType.FileHtmlModel:
-                await tvKb.AddHtmlFile(_appGraphService, newItemName);
+                await tvKb.AddHtmlFile(mediator, newItemName, "");
                 break;
               case WeItemType.FileConfigModel:
-                await tvKb.AddConfigFile(_appGraphService, newItemName);
+                await tvKb.AddConfigFile(mediator, newItemName, "");
                 break;
               default:
                 break;
@@ -1945,7 +1981,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.SolutionModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddSolution(_appGraphService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddSolution(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -1955,7 +1993,9 @@ namespace TheLoomApp {
     }
     private async void miAddSolutionImport_Click(object sender, EventArgs e) {
       try {
-        await tvKb.AddSolutionImport(_appGraphService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.AddSolutionImport(mediator);
       } catch (Exception ex) {
         DoLogMessage("Failed to add solution import - error: " + ex.Message);
         MessageBox.Show($"Error adding solution import: {ex.Message}", "Add Solution failed");
@@ -1999,7 +2039,7 @@ namespace TheLoomApp {
           var newItemName = dlg.ItemName;
           using var scope = _serviceScopeFactory.CreateScope();
           var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-          await tvKb.AddLibrary(mediator, _appClassService, newItemName);
+          await tvKb.AddLibrary(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -2010,7 +2050,9 @@ namespace TheLoomApp {
 
     private async void miAddDiModel_Click(object sender, EventArgs e) {
       try {
-        await tvKb.AddDiModel(_appClassService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.AddDiModel(mediator);
       } catch (Exception ex) {
         DoLogMessage("Failed to add DI model - error:" + ex.Message);
         MessageBox.Show($"Error adding DI model: {ex.Message}", "Add DI Model Failed");
@@ -2022,7 +2064,9 @@ namespace TheLoomApp {
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.NamespaceModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddNamespaceModel(_appClassService, newItemName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddNamespaceModel(mediator, newItemName);
         }
 
       } catch (Exception ex) {
@@ -2032,11 +2076,12 @@ namespace TheLoomApp {
     }
     private async void miAddClass_Click(object sender, EventArgs e) {
       try {
-
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
         using var dlg = new GetNewItemDetailsDialog(_serviceScopeFactory, WeItemType.ClassModel);
         if (dlg.ShowDialog() == DialogResult.OK) {
           var newItemName = dlg.ItemName;
-          await tvKb.AddClassModel(_appClassService, newItemName);
+          await tvKb.AddClassModel(mediator, newItemName);
         }
 
 
@@ -2047,7 +2092,9 @@ namespace TheLoomApp {
     }
     private async void miAddClassImport_Click(object sender, EventArgs e) {
       try {
-        await tvKb.AddClassImportModel(_appClassService);
+        using var scope = _serviceScopeFactory.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        await tvKb.AddClassImportModel(mediator);
       } catch (Exception ex) {
         DoLogMessage("Failed to add class Import - error:" + ex.Message);
         MessageBox.Show($"Error adding class import: {ex.Message}", "Add Class Import Failed");
@@ -2060,7 +2107,9 @@ namespace TheLoomApp {
           var newItemName = dlg.ItemName;
           int? newItemTypeId = dlg.NewDataType.HasValue ? (int?)dlg.NewDataType.Value : null;
           int? newItemClassId = dlg.LookupItemId;
-          await tvKb.AddClassPropModel(_appClassService, newItemName, newItemTypeId, newItemClassId);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddClassPropModel(mediator, newItemName, newItemTypeId, newItemClassId);
         }
       } catch (Exception ex) {
         DoLogMessage("Failed to add class property - error:" + ex.Message);
@@ -2075,7 +2124,9 @@ namespace TheLoomApp {
           bool? isAsync = dlg.IsAsync;
           int? returnTypeId = dlg.NewDataType.HasValue ? (int?)dlg.NewDataType.Value : null;
           int? returnClassId = dlg.LookupItemId;
-          await tvKb.AddClassMethodModel(_appClassService, newItemName, isAsync, returnTypeId, returnClassId);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddClassMethodModel(mediator, newItemName, isAsync, returnTypeId, returnClassId);
         }
 
       } catch (Exception ex) {
@@ -2090,7 +2141,9 @@ namespace TheLoomApp {
           var newItemName = dlg.ItemName;
           int? paramTypeId = dlg.NewDataType.HasValue ? (int?)dlg.NewDataType.Value : null;
           int? paramClassId = dlg.LookupItemId;
-          await tvKb.AddClassMethodParameterModel(_appClassService, newItemName, paramTypeId, paramClassId);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddClassMethodParameterModel(mediator, newItemName, paramTypeId, paramClassId);
         }
       } catch (Exception ex) {
         DoLogMessage("Failed to add class method parameter - error:" + ex.Message);
@@ -2104,7 +2157,9 @@ namespace TheLoomApp {
         if (dlg.ShowDialog() == DialogResult.OK) {
           var className = dlg.ItemName;
           var dbTableName = dlg.DbTableName;
-          await tvKb.AddEntityClassModel(_appClassService, className, dbTableName);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddEntityClassModel(mediator, className, dbTableName);
         }
       } catch (Exception ex) {
         DoLogMessage("Failed to add entity - error:" + ex.Message);
@@ -2120,7 +2175,9 @@ namespace TheLoomApp {
           var propertyName = dlg.ItemName;
           var propertyType = dlg.NewDataType;
           var entityId = dlg.LookupItemId;
-          await tvKb.AddEntityPropertyModel(_appClassService, propertyName, (int?)propertyType, isNavigation, entityId);
+          using var scope = _serviceScopeFactory.CreateScope();
+          var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+          await tvKb.AddEntityPropertyModel(mediator, propertyName, (int?)propertyType, isNavigation, entityId);
         }
       } catch (Exception ex) {
         DoLogMessage("Failed to add entity property - error:" + ex.Message);
@@ -2722,7 +2779,6 @@ namespace TheLoomApp {
     #region ViewSwarm 
     private readonly Dictionary<int, ListViewItem> _memberRows = new();
     private readonly Dictionary<string, ListViewGroup> _machineGroups = new();
-    private readonly System.Windows.Forms.Timer _swarmTimer = new() { Interval = 250 };
     private bool _swarmDirty;
 
     private void tSwarm_Tick(object sender, EventArgs e) {
@@ -4516,6 +4572,22 @@ namespace TheLoomApp {
       _logDetailVersion++;                            // same row; skip a detail reload if the event fires
       lvLog.SelectedIndices.Clear();
       lvLog.SelectedIndices.Add(idx);
+    }
+
+    private void tpLogViewer_Enter(object sender, EventArgs e) {
+      if (!tRefreshLogViewer.Enabled) { 
+        tRefreshLogViewer.Enabled = true;
+      }      
+    }
+
+    private void tpLogViewer_Leave(object sender, EventArgs e) {
+      if (tRefreshLogViewer.Enabled) {
+        tRefreshLogViewer.Enabled = false;
+      }
+    }
+
+    private async void tRefreshLogViewer_Tick(object sender, EventArgs e) {
+      await RenderLogAsync();
     }
 
 

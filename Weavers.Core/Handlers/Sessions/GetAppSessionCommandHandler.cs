@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Weavers.Core.Handlers.Agents;
 using Weavers.Core.Constants;
 using Weavers.Core.Entities;
 using Weavers.Core.Enums;
@@ -25,19 +26,16 @@ namespace Weavers.Core.Handlers.Sessions {
     private readonly IMediator _mediator;
     private readonly IAppSettingService _settingService;    
     private readonly IAppSessionService _session;
-    private readonly IAppGraphOrgService _appGraphOrgService;
 
     public GetAppSessionCommandHandler(FabricDbContext dbContext, 
       IMediator mediator, 
       IAppSettingService settingService, 
-      IAppSessionService session, 
-      IAppGraphOrgService appGraphOrgService
+      IAppSessionService session
     ) {
       _dbContext = dbContext;
       _mediator = mediator;
       _settingService = settingService;
       _session = session;
-      _appGraphOrgService = appGraphOrgService;
     }
 
     public async Task<AppSessionResponse?> Handle(GetAppSessionCommand request, CancellationToken cancellationToken) {
@@ -232,8 +230,7 @@ namespace Weavers.Core.Handlers.Sessions {
             await _mediator.SetProperty(defaultLogDesk, Cx.ItFilePath, defaultLogDeskPath).ConfigureAwait(false);
             await _mediator.SetProperty(defaultLogDesk, Cx.ItOperator, humanOperatorId.ToString()).ConfigureAwait(false);
 
-            var defaultTodo = await _appGraphOrgService.AddDeskTodo(defaultLogDesk, "TheLoomApp into Team Member", humanOperatorId,
-              "Default todo logs all actions by theLoomApp Human to the team member for attribution. Saves in settings.");
+            var defaultTodo = await _mediator.Send(new AddDeskTodoCommand(defaultLogDesk.Id, "TheLoomApp into Team Member", humanOperatorId, "Default todo logs all actions by theLoomApp Human to the team member for attribution. Saves in settings."), cancellationToken).ConfigureAwait(false);
 
             if (defaultTodo != null) {
               var key = _session.GetHumanTodoKey();

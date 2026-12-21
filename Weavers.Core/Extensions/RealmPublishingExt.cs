@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Weavers.Core.Handlers.Builds;
+using Weavers.Core.Models;
 
 namespace Weavers.Core.Extensions {
   public static class RealmPublishingExt {

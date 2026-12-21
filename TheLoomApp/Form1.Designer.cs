@@ -105,6 +105,7 @@
       miEmptyDesk = new ToolStripMenuItem();
       miRemoveCompletedTodo = new ToolStripMenuItem();
       miDeleteItem = new ToolStripMenuItem();
+      miRunTestSuite = new ToolStripMenuItem();
       ilTreeImages = new ImageList(components);
       splitContainer3 = new SplitContainer();
       tabControl1 = new TabControl();
@@ -282,7 +283,7 @@
       tSwarm = new System.Windows.Forms.Timer(components);
       tLog = new System.Windows.Forms.Timer(components);
       tRunArchiveLine = new System.Windows.Forms.Timer(components);
-      miRunTestSuite = new ToolStripMenuItem();
+      tRefreshLogViewer = new System.Windows.Forms.Timer(components);
       ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
       splitContainer1.Panel1.SuspendLayout();
       splitContainer1.Panel2.SuspendLayout();
@@ -340,6 +341,7 @@
       // 
       // splitContainer1
       // 
+      splitContainer1.BackColor = SystemColors.ActiveCaption;
       splitContainer1.Dock = DockStyle.Fill;
       splitContainer1.Location = new Point(0, 0);
       splitContainer1.Margin = new Padding(3, 2, 3, 2);
@@ -351,15 +353,17 @@
       // 
       // splitContainer1.Panel2
       // 
+      splitContainer1.Panel2.BackColor = SystemColors.Control;
       splitContainer1.Panel2.Controls.Add(splitContainer3);
       splitContainer1.Panel2.Controls.Add(splitter1);
-      splitContainer1.Size = new Size(840, 645);
+      splitContainer1.Size = new Size(840, 661);
       splitContainer1.SplitterDistance = 247;
       splitContainer1.TabIndex = 0;
       splitContainer1.SplitterMoved += splitContainer1_SplitterMoved;
       // 
       // splitContainer2
       // 
+      splitContainer2.BackColor = SystemColors.ActiveCaption;
       splitContainer2.Dock = DockStyle.Fill;
       splitContainer2.Location = new Point(0, 0);
       splitContainer2.Margin = new Padding(3, 2, 3, 2);
@@ -368,13 +372,14 @@
       // 
       // splitContainer2.Panel1
       // 
+      splitContainer2.Panel1.BackColor = SystemColors.Control;
       splitContainer2.Panel1.Controls.Add(btnChangeDetected);
       // 
       // splitContainer2.Panel2
       // 
       splitContainer2.Panel2.Controls.Add(tvKb);
-      splitContainer2.Size = new Size(247, 645);
-      splitContainer2.SplitterDistance = 60;
+      splitContainer2.Size = new Size(247, 661);
+      splitContainer2.SplitterDistance = 61;
       splitContainer2.SplitterWidth = 3;
       splitContainer2.TabIndex = 0;
       // 
@@ -384,7 +389,7 @@
       btnChangeDetected.BackColor = Color.Lavender;
       btnChangeDetected.Location = new Point(10, 10);
       btnChangeDetected.Name = "btnChangeDetected";
-      btnChangeDetected.Size = new Size(222, 40);
+      btnChangeDetected.Size = new Size(222, 41);
       btnChangeDetected.TabIndex = 0;
       btnChangeDetected.Text = "Reload Tree";
       btnChangeDetected.UseVisualStyleBackColor = false;
@@ -401,7 +406,7 @@
       tvKb.Margin = new Padding(3, 2, 3, 2);
       tvKb.Name = "tvKb";
       tvKb.SelectedImageIndex = 0;
-      tvKb.Size = new Size(247, 582);
+      tvKb.Size = new Size(247, 597);
       tvKb.TabIndex = 0;
       tvKb.BeforeExpand += TvKb_BeforeExpand;
       tvKb.ItemDrag += tvKb_ItemDrag;
@@ -416,7 +421,7 @@
       cmsTreeMenus.ImageScalingSize = new Size(20, 20);
       cmsTreeMenus.Items.AddRange(new ToolStripItem[] { miReloadTree, miMoveItemUp, miDuplicateItem, miSepRefreshBottom, miAddGithubToken, miAddDigitalOperator, miAddOrgRole, miAddWorkGroup, miAddOrgDesk, miAddDeskTodo, miAddForeachTodo, miAddOrgFolder, miAddOrgFile, miAddOrgRssFolder, miAddRssChannel, miResyncChannel, miAddRssLinkedHtml, miResolveLink, miExtractLinks, miAddPattern, miAddPatDimension, miAddPatDimOption, miGetNextDraw, miAddComfyWorkflow, miAddComfyWfParam, miAddComfyOpFolder, miAddComfyTodo, miRelocateMedia, miAddProjectRoot, miAddSubProject, miAddGitHubRepo, miDoGitClone, miDoGitRefStatus, miDoCheckout, miAddRealm, miAddStory, miAddScene, miAddBeat, miAddCallSheet, miAddCharacter, miAddPerformance, miAddObserved, miAddMusicAlbum, miAddMusicTrack, miAddLinkedOn, miAddSolution, miAddSolutionImport, miAddFile, miAddTestSuite, miAddLibrary, miAddDiModel, miAddNamespace, miAddClass, miAddClassImport, miAddClassProp, miAddClassMethod, miAddClassMethodParam, miAddEntity, miAddEntityProperty, miAddGameRoom, miAddChessGame, miAddArchive, miAddReplicaPolicy, miAddOffloadPolicy, miReSyncArchive, miBuildPlan, miAddSurvey, miAddQuestion, miAddOption, miSepAddBottom, miGenerate, miSepGenBottom, miEmptyDesk, miRemoveCompletedTodo, miDeleteItem, miRunTestSuite });
       cmsTreeMenus.Name = "cmsTreeMenus";
-      cmsTreeMenus.Size = new Size(212, 1650);
+      cmsTreeMenus.Size = new Size(212, 1628);
       // 
       // miReloadTree
       // 
@@ -937,6 +942,13 @@
       miDeleteItem.Text = "Delete Selected";
       miDeleteItem.Click += miDeleteItem_Click;
       // 
+      // miRunTestSuite
+      // 
+      miRunTestSuite.Name = "miRunTestSuite";
+      miRunTestSuite.Size = new Size(211, 22);
+      miRunTestSuite.Text = "Run Test Suite";
+      miRunTestSuite.Click += miRunTestSuite_Click;
+      // 
       // ilTreeImages
       // 
       ilTreeImages.ColorDepth = ColorDepth.Depth32Bit;
@@ -981,6 +993,7 @@
       // 
       // splitContainer3
       // 
+      splitContainer3.BackColor = SystemColors.ActiveCaption;
       splitContainer3.Dock = DockStyle.Fill;
       splitContainer3.Location = new Point(4, 0);
       splitContainer3.Margin = new Padding(3, 2, 3, 2);
@@ -989,14 +1002,15 @@
       // 
       // splitContainer3.Panel1
       // 
+      splitContainer3.Panel1.BackColor = SystemColors.Control;
       splitContainer3.Panel1.Controls.Add(tabControl1);
       // 
       // splitContainer3.Panel2
       // 
       splitContainer3.Panel2.Controls.Add(tbErrorOut);
       splitContainer3.Panel2.Controls.Add(tsErrorPopup);
-      splitContainer3.Size = new Size(585, 645);
-      splitContainer3.SplitterDistance = 523;
+      splitContainer3.Size = new Size(585, 661);
+      splitContainer3.SplitterDistance = 535;
       splitContainer3.SplitterWidth = 3;
       splitContainer3.TabIndex = 1;
       splitContainer3.SplitterMoved += splitContainer3_SplitterMoved;
@@ -1015,7 +1029,7 @@
       tabControl1.Margin = new Padding(3, 2, 3, 2);
       tabControl1.Name = "tabControl1";
       tabControl1.SelectedIndex = 0;
-      tabControl1.Size = new Size(585, 523);
+      tabControl1.Size = new Size(585, 535);
       tabControl1.TabIndex = 0;
       tabControl1.SelectedIndexChanged += tabControl1_SelectedIndexChanged;
       // 
@@ -1047,7 +1061,7 @@
       tpSettings.Margin = new Padding(3, 2, 3, 2);
       tpSettings.Name = "tpSettings";
       tpSettings.Padding = new Padding(3, 2, 3, 2);
-      tpSettings.Size = new Size(577, 495);
+      tpSettings.Size = new Size(577, 507);
       tpSettings.TabIndex = 0;
       tpSettings.Text = "Settings";
       tpSettings.UseVisualStyleBackColor = true;
@@ -1088,7 +1102,7 @@
       lvActiveSwarm.FullRowSelect = true;
       lvActiveSwarm.Location = new Point(41, 350);
       lvActiveSwarm.Name = "lvActiveSwarm";
-      lvActiveSwarm.Size = new Size(524, 129);
+      lvActiveSwarm.Size = new Size(524, 141);
       lvActiveSwarm.TabIndex = 20;
       lvActiveSwarm.UseCompatibleStateImageBehavior = false;
       lvActiveSwarm.View = View.Details;
@@ -1319,7 +1333,7 @@
       tpItem.Margin = new Padding(3, 2, 3, 2);
       tpItem.Name = "tpItem";
       tpItem.Padding = new Padding(3, 2, 3, 2);
-      tpItem.Size = new Size(577, 495);
+      tpItem.Size = new Size(577, 507);
       tpItem.TabIndex = 1;
       tpItem.Text = "Details";
       tpItem.UseVisualStyleBackColor = true;
@@ -1376,7 +1390,7 @@
       tabControl2.Controls.Add(tpData);
       tabControl2.Controls.Add(tpHtml);
       tabControl2.Dock = DockStyle.Bottom;
-      tabControl2.Location = new Point(3, 257);
+      tabControl2.Location = new Point(3, 269);
       tabControl2.Margin = new Padding(3, 2, 3, 2);
       tabControl2.Name = "tabControl2";
       tabControl2.SelectedIndex = 0;
@@ -1420,6 +1434,7 @@
       edItemDesc.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edItemDesc.Dock = DockStyle.Fill;
       edItemDesc.FindForm = null;
+      edItemDesc.Font = new Font("Courier New", 9.75F);
       edItemDesc.GoToForm = null;
       edItemDesc.Hotkeys = resources.GetString("edItemDesc.Hotkeys");
       edItemDesc.IsReplaceMode = false;
@@ -1615,7 +1630,7 @@
       tpSearch.Location = new Point(4, 24);
       tpSearch.Name = "tpSearch";
       tpSearch.Padding = new Padding(3);
-      tpSearch.Size = new Size(577, 495);
+      tpSearch.Size = new Size(577, 507);
       tpSearch.TabIndex = 5;
       tpSearch.Text = "Search";
       tpSearch.UseVisualStyleBackColor = true;
@@ -1663,7 +1678,7 @@
       tbSearchResults.Multiline = true;
       tbSearchResults.Name = "tbSearchResults";
       tbSearchResults.ScrollBars = ScrollBars.Vertical;
-      tbSearchResults.Size = new Size(538, 365);
+      tbSearchResults.Size = new Size(538, 377);
       tbSearchResults.TabIndex = 21;
       // 
       // btnSearchText
@@ -1699,7 +1714,7 @@
       tpMain.Controls.Add(tcMainSchedule);
       tpMain.Location = new Point(4, 24);
       tpMain.Name = "tpMain";
-      tpMain.Size = new Size(577, 495);
+      tpMain.Size = new Size(577, 507);
       tpMain.TabIndex = 7;
       tpMain.Text = "Main Schedule";
       tpMain.UseVisualStyleBackColor = true;
@@ -1713,7 +1728,7 @@
       tcMainSchedule.Location = new Point(0, 0);
       tcMainSchedule.Name = "tcMainSchedule";
       tcMainSchedule.SelectedIndex = 0;
-      tcMainSchedule.Size = new Size(577, 495);
+      tcMainSchedule.Size = new Size(577, 507);
       tcMainSchedule.TabIndex = 0;
       tcMainSchedule.SelectedIndexChanged += tcMainSchedule_SelectedIndexChanged;
       // 
@@ -1730,7 +1745,7 @@
       tpReview.Controls.Add(lbNotReady);
       tpReview.Location = new Point(4, 24);
       tpReview.Name = "tpReview";
-      tpReview.Size = new Size(569, 467);
+      tpReview.Size = new Size(569, 479);
       tpReview.TabIndex = 3;
       tpReview.Text = "Todo Ready Review";
       tpReview.UseVisualStyleBackColor = true;
@@ -1739,7 +1754,7 @@
       // 
       cbDeleteNotReady.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbDeleteNotReady.AutoSize = true;
-      cbDeleteNotReady.Location = new Point(104, 439);
+      cbDeleteNotReady.Location = new Point(104, 451);
       cbDeleteNotReady.Name = "cbDeleteNotReady";
       cbDeleteNotReady.Size = new Size(59, 19);
       cbDeleteNotReady.TabIndex = 43;
@@ -1750,7 +1765,7 @@
       // btnAbortReadUpdate
       // 
       btnAbortReadUpdate.Anchor = AnchorStyles.Bottom;
-      btnAbortReadUpdate.Location = new Point(242, 437);
+      btnAbortReadUpdate.Location = new Point(242, 449);
       btnAbortReadUpdate.Margin = new Padding(3, 2, 3, 2);
       btnAbortReadUpdate.Name = "btnAbortReadUpdate";
       btnAbortReadUpdate.Size = new Size(66, 21);
@@ -1762,7 +1777,7 @@
       // btnUpdateReady
       // 
       btnUpdateReady.Anchor = AnchorStyles.Bottom;
-      btnUpdateReady.Location = new Point(172, 437);
+      btnUpdateReady.Location = new Point(172, 449);
       btnUpdateReady.Margin = new Padding(3, 2, 3, 2);
       btnUpdateReady.Name = "btnUpdateReady";
       btnUpdateReady.Size = new Size(66, 21);
@@ -1775,7 +1790,7 @@
       // 
       cbSetReadyfromReview.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbSetReadyfromReview.AutoSize = true;
-      cbSetReadyfromReview.Location = new Point(21, 439);
+      cbSetReadyfromReview.Location = new Point(21, 451);
       cbSetReadyfromReview.Name = "cbSetReadyfromReview";
       cbSetReadyfromReview.Size = new Size(77, 19);
       cbSetReadyfromReview.TabIndex = 7;
@@ -1800,7 +1815,7 @@
       edReadyPrompt.Multiline = true;
       edReadyPrompt.Name = "edReadyPrompt";
       edReadyPrompt.ScrollBars = ScrollBars.Vertical;
-      edReadyPrompt.Size = new Size(525, 172);
+      edReadyPrompt.Size = new Size(525, 184);
       edReadyPrompt.TabIndex = 5;
       // 
       // edReadyTodoName
@@ -1846,7 +1861,7 @@
       tpSchedule.Location = new Point(4, 24);
       tpSchedule.Name = "tpSchedule";
       tpSchedule.Padding = new Padding(3);
-      tpSchedule.Size = new Size(569, 467);
+      tpSchedule.Size = new Size(569, 479);
       tpSchedule.TabIndex = 2;
       tpSchedule.Text = "Main Line Schedule";
       tpSchedule.UseVisualStyleBackColor = true;
@@ -1865,7 +1880,7 @@
       // btnAbortWorking
       // 
       btnAbortWorking.Anchor = AnchorStyles.Bottom;
-      btnAbortWorking.Location = new Point(190, 435);
+      btnAbortWorking.Location = new Point(190, 447);
       btnAbortWorking.Margin = new Padding(3, 2, 3, 2);
       btnAbortWorking.Name = "btnAbortWorking";
       btnAbortWorking.Size = new Size(66, 21);
@@ -1877,7 +1892,7 @@
       // btnUpdateWorking
       // 
       btnUpdateWorking.Anchor = AnchorStyles.Bottom;
-      btnUpdateWorking.Location = new Point(120, 435);
+      btnUpdateWorking.Location = new Point(120, 447);
       btnUpdateWorking.Margin = new Padding(3, 2, 3, 2);
       btnUpdateWorking.Name = "btnUpdateWorking";
       btnUpdateWorking.Size = new Size(66, 21);
@@ -1890,7 +1905,7 @@
       // 
       cbReadyWorking.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbReadyWorking.AutoSize = true;
-      cbReadyWorking.Location = new Point(27, 437);
+      cbReadyWorking.Location = new Point(27, 449);
       cbReadyWorking.Name = "cbReadyWorking";
       cbReadyWorking.Size = new Size(77, 19);
       cbReadyWorking.TabIndex = 36;
@@ -1912,7 +1927,7 @@
       edWorkingPrompt.Multiline = true;
       edWorkingPrompt.Name = "edWorkingPrompt";
       edWorkingPrompt.ScrollBars = ScrollBars.Vertical;
-      edWorkingPrompt.Size = new Size(523, 172);
+      edWorkingPrompt.Size = new Size(523, 184);
       edWorkingPrompt.TabIndex = 20;
       // 
       // edWorkingName
@@ -1965,7 +1980,7 @@
       tpResults.Controls.Add(lbTodoResults);
       tpResults.Location = new Point(4, 24);
       tpResults.Name = "tpResults";
-      tpResults.Size = new Size(569, 467);
+      tpResults.Size = new Size(569, 479);
       tpResults.TabIndex = 4;
       tpResults.Text = "Operation Results";
       tpResults.UseVisualStyleBackColor = true;
@@ -1974,7 +1989,7 @@
       // 
       cbDeleteResult.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbDeleteResult.AutoSize = true;
-      cbDeleteResult.Location = new Point(99, 433);
+      cbDeleteResult.Location = new Point(99, 445);
       cbDeleteResult.Name = "cbDeleteResult";
       cbDeleteResult.Size = new Size(59, 19);
       cbDeleteResult.TabIndex = 42;
@@ -1985,7 +2000,7 @@
       // btnCancelUpdateResultStatus
       // 
       btnCancelUpdateResultStatus.Anchor = AnchorStyles.Bottom;
-      btnCancelUpdateResultStatus.Location = new Point(253, 431);
+      btnCancelUpdateResultStatus.Location = new Point(253, 443);
       btnCancelUpdateResultStatus.Margin = new Padding(3, 2, 3, 2);
       btnCancelUpdateResultStatus.Name = "btnCancelUpdateResultStatus";
       btnCancelUpdateResultStatus.Size = new Size(66, 21);
@@ -1997,7 +2012,7 @@
       // btnUpdateResultStatus
       // 
       btnUpdateResultStatus.Anchor = AnchorStyles.Bottom;
-      btnUpdateResultStatus.Location = new Point(183, 431);
+      btnUpdateResultStatus.Location = new Point(183, 443);
       btnUpdateResultStatus.Margin = new Padding(3, 2, 3, 2);
       btnUpdateResultStatus.Name = "btnUpdateResultStatus";
       btnUpdateResultStatus.Size = new Size(66, 21);
@@ -2010,7 +2025,7 @@
       // 
       cbArchiveResult.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArchiveResult.AutoSize = true;
-      cbArchiveResult.Location = new Point(27, 433);
+      cbArchiveResult.Location = new Point(27, 445);
       cbArchiveResult.Name = "cbArchiveResult";
       cbArchiveResult.Size = new Size(66, 19);
       cbArchiveResult.TabIndex = 39;
@@ -2025,7 +2040,7 @@
       edResultTodoDetails.Multiline = true;
       edResultTodoDetails.Name = "edResultTodoDetails";
       edResultTodoDetails.ScrollBars = ScrollBars.Vertical;
-      edResultTodoDetails.Size = new Size(523, 204);
+      edResultTodoDetails.Size = new Size(523, 216);
       edResultTodoDetails.TabIndex = 21;
       // 
       // cbTodoResultType
@@ -2065,7 +2080,7 @@
       tpComfy.Location = new Point(4, 24);
       tpComfy.Name = "tpComfy";
       tpComfy.Padding = new Padding(3);
-      tpComfy.Size = new Size(577, 495);
+      tpComfy.Size = new Size(577, 507);
       tpComfy.TabIndex = 6;
       tpComfy.Text = "Comfy Schedule";
       tpComfy.UseVisualStyleBackColor = true;
@@ -2079,7 +2094,7 @@
       tcComfyScheduleSwitch.Location = new Point(3, 3);
       tcComfyScheduleSwitch.Name = "tcComfyScheduleSwitch";
       tcComfyScheduleSwitch.SelectedIndex = 0;
-      tcComfyScheduleSwitch.Size = new Size(571, 489);
+      tcComfyScheduleSwitch.Size = new Size(571, 501);
       tcComfyScheduleSwitch.TabIndex = 0;
       tcComfyScheduleSwitch.SelectedIndexChanged += tcComfyScheduleSwitch_SelectedIndexChanged;
       // 
@@ -2094,7 +2109,7 @@
       tpComfyReadyReview.Location = new Point(4, 24);
       tpComfyReadyReview.Name = "tpComfyReadyReview";
       tpComfyReadyReview.Padding = new Padding(3);
-      tpComfyReadyReview.Size = new Size(563, 461);
+      tpComfyReadyReview.Size = new Size(563, 473);
       tpComfyReadyReview.TabIndex = 0;
       tpComfyReadyReview.Text = "Comfy Todo Ready Review";
       tpComfyReadyReview.UseVisualStyleBackColor = true;
@@ -2103,7 +2118,7 @@
       // 
       cbComfyReadyDoDelete.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbComfyReadyDoDelete.AutoSize = true;
-      cbComfyReadyDoDelete.Location = new Point(97, 427);
+      cbComfyReadyDoDelete.Location = new Point(97, 439);
       cbComfyReadyDoDelete.Name = "cbComfyReadyDoDelete";
       cbComfyReadyDoDelete.Size = new Size(59, 19);
       cbComfyReadyDoDelete.TabIndex = 47;
@@ -2114,7 +2129,7 @@
       // btnAbortComfyReadyTodoUpdate
       // 
       btnAbortComfyReadyTodoUpdate.Anchor = AnchorStyles.Bottom;
-      btnAbortComfyReadyTodoUpdate.Location = new Point(239, 425);
+      btnAbortComfyReadyTodoUpdate.Location = new Point(239, 437);
       btnAbortComfyReadyTodoUpdate.Margin = new Padding(3, 2, 3, 2);
       btnAbortComfyReadyTodoUpdate.Name = "btnAbortComfyReadyTodoUpdate";
       btnAbortComfyReadyTodoUpdate.Size = new Size(66, 21);
@@ -2126,7 +2141,7 @@
       // btnUpdateComfyReadyTodo
       // 
       btnUpdateComfyReadyTodo.Anchor = AnchorStyles.Bottom;
-      btnUpdateComfyReadyTodo.Location = new Point(169, 425);
+      btnUpdateComfyReadyTodo.Location = new Point(169, 437);
       btnUpdateComfyReadyTodo.Margin = new Padding(3, 2, 3, 2);
       btnUpdateComfyReadyTodo.Name = "btnUpdateComfyReadyTodo";
       btnUpdateComfyReadyTodo.Size = new Size(66, 21);
@@ -2139,7 +2154,7 @@
       // 
       cbComfyReadySetReady.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbComfyReadySetReady.AutoSize = true;
-      cbComfyReadySetReady.Location = new Point(14, 427);
+      cbComfyReadySetReady.Location = new Point(14, 439);
       cbComfyReadySetReady.Name = "cbComfyReadySetReady";
       cbComfyReadySetReady.Size = new Size(77, 19);
       cbComfyReadySetReady.TabIndex = 44;
@@ -2156,7 +2171,7 @@
       edComfyReadyPreview.Multiline = true;
       edComfyReadyPreview.Name = "edComfyReadyPreview";
       edComfyReadyPreview.ScrollBars = ScrollBars.Vertical;
-      edComfyReadyPreview.Size = new Size(533, 233);
+      edComfyReadyPreview.Size = new Size(533, 245);
       edComfyReadyPreview.TabIndex = 6;
       // 
       // lbComfyNotReady
@@ -2181,7 +2196,7 @@
       tpComfySchedule.Location = new Point(4, 24);
       tpComfySchedule.Name = "tpComfySchedule";
       tpComfySchedule.Padding = new Padding(3);
-      tpComfySchedule.Size = new Size(563, 461);
+      tpComfySchedule.Size = new Size(563, 473);
       tpComfySchedule.TabIndex = 1;
       tpComfySchedule.Text = "Todo Schedule";
       tpComfySchedule.UseVisualStyleBackColor = true;
@@ -2199,7 +2214,7 @@
       // btnAbortComfyScheduleTodoUpdate
       // 
       btnAbortComfyScheduleTodoUpdate.Anchor = AnchorStyles.Bottom;
-      btnAbortComfyScheduleTodoUpdate.Location = new Point(244, 435);
+      btnAbortComfyScheduleTodoUpdate.Location = new Point(244, 447);
       btnAbortComfyScheduleTodoUpdate.Margin = new Padding(3, 2, 3, 2);
       btnAbortComfyScheduleTodoUpdate.Name = "btnAbortComfyScheduleTodoUpdate";
       btnAbortComfyScheduleTodoUpdate.Size = new Size(66, 21);
@@ -2211,7 +2226,7 @@
       // btnUpdateComfyScheduleTodo
       // 
       btnUpdateComfyScheduleTodo.Anchor = AnchorStyles.Bottom;
-      btnUpdateComfyScheduleTodo.Location = new Point(174, 435);
+      btnUpdateComfyScheduleTodo.Location = new Point(174, 447);
       btnUpdateComfyScheduleTodo.Margin = new Padding(3, 2, 3, 2);
       btnUpdateComfyScheduleTodo.Name = "btnUpdateComfyScheduleTodo";
       btnUpdateComfyScheduleTodo.Size = new Size(66, 21);
@@ -2224,7 +2239,7 @@
       // 
       cbComfyScheduleSetReady.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbComfyScheduleSetReady.AutoSize = true;
-      cbComfyScheduleSetReady.Location = new Point(19, 437);
+      cbComfyScheduleSetReady.Location = new Point(19, 449);
       cbComfyScheduleSetReady.Name = "cbComfyScheduleSetReady";
       cbComfyScheduleSetReady.Size = new Size(77, 19);
       cbComfyScheduleSetReady.TabIndex = 49;
@@ -2241,7 +2256,7 @@
       edComfySchedulePreview.Multiline = true;
       edComfySchedulePreview.Name = "edComfySchedulePreview";
       edComfySchedulePreview.ScrollBars = ScrollBars.Vertical;
-      edComfySchedulePreview.Size = new Size(547, 265);
+      edComfySchedulePreview.Size = new Size(547, 277);
       edComfySchedulePreview.TabIndex = 48;
       // 
       // btnAttemptComfyTodo
@@ -2274,7 +2289,7 @@
       tpComfyResultReview.Controls.Add(lbComfyResult);
       tpComfyResultReview.Location = new Point(4, 24);
       tpComfyResultReview.Name = "tpComfyResultReview";
-      tpComfyResultReview.Size = new Size(563, 461);
+      tpComfyResultReview.Size = new Size(563, 473);
       tpComfyResultReview.TabIndex = 2;
       tpComfyResultReview.Text = "Operation Results";
       tpComfyResultReview.UseVisualStyleBackColor = true;
@@ -2283,7 +2298,7 @@
       // 
       cbComfyResultDoDelete.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbComfyResultDoDelete.AutoSize = true;
-      cbComfyResultDoDelete.Location = new Point(100, 437);
+      cbComfyResultDoDelete.Location = new Point(100, 449);
       cbComfyResultDoDelete.Name = "cbComfyResultDoDelete";
       cbComfyResultDoDelete.Size = new Size(59, 19);
       cbComfyResultDoDelete.TabIndex = 52;
@@ -2294,7 +2309,7 @@
       // btnAbortComfyResultTodoUpdate
       // 
       btnAbortComfyResultTodoUpdate.Anchor = AnchorStyles.Bottom;
-      btnAbortComfyResultTodoUpdate.Location = new Point(242, 435);
+      btnAbortComfyResultTodoUpdate.Location = new Point(242, 447);
       btnAbortComfyResultTodoUpdate.Margin = new Padding(3, 2, 3, 2);
       btnAbortComfyResultTodoUpdate.Name = "btnAbortComfyResultTodoUpdate";
       btnAbortComfyResultTodoUpdate.Size = new Size(66, 21);
@@ -2306,7 +2321,7 @@
       // btnUpdateComfyResultTodo
       // 
       btnUpdateComfyResultTodo.Anchor = AnchorStyles.Bottom;
-      btnUpdateComfyResultTodo.Location = new Point(172, 435);
+      btnUpdateComfyResultTodo.Location = new Point(172, 447);
       btnUpdateComfyResultTodo.Margin = new Padding(3, 2, 3, 2);
       btnUpdateComfyResultTodo.Name = "btnUpdateComfyResultTodo";
       btnUpdateComfyResultTodo.Size = new Size(66, 21);
@@ -2319,7 +2334,7 @@
       // 
       cbComfyResultSetReady.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbComfyResultSetReady.AutoSize = true;
-      cbComfyResultSetReady.Location = new Point(17, 437);
+      cbComfyResultSetReady.Location = new Point(17, 449);
       cbComfyResultSetReady.Name = "cbComfyResultSetReady";
       cbComfyResultSetReady.Size = new Size(77, 19);
       cbComfyResultSetReady.TabIndex = 49;
@@ -2336,7 +2351,7 @@
       edComfyResultPreview.Multiline = true;
       edComfyResultPreview.Name = "edComfyResultPreview";
       edComfyResultPreview.ScrollBars = ScrollBars.Vertical;
-      edComfyResultPreview.Size = new Size(533, 233);
+      edComfyResultPreview.Size = new Size(533, 245);
       edComfyResultPreview.TabIndex = 48;
       // 
       // lbComfyResult
@@ -2354,7 +2369,7 @@
       tpArchiveOps.Controls.Add(tcArchiveOps);
       tpArchiveOps.Location = new Point(4, 24);
       tpArchiveOps.Name = "tpArchiveOps";
-      tpArchiveOps.Size = new Size(577, 495);
+      tpArchiveOps.Size = new Size(577, 507);
       tpArchiveOps.TabIndex = 8;
       tpArchiveOps.Text = "Archive Ops";
       tpArchiveOps.UseVisualStyleBackColor = true;
@@ -2368,7 +2383,7 @@
       tcArchiveOps.Location = new Point(0, 0);
       tcArchiveOps.Name = "tcArchiveOps";
       tcArchiveOps.SelectedIndex = 0;
-      tcArchiveOps.Size = new Size(577, 495);
+      tcArchiveOps.Size = new Size(577, 507);
       tcArchiveOps.TabIndex = 0;
       tcArchiveOps.SelectedIndexChanged += tcArchiveOps_SelectedIndexChanged;
       // 
@@ -2384,7 +2399,7 @@
       tpArchiveReview.Location = new Point(4, 24);
       tpArchiveReview.Name = "tpArchiveReview";
       tpArchiveReview.Padding = new Padding(3);
-      tpArchiveReview.Size = new Size(569, 467);
+      tpArchiveReview.Size = new Size(569, 479);
       tpArchiveReview.TabIndex = 0;
       tpArchiveReview.Text = "Archive Review Plans";
       tpArchiveReview.UseVisualStyleBackColor = true;
@@ -2393,7 +2408,7 @@
       // 
       cbArcReviewDeletePlan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArcReviewDeletePlan.AutoSize = true;
-      cbArcReviewDeletePlan.Location = new Point(138, 441);
+      cbArcReviewDeletePlan.Location = new Point(138, 453);
       cbArcReviewDeletePlan.Name = "cbArcReviewDeletePlan";
       cbArcReviewDeletePlan.Size = new Size(85, 19);
       cbArcReviewDeletePlan.TabIndex = 51;
@@ -2404,7 +2419,7 @@
       // btnCancelArcReview
       // 
       btnCancelArcReview.Anchor = AnchorStyles.Bottom;
-      btnCancelArcReview.Location = new Point(354, 439);
+      btnCancelArcReview.Location = new Point(354, 451);
       btnCancelArcReview.Margin = new Padding(3, 2, 3, 2);
       btnCancelArcReview.Name = "btnCancelArcReview";
       btnCancelArcReview.Size = new Size(66, 21);
@@ -2416,7 +2431,7 @@
       // btnUpdateArcReview
       // 
       btnUpdateArcReview.Anchor = AnchorStyles.Bottom;
-      btnUpdateArcReview.Location = new Point(284, 439);
+      btnUpdateArcReview.Location = new Point(284, 451);
       btnUpdateArcReview.Margin = new Padding(3, 2, 3, 2);
       btnUpdateArcReview.Name = "btnUpdateArcReview";
       btnUpdateArcReview.Size = new Size(66, 21);
@@ -2429,7 +2444,7 @@
       // 
       cbArcReviewSetReady.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArcReviewSetReady.AutoSize = true;
-      cbArcReviewSetReady.Location = new Point(17, 441);
+      cbArcReviewSetReady.Location = new Point(17, 453);
       cbArcReviewSetReady.Name = "cbArcReviewSetReady";
       cbArcReviewSetReady.Size = new Size(103, 19);
       cbArcReviewSetReady.TabIndex = 48;
@@ -2469,7 +2484,7 @@
       lvArchiveReview.Location = new Point(15, 202);
       lvArchiveReview.MultiSelect = false;
       lvArchiveReview.Name = "lvArchiveReview";
-      lvArchiveReview.Size = new Size(541, 227);
+      lvArchiveReview.Size = new Size(541, 239);
       lvArchiveReview.TabIndex = 0;
       lvArchiveReview.UseCompatibleStateImageBehavior = false;
       lvArchiveReview.View = View.Details;
@@ -2512,7 +2527,7 @@
       tpArchiveCommands.Location = new Point(4, 24);
       tpArchiveCommands.Name = "tpArchiveCommands";
       tpArchiveCommands.Padding = new Padding(3);
-      tpArchiveCommands.Size = new Size(569, 467);
+      tpArchiveCommands.Size = new Size(569, 479);
       tpArchiveCommands.TabIndex = 1;
       tpArchiveCommands.Text = "Archive Plans and Commands";
       tpArchiveCommands.UseVisualStyleBackColor = true;
@@ -2520,7 +2535,7 @@
       // btnAbortArcOps
       // 
       btnAbortArcOps.Anchor = AnchorStyles.Bottom;
-      btnAbortArcOps.Location = new Point(355, 436);
+      btnAbortArcOps.Location = new Point(355, 448);
       btnAbortArcOps.Margin = new Padding(3, 2, 3, 2);
       btnAbortArcOps.Name = "btnAbortArcOps";
       btnAbortArcOps.Size = new Size(66, 21);
@@ -2532,7 +2547,7 @@
       // btnUpdateArcOps
       // 
       btnUpdateArcOps.Anchor = AnchorStyles.Bottom;
-      btnUpdateArcOps.Location = new Point(285, 436);
+      btnUpdateArcOps.Location = new Point(285, 448);
       btnUpdateArcOps.Margin = new Padding(3, 2, 3, 2);
       btnUpdateArcOps.Name = "btnUpdateArcOps";
       btnUpdateArcOps.Size = new Size(66, 21);
@@ -2545,7 +2560,7 @@
       // 
       cbArcOpsCancelPlan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArcOpsCancelPlan.AutoSize = true;
-      cbArcOpsCancelPlan.Location = new Point(18, 438);
+      cbArcOpsCancelPlan.Location = new Point(18, 450);
       cbArcOpsCancelPlan.Name = "cbArcOpsCancelPlan";
       cbArcOpsCancelPlan.Size = new Size(88, 19);
       cbArcOpsCancelPlan.TabIndex = 52;
@@ -2595,7 +2610,7 @@
       lvArchiveCommands.Location = new Point(15, 204);
       lvArchiveCommands.MultiSelect = false;
       lvArchiveCommands.Name = "lvArchiveCommands";
-      lvArchiveCommands.Size = new Size(548, 227);
+      lvArchiveCommands.Size = new Size(548, 239);
       lvArchiveCommands.TabIndex = 1;
       lvArchiveCommands.UseCompatibleStateImageBehavior = false;
       lvArchiveCommands.View = View.Details;
@@ -2638,7 +2653,7 @@
       tpArchiveCompletes.Controls.Add(lvArchiveResults);
       tpArchiveCompletes.Location = new Point(4, 24);
       tpArchiveCompletes.Name = "tpArchiveCompletes";
-      tpArchiveCompletes.Size = new Size(569, 467);
+      tpArchiveCompletes.Size = new Size(569, 479);
       tpArchiveCompletes.TabIndex = 2;
       tpArchiveCompletes.Text = "Operation Results";
       tpArchiveCompletes.UseVisualStyleBackColor = true;
@@ -2647,7 +2662,7 @@
       // 
       cbArcResultDeletePlan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArcResultDeletePlan.AutoSize = true;
-      cbArcResultDeletePlan.Location = new Point(151, 435);
+      cbArcResultDeletePlan.Location = new Point(151, 447);
       cbArcResultDeletePlan.Name = "cbArcResultDeletePlan";
       cbArcResultDeletePlan.Size = new Size(85, 19);
       cbArcResultDeletePlan.TabIndex = 55;
@@ -2658,7 +2673,7 @@
       // btnAbortArcResult
       // 
       btnAbortArcResult.Anchor = AnchorStyles.Bottom;
-      btnAbortArcResult.Location = new Point(367, 433);
+      btnAbortArcResult.Location = new Point(367, 445);
       btnAbortArcResult.Margin = new Padding(3, 2, 3, 2);
       btnAbortArcResult.Name = "btnAbortArcResult";
       btnAbortArcResult.Size = new Size(66, 21);
@@ -2670,7 +2685,7 @@
       // btnUpdateArcResult
       // 
       btnUpdateArcResult.Anchor = AnchorStyles.Bottom;
-      btnUpdateArcResult.Location = new Point(297, 433);
+      btnUpdateArcResult.Location = new Point(297, 445);
       btnUpdateArcResult.Margin = new Padding(3, 2, 3, 2);
       btnUpdateArcResult.Name = "btnUpdateArcResult";
       btnUpdateArcResult.Size = new Size(66, 21);
@@ -2683,7 +2698,7 @@
       // 
       cbArcResultRestore.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
       cbArcResultRestore.AutoSize = true;
-      cbArcResultRestore.Location = new Point(30, 435);
+      cbArcResultRestore.Location = new Point(30, 447);
       cbArcResultRestore.Name = "cbArcResultRestore";
       cbArcResultRestore.Size = new Size(103, 19);
       cbArcResultRestore.TabIndex = 52;
@@ -2724,7 +2739,7 @@
       lvArchiveResults.Location = new Point(17, 199);
       lvArchiveResults.MultiSelect = false;
       lvArchiveResults.Name = "lvArchiveResults";
-      lvArchiveResults.Size = new Size(541, 225);
+      lvArchiveResults.Size = new Size(541, 237);
       lvArchiveResults.TabIndex = 1;
       lvArchiveResults.UseCompatibleStateImageBehavior = false;
       lvArchiveResults.View = View.Details;
@@ -2762,13 +2777,16 @@
       tpLogViewer.Location = new Point(4, 24);
       tpLogViewer.Name = "tpLogViewer";
       tpLogViewer.Padding = new Padding(3);
-      tpLogViewer.Size = new Size(577, 495);
+      tpLogViewer.Size = new Size(577, 507);
       tpLogViewer.TabIndex = 9;
       tpLogViewer.Text = "Log Viewer";
       tpLogViewer.UseVisualStyleBackColor = true;
+      tpLogViewer.Enter += tpLogViewer_Enter;
+      tpLogViewer.Leave += tpLogViewer_Leave;
       // 
       // scLogViewerRoot
       // 
+      scLogViewerRoot.BackColor = SystemColors.ActiveCaption;
       scLogViewerRoot.Dock = DockStyle.Fill;
       scLogViewerRoot.Location = new Point(3, 3);
       scLogViewerRoot.Name = "scLogViewerRoot";
@@ -2776,6 +2794,7 @@
       // 
       // scLogViewerRoot.Panel1
       // 
+      scLogViewerRoot.Panel1.BackColor = SystemColors.Control;
       scLogViewerRoot.Panel1.Controls.Add(btnLogRefresh);
       scLogViewerRoot.Panel1.Controls.Add(lvLog);
       scLogViewerRoot.Panel1.Resize += splitContainer4_Panel1_Resize;
@@ -2783,8 +2802,8 @@
       // scLogViewerRoot.Panel2
       // 
       scLogViewerRoot.Panel2.Controls.Add(scLogViewerBottom);
-      scLogViewerRoot.Size = new Size(571, 489);
-      scLogViewerRoot.SplitterDistance = 211;
+      scLogViewerRoot.Size = new Size(571, 501);
+      scLogViewerRoot.SplitterDistance = 215;
       scLogViewerRoot.TabIndex = 0;
       // 
       // btnLogRefresh
@@ -2800,7 +2819,7 @@
       // 
       lvLog.Dock = DockStyle.Bottom;
       lvLog.FullRowSelect = true;
-      lvLog.Location = new Point(0, 35);
+      lvLog.Location = new Point(0, 39);
       lvLog.Name = "lvLog";
       lvLog.Size = new Size(571, 176);
       lvLog.TabIndex = 21;
@@ -2810,7 +2829,9 @@
       // 
       // scLogViewerBottom
       // 
+      scLogViewerBottom.BackColor = SystemColors.ActiveCaption;
       scLogViewerBottom.Dock = DockStyle.Fill;
+      scLogViewerBottom.ForeColor = SystemColors.Control;
       scLogViewerBottom.Location = new Point(0, 0);
       scLogViewerBottom.Name = "scLogViewerBottom";
       // 
@@ -2821,8 +2842,8 @@
       // scLogViewerBottom.Panel2
       // 
       scLogViewerBottom.Panel2.Controls.Add(tbLogOutput);
-      scLogViewerBottom.Size = new Size(571, 274);
-      scLogViewerBottom.SplitterDistance = 269;
+      scLogViewerBottom.Size = new Size(571, 282);
+      scLogViewerBottom.SplitterDistance = 268;
       scLogViewerBottom.TabIndex = 0;
       // 
       // tbLogInput
@@ -2841,8 +2862,9 @@
     '\''
   };
       tbLogInput.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      tbLogInput.AutoScrollMinSize = new Size(106, 14);
+      tbLogInput.AutoScrollMinSize = new Size(0, 14);
       tbLogInput.BackBrush = null;
+      tbLogInput.BorderStyle = BorderStyle.FixedSingle;
       tbLogInput.CharHeight = 14;
       tbLogInput.CharWidth = 8;
       tbLogInput.ContextMenuStrip = cmsEditor;
@@ -2850,6 +2872,8 @@
       tbLogInput.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       tbLogInput.Dock = DockStyle.Fill;
       tbLogInput.FindForm = null;
+      tbLogInput.Font = new Font("Courier New", 9.75F);
+      tbLogInput.ForeColor = SystemColors.ActiveCaptionText;
       tbLogInput.GoToForm = null;
       tbLogInput.Hotkeys = resources.GetString("tbLogInput.Hotkeys");
       tbLogInput.IsReplaceMode = false;
@@ -2859,11 +2883,12 @@
       tbLogInput.ReplaceForm = null;
       tbLogInput.SelectionColor = Color.FromArgb(60, 0, 0, 255);
       tbLogInput.ServiceColors = (FastColoredTextBoxNS.ServiceColors)resources.GetObject("tbLogInput.ServiceColors");
-      tbLogInput.Size = new Size(269, 274);
+      tbLogInput.Size = new Size(268, 282);
       tbLogInput.TabIndex = 1;
       tbLogInput.Text = "Future Inputs";
+      tbLogInput.WordWrap = true;
       tbLogInput.WordWrapAutoIndent = false;
-      tbLogInput.WordWrapMode = FastColoredTextBoxNS.WordWrapMode.CharWrapPreferredWidth;
+      tbLogInput.WordWrapMode = FastColoredTextBoxNS.WordWrapMode.CharWrapControlWidth;
       tbLogInput.Zoom = 100;
       // 
       // tbLogOutput
@@ -2882,8 +2907,9 @@
     '\''
   };
       tbLogOutput.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
-      tbLogOutput.AutoScrollMinSize = new Size(146, 14);
+      tbLogOutput.AutoScrollMinSize = new Size(0, 14);
       tbLogOutput.BackBrush = null;
+      tbLogOutput.BorderStyle = BorderStyle.FixedSingle;
       tbLogOutput.CharHeight = 14;
       tbLogOutput.CharWidth = 8;
       tbLogOutput.ContextMenuStrip = cmsEditor;
@@ -2891,6 +2917,8 @@
       tbLogOutput.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       tbLogOutput.Dock = DockStyle.Fill;
       tbLogOutput.FindForm = null;
+      tbLogOutput.Font = new Font("Courier New", 9.75F);
+      tbLogOutput.ForeColor = SystemColors.ActiveCaptionText;
       tbLogOutput.GoToForm = null;
       tbLogOutput.Hotkeys = resources.GetString("tbLogOutput.Hotkeys");
       tbLogOutput.IsReplaceMode = false;
@@ -2900,11 +2928,12 @@
       tbLogOutput.ReplaceForm = null;
       tbLogOutput.SelectionColor = Color.FromArgb(60, 0, 0, 255);
       tbLogOutput.ServiceColors = (FastColoredTextBoxNS.ServiceColors)resources.GetObject("tbLogOutput.ServiceColors");
-      tbLogOutput.Size = new Size(298, 274);
+      tbLogOutput.Size = new Size(299, 282);
       tbLogOutput.TabIndex = 1;
       tbLogOutput.Text = "Future output area";
+      tbLogOutput.WordWrap = true;
       tbLogOutput.WordWrapAutoIndent = false;
-      tbLogOutput.WordWrapMode = FastColoredTextBoxNS.WordWrapMode.CharWrapPreferredWidth;
+      tbLogOutput.WordWrapMode = FastColoredTextBoxNS.WordWrapMode.CharWrapControlWidth;
       tbLogOutput.Zoom = 100;
       // 
       // tbErrorOut
@@ -2915,7 +2944,7 @@
       tbErrorOut.Multiline = true;
       tbErrorOut.Name = "tbErrorOut";
       tbErrorOut.ScrollBars = ScrollBars.Both;
-      tbErrorOut.Size = new Size(585, 94);
+      tbErrorOut.Size = new Size(585, 98);
       tbErrorOut.TabIndex = 1;
       // 
       // tsErrorPopup
@@ -2949,7 +2978,7 @@
       splitter1.Location = new Point(0, 0);
       splitter1.Margin = new Padding(3, 2, 3, 2);
       splitter1.Name = "splitter1";
-      splitter1.Size = new Size(4, 645);
+      splitter1.Size = new Size(4, 661);
       splitter1.TabIndex = 0;
       splitter1.TabStop = false;
       // 
@@ -2977,18 +3006,16 @@
       // 
       tRunArchiveLine.Tick += tRunArchiveLine_Tick;
       // 
-      // miRunTestSuite
+      // tRefreshLogViewer
       // 
-      miRunTestSuite.Name = "miRunTestSuite";
-      miRunTestSuite.Size = new Size(211, 22);
-      miRunTestSuite.Text = "Run Test Suite";
-      miRunTestSuite.Click += miRunTestSuite_Click;
+      tRefreshLogViewer.Interval = 2000;
+      tRefreshLogViewer.Tick += tRefreshLogViewer_Tick;
       // 
       // Form1
       // 
       AutoScaleDimensions = new SizeF(7F, 15F);
       AutoScaleMode = AutoScaleMode.Font;
-      ClientSize = new Size(840, 645);
+      ClientSize = new Size(840, 661);
       Controls.Add(splitContainer1);
       Icon = (Icon)resources.GetObject("$this.Icon");
       Margin = new Padding(3, 2, 3, 2);
@@ -3328,5 +3355,6 @@
     private Button btnLogRefresh;
     private ToolStripMenuItem miAddTestSuite;
     private ToolStripMenuItem miRunTestSuite;
+    private System.Windows.Forms.Timer tRefreshLogViewer;
   }
 }

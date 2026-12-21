@@ -1,7 +1,9 @@
 ﻿using MediatR;
+
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
+using Weavers.Core.Handlers.Agents;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
@@ -11,10 +13,8 @@ namespace Weavers.Core.Handlers.Storytime {
   public record ScheduleBeatDirectorsCommand(int sceneId, int handlerDeskId, int? fromTodoId) : IMcpRequest, IRequest<ScheduleBeatDirectorResults>;
   public class ScheduleBeatDirectorsCommandHandler : IRequestHandler<ScheduleBeatDirectorsCommand, ScheduleBeatDirectorResults> {
     private readonly IMediator _mediator;    
-    private readonly IAppGraphOrgService _appGraphOrgService;
-    public ScheduleBeatDirectorsCommandHandler(IMediator mediator, IAppGraphOrgService appGraphOrgService) {
+    public ScheduleBeatDirectorsCommandHandler(IMediator mediator) {
       _mediator = mediator;    
-      _appGraphOrgService = appGraphOrgService;
     }
     public async Task<ScheduleBeatDirectorResults> Handle(ScheduleBeatDirectorsCommand request, CancellationToken cancellationToken) {
 
@@ -120,7 +120,7 @@ namespace Weavers.Core.Handlers.Storytime {
               $"Direct the beat for beatId: {beatDto.Id} within the sceneId {beatId};" + Environment.NewLine +
               $"The Call Sheet has already been created. Use Call Sheet Id: {callSheet.Id}.";
 
-            var addedTodo = await _appGraphOrgService.AddDeskTodo(handlerDesk, todoName, beatId, promptTemplate); // Do the add to the desk 
+            var addedTodo = await _mediator.Send(new AddDeskTodoCommand(handlerDesk.Id, todoName, beatId, promptTemplate), cancellationToken); // Do the add to the desk 
 
             if (addedTodo != null) {
 

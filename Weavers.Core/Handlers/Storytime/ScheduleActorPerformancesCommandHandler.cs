@@ -1,24 +1,22 @@
 ﻿using MediatR;
 using System.Text.Json;
+using Weavers.Core.Handlers.Agents;
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
-using Weavers.Core.Service;
 
 namespace Weavers.Core.Handlers.Storytime {
   public record ScheduleActorPerformancesCommand(int performanceId, int handlerDeskId, int? fromTodoId) : IMcpRequest, IRequest<ScheduleActorPerformanceResults>;
   public class ScheduleActorPerformancesCommandHandler : IRequestHandler<ScheduleActorPerformancesCommand, ScheduleActorPerformanceResults> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;
-    private readonly IAppGraphOrgService _appGraphOrgService;
 
-    public ScheduleActorPerformancesCommandHandler(IMediator mediator, FabricDbContext context, IAppGraphOrgService appGraphOrgService) {
+    public ScheduleActorPerformancesCommandHandler(IMediator mediator, FabricDbContext context) {
       _mediator = mediator;
       _context = context;
-      _appGraphOrgService = appGraphOrgService;
     }
 
     public async Task<ScheduleActorPerformanceResults> Handle(ScheduleActorPerformancesCommand request, CancellationToken cancellationToken) {
@@ -141,7 +139,7 @@ namespace Weavers.Core.Handlers.Storytime {
               $"{todoName}" + Environment.NewLine +
               $"Note: This is a component of the parent performanceId: {performanceItem.Id};";
 
-            var addedTodo = await _appGraphOrgService.AddDeskTodo(handlerDesk, todoName, actorPerfId, promptTemplate); // Do the add to the desk 
+            var addedTodo = await _mediator.Send(new AddDeskTodoCommand(handlerDesk.Id, todoName, actorPerfId, promptTemplate), cancellationToken); // Do the add to the desk 
 
             if (addedTodo != null) {
 

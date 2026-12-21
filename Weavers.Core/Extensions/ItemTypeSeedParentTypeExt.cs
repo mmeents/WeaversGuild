@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Weavers.Core.Constants;
-using Weavers.Core.Enums;
+﻿using Weavers.Core.Enums;
 
 namespace Weavers.Core.Extensions {
   public static class ItemTypeSeedParentTypeExt {

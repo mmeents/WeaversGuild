@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TheLoomApp.Models;
+﻿using TheLoomApp.Models;
 using Weavers.Core.Models;
 
 namespace TheLoomApp.Components {

@@ -2,11 +2,6 @@
 using Ganss.Xss;
 using MediatR;
 using SmartReader;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
 using Weavers.Core.Extensions;
@@ -29,10 +24,15 @@ namespace Weavers.Core.Handlers.Rss {
       _context = context;
     }
     public async Task<ItemDto?> Handle(ResolveLinkCommand request, CancellationToken cancellationToken) {
-
+      
       var rssLinkedHtmlItem = await _context.GetItemDtoById(request.LinkedHtmlId, cancellationToken);
       if (rssLinkedHtmlItem == null) { 
         return null;
+      }
+
+      if (rssLinkedHtmlItem.ItemTypeId != (int)WeItemType.RssLinkedHtmlModel 
+        && rssLinkedHtmlItem.ItemTypeId != (int)WeItemType.RssItemModel) {
+        throw new Exception($"Item with ID {request.LinkedHtmlId} is not a valid RSS linked HTML or RSS item.");
       }
 
       var itsLinkItemProp = rssLinkedHtmlItem.Properties.FirstOrDefault(p => p.Name == Cx.ItHasUrl);

@@ -14,7 +14,7 @@ namespace Weavers.Core.Handlers.ItemTypes {
   public record GetItemsByItemTypeQuery(
     int ItemTypeId, 
     int? propertyItemId = null
-  ) : IMcpRequest, IRequest<List<ItemLookup>>;  
+  ) : IRequest<List<ItemLookup>>;  
 
   public class GetItemsByTypeQueryHandler : IRequestHandler<GetItemsByItemTypeQuery, List<ItemLookup>> {
     private readonly FabricDbContext _context;

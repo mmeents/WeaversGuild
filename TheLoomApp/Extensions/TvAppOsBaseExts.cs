@@ -8,6 +8,7 @@ using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Chess;
 using Weavers.Core.Handlers.Cache;
 using Weavers.Core.Handlers.Testing;
+using Weavers.Core.Handlers.FileSystem;
 using Weavers.Core.Models;
 using Weavers.Core.Service;
 using Weavers.Core.Handlers.Pattern;
@@ -31,65 +32,65 @@ namespace TheLoomApp.Extensions {
     }
       
 
-    public static async Task AddOrgFolder(this TreeView _tv, IAppGraphOrgService graphSrvs, string name) {
+    public static async Task AddOrgFolder(this TreeView _tv, IMediator _mediator, string name) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding an organization folder.");
       }
-      var newSubItem = await graphSrvs.AddOrgFolder(item, name);
+      var newSubItem = await _mediator.Send(new AddOrgFolderCommand(item.Id, name));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new organization folder.");
       }
       await _tv.AddNewItem(newSubItem);
     }
 
-    public static async Task AddOrgFile(this TreeView _tv, IAppGraphOrgService graphSrvs, string name, string? content = null) {
+    public static async Task AddOrgFile(this TreeView _tv, IMediator _mediator, string name, string content = null) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding an organization file.");
       }
-      var newSubItem = await graphSrvs.AddOrgFile(item, name, content);
+      var newSubItem = await _mediator.Send(new AddOrgFileCommand(item.Id, name, content));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new organization file.");
       }
       await _tv.AddNewItem(newSubItem);
     }    
 
-    public static async Task AddProjectRoot(this TreeView _tv, IAppGraphFileService graphSrvs, string name, string defaultFolder) {
+    public static async Task AddProjectRoot(this TreeView _tv, IMediator mediator, string name, string defaultFolder) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (item == null || item.ItemTypeId != (int)WeItemType.OrganizationModel) { 
         throw new InvalidOperationException("Invalid item type for adding a project root.");
       }
-      var newItem = await graphSrvs.AddProjectRoot(name, defaultFolder);
+      var newItem = await mediator.Send(new AddProjectRootCommand(name, defaultFolder));
       if (newItem == null) { 
         throw new Exception("Failed to add new project root.");
       }
       await _tv.AddNewItem(newItem);
     }
 
-    public static async Task AddSubFolder(this TreeView _tv, IAppGraphFileService graphSrvs, string name) {
+    public static async Task AddSubFolder(this TreeView _tv, IMediator mediator, string name) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding a sub folder.");
       }
-      var newSubItem = await graphSrvs.AddSubFolder(item, name);
+      var newSubItem = await mediator.Send(new AddSubFolderCommand(item.Id, name));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new sub folder.");
       }
       await _tv.AddNewItem(newSubItem);      
     }
 
-    public static async Task AddSolution(this TreeView _tv, IAppGraphFileService graphSrvs, string name) {
+    public static async Task AddSolution(this TreeView _tv, IMediator mediator, string name) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding a solution.");
       }
-      var newSubItem = await graphSrvs.AddSolution(item, name);
+      var newSubItem = await mediator.Send(new AddSolutionCommand(item.Id, name));
 
       if (newSubItem == null) { 
         throw new Exception("Failed to add new solution.");
@@ -98,13 +99,13 @@ namespace TheLoomApp.Extensions {
       
     }
 
-    public static async Task AddSolutionImport(this TreeView _tv, IAppGraphFileService graphSrvs) {
+    public static async Task AddSolutionImport(this TreeView _tv, IMediator mediator) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || item.ItemTypeId != (int)WeItemType.SolutionModel) { 
         throw new InvalidOperationException("Invalid item type for adding a solution import.");
       }
-      var newSubItem = await graphSrvs.AddSolutionImport(item, (string?)null);
+      var newSubItem = await mediator.Send(new AddSolutionCommand(item.Id, (string?)null));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new solution import.");
       }
@@ -138,38 +139,38 @@ namespace TheLoomApp.Extensions {
     }
 
 
-    public static async Task AddMdFile(this TreeView _tv, IAppGraphFileService graphSrvs, string name, string? content = null) {
+    public static async Task AddMdFile(this TreeView _tv, IMediator mediator, string name, string content ) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding a markdown file.");
       }
-      var newSubItem = await graphSrvs.AddMdFile(item, name, content);
+      var newSubItem = await mediator.Send(new AddMdFileCommand(item.Id, name, content));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new markdown file.");
       }
       await _tv.AddNewItem(newSubItem);      
     }
 
-    public static async Task AddHtmlFile(this TreeView _tv, IAppGraphFileService graphSrvs, string name, string? content = null) {
+    public static async Task AddHtmlFile(this TreeView _tv, IMediator mediator, string name, string content) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding an HTML file.");
       }
-      var newSubItem = await graphSrvs.AddHtmlFile(item, name, content);
+      var newSubItem = await mediator.Send(new AddHtmlFileCommand(item.Id, name, content));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new HTML file.");
       }
       await _tv.AddNewItem(newSubItem);
     }
-    public static async Task AddConfigFile(this TreeView _tv, IAppGraphFileService graphSrvs, string name, string? content = null) {
+    public static async Task AddConfigFile(this TreeView _tv, IMediator mediator, string name, string content ) {
       ItemNode? _selectedNode = _tv.SelectedNode as ItemNode;
       var item = _selectedNode?.Item;
       if (_selectedNode == null || item == null || !item.IsValidFolderParent()) { 
         throw new InvalidOperationException("Invalid item type for adding a config file.");
       }
-      var newSubItem = await graphSrvs.AddConfigFile(item, name, content);
+      var newSubItem = await mediator.Send(new AddConfigFileCommand(item.Id, name, content));
       if (newSubItem == null) { 
         throw new Exception("Failed to add new config file.");
       }

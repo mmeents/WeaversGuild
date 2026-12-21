@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 using MediatR;
 using Weavers.Core.Constants;
 using Weavers.Core.Enums;
@@ -10,14 +6,13 @@ using Weavers.Core.Extensions;
 using Weavers.Core.Handlers.Items;
 using Weavers.Core.Handlers.Pipeline;
 using Weavers.Core.Models;
-using Weavers.Core.Service;
 using Microsoft.Extensions.Logging;
 using System.IO;
 using System.Threading;
 
 
 namespace Weavers.Core.Handlers.Testing {
-  public record AddTestSuiteCommand(int FolderId, string Name, string FilePath, string Option, int TimeoutSec) : IRequest<ItemDto?>;
+  public record AddTestSuiteCommand(int FolderId, string Name, string FilePath, string Option, int TimeoutSec) : IMcpRequest, IRequest<ItemDto?>;
   public class AddTestSuiteCommandHandler : IRequestHandler<AddTestSuiteCommand, ItemDto?> {
     private readonly IMediator _mediator;
     private readonly FabricDbContext _context;
