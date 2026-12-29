@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.NetworkInformation;
-using System.Text;
-using System.Threading.Tasks;
-using Weavers.Core.Models;
-using Weavers.Core.Constants;
-using Weavers.Core.Enums;
-using Weavers.Core.Extensions;
+﻿using Weavers.Core.Extensions;
 
 namespace Weavers.Core.Models {
   public class TodoTemplateModel {    

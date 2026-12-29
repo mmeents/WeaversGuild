@@ -1,4 +1,7 @@
 ## Update History 
+- Version 160.12.9 - 12/28/2026 
+  - Clears a memory leak found in the properties tab. 
+
 - Version 160.12.8 - 12/21/2026
   - Rebuild and Re Publish App and Mcp server, no migrations since 12.7;
   - Reworks Large Service Objects into 30 some Mediator handlers;

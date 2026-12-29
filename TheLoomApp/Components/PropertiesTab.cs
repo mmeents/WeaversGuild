@@ -148,6 +148,7 @@ namespace TheLoomApp.Components {
         if (TitleLabel != null) TitleLabel.Text = "";
         return;
       }
+      foreach (var old in BasePanel.Controls.Cast<Control>().ToList()) old.Dispose();
       BasePanel.Controls.Clear();
       _propertyEditors.Clear();     
       MenuPanel = new Panel {
